@@ -66,12 +66,14 @@ jobs:
             exit 1
           fi
           echo "UP_SHA=$(git rev-parse --short FETCH_HEAD)" >> "$GITHUB_ENV"
+          echo "UP_FULL=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v5
         if: steps.check.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle   # keep Gradle's downloads/builds between runs (the APK build is most of the time)
       - uses: subosito/flutter-action@v2
         if: steps.check.outputs.build == 'true'
         with:
@@ -85,6 +87,13 @@ jobs:
           org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m
           kotlin.daemon.jvmargs=-Xmx2G
           EOT
+      - name: Quick check of our changes (fails in ~3 min instead of after the full build)
+        if: steps.check.outputs.build == 'true'
+        run: |
+          flutter pub get
+          mapfile -t files < <(git diff --name-only "$UP_FULL" HEAD -- '*.dart' | grep -v '^lib/l10n/app_localizations' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+          echo "our changed files: ${files[*]:-none}"
+          [ ${#files[@]} -eq 0 ] || flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings "${files[@]}"
       - name: Build APK (armeabi-v7a, the TV's ABI)
         if: steps.check.outputs.build == 'true'
         run: |
