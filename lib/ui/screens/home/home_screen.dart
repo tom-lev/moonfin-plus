@@ -7597,10 +7597,6 @@ class _ContentRowsState extends State<_ContentRows>
   String? _movingRowId;
   String? _movingItem;
 
-  bool _isLibraryRow(HomeRow row) =>
-      row.rowType == HomeRowType.libraryTiles ||
-      row.rowType == HomeRowType.libraryTilesSmall;
-
   HomeRow _applyLibraryOrder(HomeRow row) {
     final order = _libraryOrder[row.id];
     if (order == null || !_isLibraryRow(row)) return row;
