@@ -5407,7 +5407,7 @@ class _ContentRowsState extends State<_ContentRows>
                       );
                     } else if (row.rowType == HomeRowType.libraryTilesSmall) {
                       rowChild = _buildLibraryButtonsRow(
-                        row,
+                        _applyLibraryOrder(row),
                         focusColor,
                         cardExpansion,
                         posterSize: posterSize,
@@ -5416,7 +5416,7 @@ class _ContentRowsState extends State<_ContentRows>
                       );
                     } else {
                       rowChild = _buildMediaRow(
-                        row: row,
+                        row: _applyLibraryOrder(row),
                         rowIndex: rowIndex,
                         rows: rows,
                         prefs: prefs,
@@ -5993,26 +5993,32 @@ class _ContentRowsState extends State<_ContentRows>
             20,
             5,
           ),
-          onIndexChanged: (_, item) {
+          onIndexChanged: (idx, item) {
+            _libraryMoveFollowFocus(row, idx);
             _onHomeRowTileFocused(item);
           },
-          onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
+          onFocusChange: (has) {
+            _onRowFocusTracked(rowIndex, has);
+            if (!has) _finishLibraryMove(row.id);
+          },
           onVerticalNavigation: (isUp) => _onRowVerticalNavigation(
             rowIndex: rowIndex,
             rows: rows,
             isUp: isUp,
           ),
           onLeftEdge: _onRowLeftEdge,
-          onTap: (_, item) => _navigateToLibrary(context, item),
-          onLongPress: (_, item) =>
-              showContextMenu(context, item, onChanged: () => setState(() {})),
+          onTap: (_, item) {
+            if (_finishLibraryMove(row.id)) return;
+            _navigateToLibrary(context, item);
+          },
+          onLongPress: (_, item) => _toggleLibraryMove(row, item),
           itemBuilder: (ctx, item, idx, isFocused) {
             final collectionType =
                 (item.rawData['CollectionType'] as String? ?? '').toLowerCase();
             final icon = isGameLibrary(item.id, collectionType, item.name)
                 ? gameLibraryIcon
                 : _iconForCollectionType(collectionType);
-            return Align(
+            return _libraryMoveDecor(row, item, Align(
               alignment: Alignment.topCenter,
               child: SizedBox.square(
                 dimension: squarePosterSide,
@@ -6024,12 +6030,11 @@ class _ContentRowsState extends State<_ContentRows>
                   focusColor: focusColor,
                   cardFocusExpansion: cardExpansion,
                   externalIsFocused: isFocused,
-                  onTap: () => _navigateToLibrary(context, item),
-                  onLongPress: () => showContextMenu(
-                    context,
-                    item,
-                    onChanged: () => setState(() {}),
-                  ),
+                  onTap: () {
+                    if (_finishLibraryMove(row.id)) return;
+                    _navigateToLibrary(context, item);
+                  },
+                  onLongPress: () => _toggleLibraryMove(row, item),
                   onSecondaryTap: () => showContextMenu(
                     context,
                     item,
@@ -6037,7 +6042,7 @@ class _ContentRowsState extends State<_ContentRows>
                   ),
                 ),
               ),
-            );
+            ));
           },
         ),
     );
@@ -6235,7 +6240,10 @@ class _ContentRowsState extends State<_ContentRows>
             _kHomeRowTrailingInset,
             rowPadding,
           ),
-          onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
+          onFocusChange: (has) {
+            _onRowFocusTracked(rowIndex, has);
+            if (!has) _finishLibraryMove(row.id);
+          },
           onVerticalNavigation: (isUp) => _onRowVerticalNavigation(
             rowIndex: rowIndex,
             rows: rows,
@@ -6243,6 +6251,7 @@ class _ContentRowsState extends State<_ContentRows>
           ),
           onLeftEdge: _onRowLeftEdge,
           onIndexChanged: (index, item) {
+          _libraryMoveFollowFocus(row, index);
           if (identical(item, _seeAllItem)) {
             _finishSharedPreview();
             return;
@@ -6280,6 +6289,10 @@ class _ContentRowsState extends State<_ContentRows>
         },
         onLongPress: (_, item) {
           if (identical(item, _seeAllItem)) return;
+          if (_isLibraryRow(row)) {
+            _toggleLibraryMove(row, item);
+            return;
+          }
           showContextMenu(
             context,
             item,
@@ -6288,6 +6301,7 @@ class _ContentRowsState extends State<_ContentRows>
           );
         },
         onTap: (_, item) {
+          if (_finishLibraryMove(row.id)) return;
           _finishSharedPreview(releaseResources: true);
           if (identical(item, _seeAllItem)) {
             unawaited(_openSeeAll(row));
@@ -6312,7 +6326,7 @@ class _ContentRowsState extends State<_ContentRows>
             _openItem(item);
           }
         },
-        itemBuilder: (ctx, item, idx, isFocused) {
+        itemBuilder: (ctx, item, idx, isFocused) => _libraryMoveDecor(row, item, (() {
           if (identical(item, _seeAllItem)) {
             return _buildSeeAllCard(
               row: row,
@@ -6752,7 +6766,7 @@ class _ContentRowsState extends State<_ContentRows>
             builder: (ctx, effectiveV2Focused) =>
                 buildCard(ctx, effectiveV2Focused ? 1 : 0, effectiveV2Focused),
           );
-        },
+        })()),
       ),
       ),
     );
@@ -7570,6 +7584,140 @@ class _ContentRowsState extends State<_ContentRows>
         );
       }
     }
+  }
+
+  // ---- Moonfin+: reorder My Media by long-pressing a library ----
+  // Long-press (hold OK) picks the library up; it then follows the focus as the
+  // remote moves left/right; OK, another long-press or leaving the row drops it.
+  // The new order is saved as the server's own library order (OrderedViews),
+  // the same setting as Settings > Library order, so every app follows it.
+
+  /// The order the user dragged a library row into, by [_rowItemIdentity].
+  final _libraryOrder = <String, List<String>>{};
+  String? _movingRowId;
+  String? _movingItem;
+
+  bool _isLibraryRow(HomeRow row) =>
+      row.rowType == HomeRowType.libraryTiles ||
+      row.rowType == HomeRowType.libraryTilesSmall;
+
+  HomeRow _applyLibraryOrder(HomeRow row) {
+    final order = _libraryOrder[row.id];
+    if (order == null || !_isLibraryRow(row)) return row;
+    final pos = {for (var i = 0; i < order.length; i++) order[i]: i};
+    final indexed = [for (var i = 0; i < row.items.length; i++) (i, row.items[i])];
+    int rank((int, AggregatedItem) e) =>
+        pos[_rowItemIdentity(e.$2, e.$1) as String] ?? order.length + e.$1;
+    indexed.sort((a, b) => rank(a).compareTo(rank(b)));
+    return row.copyWith(items: [for (final e in indexed) e.$2]);
+  }
+
+  void _toggleLibraryMove(HomeRow row, AggregatedItem item) {
+    if (_finishLibraryMove(row.id)) return;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _movingRowId = row.id;
+      _movingItem = _rowItemIdentity(item, 0) as String;
+    });
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('◀  ▶   ${item.name}   ·   OK ✓'),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
+  /// While a library is picked up: the focus moved to [index], so move the
+  /// library there too.
+  void _libraryMoveFollowFocus(HomeRow row, int index) {
+    final moving = _movingItem;
+    if (_movingRowId != row.id || moving == null) return;
+    if (index < 0 || index >= row.items.length) return;
+    final keys = [
+      for (var i = 0; i < row.items.length; i++)
+        _rowItemIdentity(row.items[i], i) as String,
+    ];
+    final from = keys.indexOf(moving);
+    if (from < 0 || from == index) return;
+    keys.insert(index, keys.removeAt(from));
+    setState(() => _libraryOrder[row.id] = keys);
+  }
+
+  /// Drops the picked-up library and saves; false when nothing was moving.
+  bool _finishLibraryMove(String rowId) {
+    if (_movingRowId != rowId) return false;
+    if (mounted) {
+      setState(() {
+        _movingRowId = null;
+        _movingItem = null;
+      });
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    }
+    unawaited(_saveLibraryOrder(rowId));
+    return true;
+  }
+
+  /// Writes the dragged order into the server's library order. Libraries
+  /// hidden from My Media keep their places; only the visible ones move.
+  Future<void> _saveLibraryOrder(String rowId) async {
+    final order = _libraryOrder[rowId];
+    if (order == null) return;
+    final ids = [for (final key in order) key.substring(key.indexOf('|') + 1)];
+    try {
+      final repo = GetIt.instance<UserViewsRepository>();
+      final all = [for (final l in await repo.getAllViewsIncludingHidden()) l.id];
+      final moved = ids.where(all.contains).toList();
+      final movedSet = moved.toSet();
+      var k = 0;
+      final merged = [
+        for (final id in all) movedSet.contains(id) ? moved[k++] : id,
+      ];
+      final config = await repo.getUserConfiguration();
+      await repo.updateUserConfiguration(config.copyWith(orderedViews: merged));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _libraryOrder.remove(rowId));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).libraryOrderSaveFailed)),
+      );
+    }
+  }
+
+  /// Arrows on both sides of the library that is picked up.
+  Widget _libraryMoveDecor(HomeRow row, AggregatedItem item, Widget child) {
+    if (_movingRowId != row.id || _movingItem != _rowItemIdentity(item, 0)) {
+      return child;
+    }
+    Widget arrow(IconData icon) => Container(
+      width: 34,
+      height: 34,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 8)],
+      ),
+      child: Icon(icon, color: Colors.black, size: 26),
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          left: -12,
+          top: 0,
+          bottom: 0,
+          child: Center(child: arrow(Icons.chevron_left)),
+        ),
+        Positioned(
+          right: -12,
+          top: 0,
+          bottom: 0,
+          child: Center(child: arrow(Icons.chevron_right)),
+        ),
+      ],
+    );
   }
 
   /// What keeps a card's element across a page append. Server and id
