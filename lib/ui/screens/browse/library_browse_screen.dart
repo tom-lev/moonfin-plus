@@ -2574,8 +2574,13 @@ class _FocusedItemHud extends StatelessWidget {
     this.showBadges = true,
   });
 
+  // Moonfin+: room for up to [_overviewLines] lines of the focused item's overview.
+  static const int _overviewLines = 3;
+  static const double _overviewFontSize = 14;
+  static const double _overviewHeight = _overviewFontSize * 1.35 * _overviewLines + 6;
+
   static double heightFor(bool showLabels) =>
-      (showLabels ? 105.0 : 86.0) * _desktopUiScaleFactor();
+      ((showLabels ? 105.0 : 86.0) + _overviewHeight) * _desktopUiScaleFactor();
 
   @override
   Widget build(BuildContext context) {
@@ -2627,7 +2632,22 @@ class _FocusedItemHud extends StatelessWidget {
                       showBadges: showBadges,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 6),
+                  // Moonfin+: the focused item's overview, a few lines, cut with an ellipsis.
+                  if ((item!.overview ?? '').trim().isNotEmpty)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1100),
+                      child: Text(
+                        item!.overview!.trim().replaceAll(RegExp(r'\s+'), ' '),
+                        maxLines: _overviewLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: _overviewFontSize,
+                          height: 1.35,
+                          color: Colors.white.withAlpha(204),
+                        ),
+                      ),
+                    ),
                 ],
               ),
       ),

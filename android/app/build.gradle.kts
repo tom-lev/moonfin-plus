@@ -72,7 +72,11 @@ android {
             versionName = flutter.versionName
             ndk { abiFilters += abis }
             manifestPlaceholders["appName"] =
-                if (testIdSuffix.isEmpty()) baseAppName else "$baseAppName Test"
+                when (testIdSuffix) {
+                    "" -> baseAppName
+                    ".plus" -> "Moonfin+"  // Moonfin+ fork: installs next to the official app
+                    else -> "$baseAppName Test"
+                }
         }
         create("mobile-beta") {
             dimension = "device"
