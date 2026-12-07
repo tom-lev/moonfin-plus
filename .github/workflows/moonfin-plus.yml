@@ -1,12 +1,28 @@
 # Moonfin+ (personal fork): build an APK for the Android TV with the extra changes.
 # Installs next to the official app (application id org.moonfin.androidtv.plus).
-# The APK is debug-signed here; the home server re-signs it with its own key before installing.
+#
+# Every build = branch `plus` (our changes) merged with the latest official code (Moonfin-Client/Moonfin-Core main).
+# Weekly: builds only when the official project has published a new release tag since our last release.
+# The merge is not pushed back (GITHUB_TOKEN may not push upstream's workflow-file changes); `plus` keeps only our
+# commits. A merge conflict fails the run -> the home server alerts on Telegram and keeps the installed version.
+# The APK is published as a GitHub Release (debug-signed); the home server re-signs it with its own key and installs it
+# (media-server/scripts/moonfin-plus-update).
 name: Moonfin+ APK
 
 on:
   workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if there is no new official release
+        type: boolean
+        default: true
   push:
     branches: [plus]
+  schedule:
+    - cron: '23 1 * * 2'   # Tuesdays 01:23 UTC
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -14,17 +30,55 @@ jobs:
     env:
       FLUTTER_VERSION: '3.47.9'
       MOONFIN_TEST_ID_SUFFIX: .plus
+      UPSTREAM: https://github.com/Moonfin-Client/Moonfin-Core.git
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: plus
+          fetch-depth: 0
+
+      - name: Is there a new official release?
+        id: check
+        run: |
+          UP_TAG=$(git ls-remote --tags --refs "$UPSTREAM" | sed 's#.*refs/tags/##' | grep -E '^v?[0-9]+(\.[0-9]+)+$' | sort -V | tail -1)
+          LAST=$(gh release list -R "$GITHUB_REPOSITORY" -L 1 --json tagName -q '.[0].tagName' || true)
+          echo "official release: $UP_TAG / our last release: ${LAST:-none}"
+          echo "up_tag=$UP_TAG" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${LAST#plus-$UP_TAG-}" != "$LAST" ]; then
+            echo "Nothing new upstream - skipping the build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge the latest official code
+        if: steps.check.outputs.build == 'true'
+        run: |
+          git config user.name "moonfin-plus bot"
+          git config user.email "moonfin-plus-bot@users.noreply.github.com"
+          echo "PLUS_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          git fetch "$UPSTREAM" main
+          echo "upstream main: $(git rev-parse --short FETCH_HEAD)"
+          if ! git merge --no-edit FETCH_HEAD; then
+            git diff --name-only --diff-filter=U
+            echo "::error::Merge conflict with the official Moonfin code - our changes need a manual update"
+            exit 1
+          fi
+          echo "UP_SHA=$(git rev-parse --short FETCH_HEAD)" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v5
+        if: steps.check.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: '17'
       - uses: subosito/flutter-action@v2
+        if: steps.check.outputs.build == 'true'
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - name: Limit Gradle memory
+        if: steps.check.outputs.build == 'true'
         run: |
           mkdir -p ~/.gradle
           cat >> ~/.gradle/gradle.properties <<'EOT'
@@ -32,14 +86,24 @@ jobs:
           kotlin.daemon.jvmargs=-Xmx2G
           EOT
       - name: Build APK (armeabi-v7a, the TV's ABI)
+        if: steps.check.outputs.build == 'true'
         run: |
           V=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '[:space:]')
           flutter pub get
           flutter build apk --release --flavor mobile --target-platform android-arm \
             --build-name "${V%%+*}" --build-number "${V##*+}" --dart-define=DISTRIBUTION_CHANNEL=apk
           cp build/app/outputs/flutter-apk/app-mobile-release.apk "MoonfinPlus_v${V%%+*}.apk"
+          echo "APP_V=${V%%+*}" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v6
+        if: steps.check.outputs.build == 'true'
         with:
           name: moonfin-plus-apk
           path: MoonfinPlus_v*.apk
           retention-days: 30
+      - name: Publish release
+        if: steps.check.outputs.build == 'true'
+        run: |
+          TAG="plus-${{ steps.check.outputs.up_tag }}-r${{ github.run_number }}"
+          gh release create "$TAG" MoonfinPlus_v*.apk -R "$GITHUB_REPOSITORY" --target plus \
+            --title "Moonfin+ $APP_V (r${{ github.run_number }})" \
+            --notes "Official Moonfin release ${{ steps.check.outputs.up_tag }}, official main ${UP_SHA:-?}, plus ${PLUS_SHA}. Debug-signed: the home server re-signs it before installing."
