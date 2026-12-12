@@ -73,17 +73,18 @@ class _OutsideTitleDetailsState extends State<OutsideTitleDetails> {
   Future<void> _load() async {
     final title = outsideTitleOf(widget.item, calendar: true);
     if (title == null) return;
-    // Moonfin+: with no TMDB key on the server, read the details through Seerr instead of showing none.
-    if (!GetIt.instance<PluginSyncService>().tmdbDetailsAvailable) {
-      final viaSeerr = await plusSeerrDetails(title);
-      if (mounted && viaSeerr != null) setState(() => _details = viaSeerr);
-      return;
+    Map<String, dynamic>? details;
+    if (GetIt.instance<PluginSyncService>().tmdbDetailsAvailable) {
+      details = await GetIt.instance<TmdbRepository>().titleDetails(
+        type: title.type,
+        tmdbId: title.tmdbId,
+        imdbId: title.imdbId,
+      );
     }
-    final details = await GetIt.instance<TmdbRepository>().titleDetails(
-      type: title.type,
-      tmdbId: title.tmdbId,
-      imdbId: title.imdbId,
-    );
+    // Moonfin+: the plugin answers nothing when the server has no TMDB key, so read the details through Seerr.
+    if (details == null || (details['overview'] as String? ?? '').isEmpty) {
+      details = await plusSeerrDetails(title) ?? details;
+    }
     if (mounted && details != null) setState(() => _details = details);
   }
 
