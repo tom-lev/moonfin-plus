@@ -79,26 +79,37 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - name: Limit Gradle memory
+      - name: Gradle settings (memory, build cache)
         if: steps.check.outputs.build == 'true'
         run: |
           mkdir -p ~/.gradle
           cat >> ~/.gradle/gradle.properties <<'EOT'
           org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m
           kotlin.daemon.jvmargs=-Xmx2G
+          org.gradle.caching=true
           EOT
-      - name: Quick check of our changes (fails in ~3 min instead of after the full build)
+      # Our changes are Dart; the Java/Kotlin side (javac, dex, R8) rarely changes between builds, so Gradle's build
+      # cache lets those tasks reuse the last run's outputs. A new key every run, restored from the latest, keeps it fresh.
+      - name: Gradle build cache
         if: steps.check.outputs.build == 'true'
-        run: |
-          flutter pub get
-          mapfile -t files < <(git diff --name-only "$UP_FULL" HEAD -- '*.dart' | grep -v '^lib/l10n/app_localizations' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
-          echo "our changed files: ${files[*]:-none}"
-          [ ${#files[@]} -eq 0 ] || flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings "${files[@]}"
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-build-cache-${{ github.run_id }}
+          restore-keys: gradle-build-cache-
+      - name: ccache for the native (C/C++) parts
+        if: steps.check.outputs.build == 'true'
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: moonfin-plus-android
+          max-size: 2G
+      # (The quick `flutter analyze` of our files runs on the home server before every push: tool/plus-check.sh.)
       - name: Build APK (armeabi-v7a, the TV's ABI)
         if: steps.check.outputs.build == 'true'
         run: |
           V=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '[:space:]')
           flutter pub get
+          export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
           flutter build apk --release --flavor mobile --target-platform android-arm \
             --build-name "${V%%+*}" --build-number "${V##*+}" --dart-define=DISTRIBUTION_CHANNEL=apk
           cp build/app/outputs/flutter-apk/app-mobile-release.apk "MoonfinPlus_v${V%%+*}.apk"
