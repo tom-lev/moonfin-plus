@@ -9,6 +9,7 @@ import '../models/aggregated_item.dart';
 import '../services/moonbase_endpoint.dart';
 import '../services/plugin_sync_service.dart';
 import 'tmdb_repository.dart';
+import '../../plus/outside_title_extras.dart'; // Moonfin+
 
 class MdbListRepository {
   static const _maxCacheEntries = 64;
@@ -60,6 +61,13 @@ class MdbListRepository {
     switch (item.type) {
       case 'Movie':
       case 'Series':
+        // Moonfin+: a title not on the server gets IMDb's rating from the home server when MDBList has none.
+        if (item.serverId == 'seerr') {
+          Map<String, double>? fetched;
+          final tmdbId = item.tmdbId ?? (int.tryParse(item.id) != null ? item.id : null);
+          if (tmdbId != null) fetched = await getRatings(tmdbId: tmdbId, mediaType: item.type!);
+          return (fetched == null || fetched.isEmpty) ? await plusOutsideImdbRatings(item) : fetched;
+        }
         final tmdbId = await resolveTmdbId(
           itemId: item.id,
           serverId: item.serverId,

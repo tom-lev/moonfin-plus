@@ -87,7 +87,8 @@ class RatingsRow extends StatelessWidget {
   }) {
     if (!prefs.effectiveShowDetailRatings) return null;
 
-    final community = _inScale(item.communityRating, 10);
+    // Moonfin+: a Seerr title's Community Rating is TMDB's vote, which Moonfin+ would label IMDb, so leave it out.
+    final community = item.serverId == 'seerr' ? null : _inScale(item.communityRating, 10);
     final critic = _inScale(item.criticRating?.toDouble(), 100);
 
     if (extraRatings.isEmpty &&

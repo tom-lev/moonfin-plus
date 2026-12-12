@@ -30,7 +30,6 @@ import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/repositories/user_views_repository.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../../plus/seerr_download_on_cards.dart'; // Moonfin+
-import '../../../plus/outside_title_extras.dart'; // Moonfin+
 import '../../../data/services/seerr/seerr_api_models.dart' show SeerrMediaStatus; // Moonfin+
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
@@ -2764,15 +2763,13 @@ class HomeRowListState extends State<HomeRowList>
         clientFactory.getClientIfExists(item.serverId) ??
         clientFactory.getActiveClient();
 
-    var result = await GetIt.instance<MdbListRepository>().getRatingsForItem(
+    final result = await GetIt.instance<MdbListRepository>().getRatingsForItem(
       item,
       resolveClient: resolveClient,
       episodeRatingsEnabled: widget.prefs.canFetchEpisodeRatingsFor(
         UserPreferences.homeRowsRatings,
       ),
     );
-    // Moonfin+: an outside card (Seerr, IMDb list) gets IMDb's rating from the home server when MDBList has none.
-    if (result == null || result.isEmpty) result = await plusOutsideImdbRatings(item);
     if (!mounted || result == null || result.isEmpty) {
       return;
     }
