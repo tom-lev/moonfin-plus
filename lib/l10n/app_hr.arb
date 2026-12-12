@@ -9492,5 +9492,41 @@
     "readerFontBook": "Knjiga",
     "@readerFontBook": {
         "description": "Book reader font choice that keeps the book's own fonts, line spacing and alignment"
+    },
+    "homeRowOptions": "Opcije",
+    "@homeRowOptions": {
+        "description": "Heading on one row's settings page above its Details and Image Type settings"
+    },
+    "appIconClassic": "Klasični",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "notificationsTitle": "Obavijesti",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Biblioteka",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsRecordings": "Snimke",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "ostalo",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "notificationChannelGeneral": "Općenito",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problemi",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Snimke",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
     }
 }

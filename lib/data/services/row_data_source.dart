@@ -29,7 +29,6 @@ import '../repositories/seerr_repository.dart';
 import '../repositories/user_views_repository.dart';
 import 'library_scope_service.dart';
 import '../../preference/seerr_preferences.dart';
-import '../viewmodels/seerr_discover_view_model.dart';
 import '../viewmodels/live_tv_guide_view_model.dart';
 import 'custom_external_lists_service.dart';
 import 'plugin_sync_service.dart';
@@ -345,7 +344,7 @@ class RowDataSource {
         return (
           response: retryResponse,
           raw: retryRaw,
-          items: await withSeriesUserData(
+          items: await withSeriesDetails(
             normalize(retryRaw, wanted > _maxItems ? _maxItems : wanted),
             (_) => _client.itemsApi,
           ),
@@ -356,7 +355,7 @@ class RowDataSource {
     return (
       response: response,
       raw: raw,
-      items: await withSeriesUserData(items, (_) => _client.itemsApi),
+      items: await withSeriesDetails(items, (_) => _client.itemsApi),
       fetchLimit: fetchLimit,
     );
   }
@@ -467,6 +466,18 @@ class RowDataSource {
     );
   }
 
+  LibraryScopeService? _ownLibraryScope;
+
+  /// The app's library scope, or one for this client in a background isolate,
+  /// which never registers it.
+  LibraryScopeService get _libraryScope =>
+      GetIt.instance.isRegistered<LibraryScopeService>()
+          ? GetIt.instance<LibraryScopeService>()
+          : _ownLibraryScope ??= LibraryScopeService(
+              _client,
+              UserViewsRepository(_client),
+            );
+
   /// Latest items of [includeItemTypes] for launcher rows and widgets.
   Future<List<AggregatedItem>> loadLatestByType(
     String serverId,
@@ -494,9 +505,7 @@ class RowDataSource {
           imageTypeLimit: _imageTypeLimit,
         );
     final parentIds = respectLibraryVisibility
-        ? await GetIt.instance<LibraryScopeService>().latestLibraryIds(
-            includeItemTypes,
-          )
+        ? await _libraryScope.latestLibraryIds(includeItemTypes)
         : null;
     final responses = parentIds == null
         ? [await fetch(null)]
@@ -2701,8 +2710,7 @@ class RowDataSource {
     try {
       library = switch (_client.serverType) {
         ServerType.emby => await _matchOnEmby(wanted),
-        ServerType.jellyfin => await _matchOnJellyfin(wanted),
-        // Plex lists its items without their Guids, so it has no provider ids to match on.
+        ServerType.jellyfin || ServerType.plex => await _matchThroughIndex(wanted),
         _ => const {},
       };
     } catch (e) {
@@ -2780,9 +2788,9 @@ class RowDataSource {
         ),
       );
 
-  /// Jellyfin ignores a provider id filter and answers with the whole
-  /// library, so the titles are found in an index of it and fetched by id.
-  Future<Map<String, Map<String, dynamic>>> _matchOnJellyfin(Set<String> keys) async {
+  /// Jellyfin ignores a provider id filter and Plex has none, so the titles
+  /// are found in an index of the library and fetched by id.
+  Future<Map<String, Map<String, dynamic>>> _matchThroughIndex(Set<String> keys) async {
     final index = await _libraryIndexFor();
     final ids = {for (final key in keys) ?index[key]};
     return _libraryItemsByKey(
@@ -3647,13 +3655,7 @@ class RowDataSource {
 
               final filtered = page.results.where((item) {
                 if (item.isBlacklisted) return false;
-                if (blockNsfw) {
-                  if (item.adult) return false;
-                  final text = '${item.displayTitle} ${item.overview ?? ''}';
-                  if (SeerrDiscoverViewModel.nsfwPatterns.any((p) => p.hasMatch(text))) {
-                    return false;
-                  }
-                }
+                if (blockNsfw && item.isNsfw) return false;
                 return true;
               }).toList();
 

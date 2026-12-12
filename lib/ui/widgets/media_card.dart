@@ -104,9 +104,17 @@ class MediaCard extends StatefulWidget {
     return height;
   }
 
+  /// How much taller a card grows for a [description].
+  static double descriptionHeight(BuildContext context) =>
+      2 *
+      _lineHeight(MediaQuery.textScalerOf(context), _labelBaseStyle(context));
+
   final String? title;
   final String? subtitle;
   final Widget? subtitleWidget;
+
+  /// Up to two lines under the subtitle, such as an episode's overview.
+  final String? description;
   final String? imageUrl;
   final double width;
   final double aspectRatio;
@@ -157,6 +165,10 @@ class MediaCard extends StatefulWidget {
   /// Gives the label the classic home rows' larger type and spacing.
   final bool classicHomeLabel;
 
+  /// Keeps a focused card's top edge still, so it grows down and its labels
+  /// slide down with it.
+  final bool focusGrowsDown;
+
   /// The item behind the subbed/dubbed pill. Set only for standalone items such as
   /// movies, which have no series to inherit a verdict from.
   final String? animeMarkerItemId;
@@ -192,6 +204,7 @@ class MediaCard extends StatefulWidget {
     this.title,
     this.subtitle,
     this.subtitleWidget,
+    this.description,
     this.imageUrl,
     this.width = 150,
     this.aspectRatio = 2 / 3,
@@ -230,6 +243,7 @@ class MediaCard extends StatefulWidget {
     this.isBanner = false,
     this.showLabel = true,
     this.classicHomeLabel = false,
+    this.focusGrowsDown = false,
     this.animeMarkerItemId,
     this.posterBadgeItemId,
     this.recordingItemId,
@@ -450,6 +464,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
+    final focusCurve = PlatformDetection.isAppleTV
+        ? Curves.easeOutCubic
+        : Curves.linear;
     final inner = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => widget.onPressStart?.call(),
@@ -469,7 +486,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             final cardWidth = cardConstraints.maxWidth.isFinite
                 ? cardConstraints.maxWidth
                 : (widget.width.isFinite ? widget.width : 150.0);
-            return Column(
+            final card = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -478,9 +495,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                   child: AnimatedScale(
                     scale: cardActive ? MediaCard.focusScale : 1.0,
                     duration: navigationAnimationDuration,
-                    curve: PlatformDetection.isAppleTV
-                        ? Curves.easeOutCubic
-                        : Curves.linear,
+                    curve: focusCurve,
                     alignment: (widget.showLabel && widget.title != null) ||
                             widget.cardFocusExpansion
                         ? Alignment.bottomCenter
@@ -571,8 +586,32 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                               style: subtitleStyle,
                             ),
                     ),
+                  if (widget.description != null)
+                    SizedBox(
+                      width: cardWidth,
+                      child: Text(
+                        widget.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: subtitleStyle,
+                      ),
+                    ),
                 ],
               ],
+            );
+            if (!widget.focusGrowsDown) return card;
+            // The artwork scales up from its bottom edge, so moving the whole
+            // card down by that growth on the same curve holds its top still.
+            final growth = cardActive
+                ? cardWidth / widget.aspectRatio * (MediaCard.focusScale - 1)
+                : 0.0;
+            return TweenAnimationBuilder<double>(
+              tween: Tween(end: growth),
+              duration: navigationAnimationDuration,
+              curve: focusCurve,
+              builder: (context, dy, child) =>
+                  Transform.translate(offset: Offset(0, dy), child: child),
+              child: card,
             );
           },
         ),

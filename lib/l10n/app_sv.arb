@@ -16565,44 +16565,6 @@
     "@keepVideoClearOfDynamicIslandDescription": {
         "description": "Description for the iPhone setting that keeps video clear of the Dynamic Island"
     },
-    "absApiKey": "API-nyckel",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absApiKeyHint": "Skapa en i Audiobookshelf under Inställningar > API-nycklar och klistra sedan in den här.",
-    "@absApiKeyHint": {
-        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
-    },
-    "absOpenId": "OpenID",
-    "@absOpenId": {
-        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
-    },
-    "absOpenIdIntro": "Logga in på serverns inloggningssida i webbläsaren. Moonfin slutför inloggningen så snart sidan skickar tillbaka dig.",
-    "@absOpenIdIntro": {
-        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
-    },
-    "absOpenIdWaiting": "Slutför inloggningen på den sida som öppnades i din webbläsare.",
-    "@absOpenIdWaiting": {
-        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
-    },
-    "absOpenIdOpen": "Öppna inloggningssidan",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
-    "absOpenIdOpenAgain": "Öppna den igen",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdRedirectRefused": "Audiobookshelf godkände inte Moonfins inloggningsadress. En administratör måste lägga till {address} under ”Tillåtna mobila omdirigerings-URI:er” i Audiobookshelfs autentiseringsinställningar.",
-    "@absOpenIdRedirectRefused": {
-        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
-        "placeholders": {
-            "address": {
-                "type": "String",
-                "example": "moonfin://oauth"
-            }
-        }
-    },
     "playerSwipeSeek": "Svep för att spola",
     "@playerSwipeSeek": {
         "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
@@ -20787,5 +20749,61 @@
     "shufflePickLoadFailed": "Det gick inte att läsa in från servern.",
     "@shufflePickLoadFailed": {
         "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+    },
+    "seriesStatusUnreleased": "Ej släppt",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
+    },
+    "appIconClassic": "Klassisk",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "notificationsTitle": "Aviseringar",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Bibliotek",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsNewEpisodes": "Nya avsnitt",
+    "@notificationsNewEpisodes": {
+        "description": "Title of the choice between notifying about every show or only shows the user watches"
+    },
+    "notificationsRecordings": "Inspelningar",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Övrigt",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Börjar",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "Allmänt",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Problem",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Inspelningar",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Överläggets färg",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Överläggets opacitet",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }

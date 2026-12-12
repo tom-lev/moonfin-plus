@@ -135,8 +135,6 @@ dependencies:
     path: packages/server_plex
   server_silo:
     path: packages/server_silo
-  server_audiobookshelf:
-    path: packages/server_audiobookshelf
   playback_core:
     path: packages/playback_core
   playback_jellyfin:
@@ -147,8 +145,6 @@ dependencies:
     path: packages/playback_plex
   playback_silo:
     path: packages/playback_silo
-  playback_audiobookshelf:
-    path: packages/playback_audiobookshelf
   moonfin_design:
     path: packages/design
   jellyfin_preference:
@@ -308,6 +304,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/icons/ratings/
+    - assets/icons/app_icons/
     # Country flags for poster labels, from flag-icons (MIT, see the LICENSE beside them).
     - assets/icons/flags/
     - assets/icons/social/

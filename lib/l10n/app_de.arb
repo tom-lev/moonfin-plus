@@ -18981,44 +18981,6 @@
     "@originalTitleModeOff": {
         "description": "Option label to show only the localized title"
     },
-    "absApiKey": "API Schlüssel",
-    "@absApiKey": {
-        "description": "Audiobookshelf sign-in: the button and field for signing in with an API key instead of a password"
-    },
-    "absApiKeyHint": "Erstelle einen in Audiobookshelf unter Einstellungen > API-Schlüssel und füge ihn dann hier ein.",
-    "@absApiKeyHint": {
-        "description": "Audiobookshelf sign-in: where the API key comes from. Settings and API Keys are the names of pages in Audiobookshelf's web app"
-    },
-    "absOpenId": "OpenID",
-    "@absOpenId": {
-        "description": "Audiobookshelf sign-in: the OpenID button, when the server gives it no label of its own. OpenID is a product name"
-    },
-    "absOpenIdIntro": "Melde dich im Browser auf der Anmeldeseite deines Servers an. Moonfin schließt die Anmeldung ab, sobald die Seite dich zurückleitet.",
-    "@absOpenIdIntro": {
-        "description": "Audiobookshelf sign-in: what happens when signing in with OpenID"
-    },
-    "absOpenIdWaiting": "Schließe die Anmeldung auf der Seite ab, die sich in deinem Browser geöffnet hat.",
-    "@absOpenIdWaiting": {
-        "description": "Audiobookshelf sign-in: shown while Moonfin waits for the browser to come back from the OpenID sign-in page"
-    },
-    "absOpenIdOpen": "Anmeldeseite öffnen",
-    "@absOpenIdOpen": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page in the browser"
-    },
-    "absOpenIdOpenAgain": "Erneut öffnen",
-    "@absOpenIdOpenAgain": {
-        "description": "Audiobookshelf sign-in: button that opens the OpenID sign-in page again, after it was opened once"
-    },
-    "absOpenIdRedirectRefused": "Audiobookshelf hat die Anmeldeadresse von Moonfin nicht akzeptiert. Ein Admin muss {address} in den Authentifizierungseinstellungen von Audiobookshelf unter Zulässige mobile Weiterleitungs-URIs hinzufügen.",
-    "@absOpenIdRedirectRefused": {
-        "description": "Audiobookshelf sign-in: the server refused the address OpenID sign-in returns to. Allowed Mobile Redirect URIs is the name of a setting in Audiobookshelf",
-        "placeholders": {
-            "address": {
-                "type": "String",
-                "example": "moonfin://oauth"
-            }
-        }
-    },
     "profilePictureChange": "Profilbild ändern",
     "@profilePictureChange": {
         "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
@@ -20837,5 +20799,239 @@
     "issueReportFailed": "Das Problem konnte nicht gemeldet werden. Versuche es erneut.",
     "@issueReportFailed": {
         "description": "Generic error when an issue report fails"
+    },
+    "seriesStatusUnreleased": "Noch nicht ausgestrahlt",
+    "@seriesStatusUnreleased": {
+        "description": "Series status badge for a series that hasn't started airing"
+    },
+    "mediaBarNewEpisode": "Neue Episode",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "issueStatusDismissed": "Verworfen",
+    "@issueStatusDismissed": {
+        "description": "Status of a Silo issue the admins closed without a fix"
+    },
+    "issueReportCount": "{count, plural, =1{1 Meldung} other{{count} Meldungen}}",
+    "@issueReportCount": {
+        "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reportedByNameAndOthers": "Gemeldet von {name} und {count} weiteren",
+    "@reportedByNameAndOthers": {
+        "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "issueCommentSharedWithTracker": "Kommentare gehen auch an den Issue-Tracker der Admins deines Servers.",
+    "@issueCommentSharedWithTracker": {
+        "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
+    },
+    "withdrawIssueAction": "Meldung zurückziehen",
+    "@withdrawIssueAction": {
+        "description": "Button that removes the viewer's own issue report from a Silo server"
+    },
+    "withdrawIssueConfirm": "Diese Meldung zurückziehen? Deine Meldung und deine Kommentare werden gelöscht.",
+    "@withdrawIssueConfirm": {
+        "description": "Confirmation before withdrawing the viewer's own issue report on Silo"
+    },
+    "deleteSiloIssueConfirm": "Dieses Problem löschen? Die Meldungen und der Verlauf werden gelöscht. Eine Kopie im Issue-Tracker bleibt erhalten.",
+    "@deleteSiloIssueConfirm": {
+        "description": "Confirmation before a Silo admin deletes an issue with everyone's reports"
+    },
+    "issueActionFailed": "Das Problem konnte nicht aktualisiert werden. Versuche es erneut.",
+    "@issueActionFailed": {
+        "description": "Snackbar when resolving, reopening or deleting an issue fails"
+    },
+    "subtitleSyncTitle": "Mit Audio synchronisieren",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Synchronisieren",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncReset": "Timing zurücksetzen",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncOriginalTiming": "Ursprüngliches Timing",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncHint": "Der Server analysiert das Audio und verschiebt die Untertitel passend dazu. Bei einem langen Video kann das einige Minuten dauern.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "Warten auf den Server",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAnalyzing": "Audio wird analysiert",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "Untertitel werden abgeglichen",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "subtitleSyncAlreadySynced": "Die Untertitel passen bereits zum Audio.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "Diese Untertitel passen nicht zum Audio. Sie sind wahrscheinlich für ein anderes Release.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "Der Server kann das Audio dieses Videos nicht lesen.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "Der Server kann Untertitel gerade nicht synchronisieren. Versuche es später erneut.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Die Untertitel wurden während der Synchronisierung geändert. Versuche es erneut.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "Die Untertitel konnten nicht synchronisiert werden.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncResetDone": "Ursprüngliches Timing wiederhergestellt.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "subtitleSyncError": "Die Untertitel-Synchronisierung des Servers ist nicht erreichbar.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Dieses Konto kann keine Untertitel synchronisieren.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Synchronisiert ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "Der Server synchronisiert noch. Das neue Timing ist beim nächsten Laden der Untertitel zu sehen.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "appIconClassic": "Klassisch",
+    "@appIconClassic": {
+        "description": "Name of the default app icon, the logo on black"
+    },
+    "appIconAurora": "Aurora",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "appIcon": "App-Symbol",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "Tiefsee",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "Perle",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "Abenddämmerung",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "Glut",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "Lagune",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "Vergoldet",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconNeon": "Neon",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "Graphit",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconBlossom": "Blüte",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconStarlight": "Sternenlicht",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin wird geschlossen, um das Symbol zu ändern. Öffne die App danach über das neue Symbol.",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "notificationsTitle": "Benachrichtigungen",
+    "@notificationsTitle": {
+        "description": "Title of the notification settings screen and of the entries that open it"
+    },
+    "notificationsLibrarySection": "Bibliothek",
+    "@notificationsLibrarySection": {
+        "description": "Section header for new media and recording notifications"
+    },
+    "notificationsNewEpisodes": "Neue Episoden",
+    "@notificationsNewEpisodes": {
+        "description": "Title of the choice between notifying about every show or only shows the user watches"
+    },
+    "notificationsRecordings": "Aufnahmen",
+    "@notificationsRecordings": {
+        "description": "Title of the toggle for Live TV recording notifications"
+    },
+    "notificationsOtherSection": "Sonstige",
+    "@notificationsOtherSection": {
+        "description": "Section header for watch party alerts and other notifications"
+    },
+    "quietHoursStart": "Beginnt",
+    "@quietHoursStart": {
+        "description": "Label for the quiet hours start time"
+    },
+    "notificationChannelGeneral": "Allgemein",
+    "@notificationChannelGeneral": {
+        "description": "Android notification channel for test and other server notifications"
+    },
+    "notificationChannelIssues": "Probleme",
+    "@notificationChannelIssues": {
+        "description": "Android notification channel for media issue reports"
+    },
+    "notificationChannelRecordings": "Aufnahmen",
+    "@notificationChannelRecordings": {
+        "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Überlagerungsfarbe",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Deckkraft der Überlagerung",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
     }
 }
