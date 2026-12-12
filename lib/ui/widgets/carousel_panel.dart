@@ -244,7 +244,8 @@ class CarouselPanel extends StatelessWidget {
           cleanOverview(overview),
           maxLines: PlatformDetection.useMobileUi ? 2 : 3,
           overflow: TextOverflow.ellipsis,
-          style: text(px(20, 13), 0.8, FontWeight.w400).copyWith(height: 1.5),
+          // Moonfin+: larger, brighter overview on the TV (was px(20, 13) at 0.8), easier to read from the couch.
+          style: text(px(28, 13), 0.92, FontWeight.w400).copyWith(height: 1.4),
         ),
       ],
     ];
