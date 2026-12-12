@@ -6,6 +6,7 @@ import '../../data/repositories/tmdb_repository.dart';
 import '../../data/services/plugin_sync_service.dart';
 import '../../util/tmdb_thumb.dart';
 import 'seerr/seerr_image_urls.dart';
+import '../../plus/outside_title_extras.dart'; // Moonfin+
 
 /// [item] with what its TMDB [details] add: genres, runtime, and the overview
 /// when the card came without one. What the card already has wins.
@@ -71,8 +72,11 @@ class _OutsideTitleDetailsState extends State<OutsideTitleDetails> {
 
   Future<void> _load() async {
     final title = outsideTitleOf(widget.item, calendar: true);
-    if (title == null ||
-        !GetIt.instance<PluginSyncService>().tmdbDetailsAvailable) {
+    if (title == null) return;
+    // Moonfin+: with no TMDB key on the server, read the details through Seerr instead of showing none.
+    if (!GetIt.instance<PluginSyncService>().tmdbDetailsAvailable) {
+      final viaSeerr = await plusSeerrDetails(title);
+      if (mounted && viaSeerr != null) setState(() => _details = viaSeerr);
       return;
     }
     final details = await GetIt.instance<TmdbRepository>().titleDetails(
