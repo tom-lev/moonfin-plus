@@ -1358,6 +1358,15 @@ class HomeRowListState extends State<HomeRowList>
     }
   }
 
+  // Moonfin+: rebuild only when a download that changed (or just ended) is on a card here.
+  Set<String> _plusDownloadKeys = const {};
+  void _plusOnDownloads() {
+    final keys = PlusSeerrDownloads.instance.live.value?.keys.toSet() ?? const <String>{};
+    final touched = {...keys, ..._plusDownloadKeys};
+    _plusDownloadKeys = keys;
+    if (mounted && plusRowsShowDownloads(widget.viewModel.rows, touched)) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1370,6 +1379,9 @@ class HomeRowListState extends State<HomeRowList>
     }
     appRouter.routerDelegate.addListener(_onRouteChanged);
     _lastObservedPath = appRouter.routerDelegate.currentConfiguration.uri.path;
+    // Moonfin+: live download progress on Seerr cards.
+    PlusSeerrDownloads.instance.live.addListener(_plusOnDownloads);
+    PlusSeerrDownloads.instance.attach();
     FocusManager.instance.addListener(_onGlobalFocusChanged);
     SettingsPanel.isOpenNotifier.addListener(_onSettingsPanelOpenChanged);
     LeftSidebar.isFocusedNotifier.addListener(_onGlobalFocusChanged);
@@ -1604,6 +1616,8 @@ class HomeRowListState extends State<HomeRowList>
 
   @override
   void dispose() {
+    PlusSeerrDownloads.instance.live.removeListener(_plusOnDownloads); // Moonfin+
+    PlusSeerrDownloads.instance.detach(); // Moonfin+
     if (_observedRoute != null) {
       routeLifecycleObserver.unsubscribe(this);
       _observedRoute = null;
