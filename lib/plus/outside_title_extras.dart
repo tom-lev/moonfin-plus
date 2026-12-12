@@ -36,7 +36,8 @@ Future<int?> _tmdbIdFor(String imdbId, String type) => _tmdbIds[imdbId] ??= () a
         if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
         final repo = await GetIt.instance.getAsync<SeerrRepository>();
         if (!repo.isAvailable) return null;
-        final page = await repo.search(imdbId);
+        // Seerr looks an id up only with its prefix ('imdb:tt…'); a bare 'tt…' runs a text search that finds nothing.
+        final page = await repo.search('imdb:$imdbId');
         final hits = page.results.where((r) => r.mediaType == type);
         return (hits.isNotEmpty ? hits.first : (page.results.isNotEmpty ? page.results.first : null))?.id;
       } catch (_) {
