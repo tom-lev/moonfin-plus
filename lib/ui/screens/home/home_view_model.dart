@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import '../../../plus/seerr_recommended_row.dart'; // Moonfin+
 import 'dart:convert';
 import 'dart:io';
 
@@ -87,7 +89,10 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         ? _rows
         : _rows.where((row) => !_isEmptySectionPlaceholder(row)).toList();
     final party = _watchPartyRow;
-    return party == null ? base : [party, ...base];
+    // Moonfin+: recommendations from what was watched, to request through Seerr.
+    final plus = _rows.isEmpty ? null : PlusRecommendedRow.current(_client, notifyListeners);
+    final withPlus = plus == null ? base : PlusRecommendedRow.insertInto(base, plus);
+    return party == null ? withPlus : [party, ...withPlus];
   }
 
   /// The Watch Parties row, first while rooms exist. It isn't one of the

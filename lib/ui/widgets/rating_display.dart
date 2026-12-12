@@ -184,10 +184,12 @@ class RatingsRow extends StatelessWidget {
       // The server's own rating wins over a fetched one for the same slot.
       if (source == 'tomatoes' && criticRating != null) continue;
       if (source == 'stars' && communityRating != null) continue;
-      // Moonfin+: the server's Community Rating is IMDb's own score, so a fetched IMDb one would repeat it.
-      if (source == 'imdb' && communityRating != null) continue;
       allRatings[source] = entry.value;
     }
+
+    // Moonfin+: the server's Community Rating ('stars') is IMDb's score for library items, so a fetched IMDb rating
+    // would repeat it. Keep the fetched one: it's also right for a Seerr title, whose Community Rating is TMDB's.
+    if (allRatings.containsKey('imdb')) allRatings.remove('stars');
 
     if (!allRatings.containsKey('tomatoes') && criticRating != null) {
       allRatings['tomatoes'] = criticRating!.toDouble();
