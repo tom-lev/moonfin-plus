@@ -16,6 +16,7 @@ import '../../../util/seerr_genre_art.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
+import '../../../plus/seerr_download_on_cards.dart'; // Moonfin+
 import 'external_row_sort.dart';
 
 typedef _CardDetails = ({
@@ -407,7 +408,7 @@ class SeerrRowLoader {
     mediaType: m.mediaType,
     posterPath: m.posterPath,
     backdropPath: m.backdropPath,
-    mediaInfo: SeerrMediaInfo(id: m.id, tmdbId: m.tmdbId, status: m.status),
+    mediaInfo: SeerrMediaInfo(id: m.id, tmdbId: m.tmdbId, status: m.status, downloadStatus: m.downloadStatus), // Moonfin+: + downloadStatus
   );
 
   List<SeerrDiscoverItem> _itemsFromRequests(List<SeerrRequest> requests) {
@@ -428,6 +429,7 @@ class SeerrRowLoader {
           id: media.id,
           tmdbId: media.tmdbId,
           status: media.status,
+          downloadStatus: media.downloadStatus, // Moonfin+
         ),
       );
     }).toList();
@@ -475,6 +477,7 @@ class SeerrRowLoader {
                 'CommunityRating': item.voteAverage,
               'Popularity': item.popularity,
               'SeerrRequestId': ?item.requestId,
+              ...plusSeerrDownloadFields(item.mediaInfo), // Moonfin+
             },
           ),
         )

@@ -20,7 +20,7 @@ else
 fi
 if [ $# -eq 0 ]; then
   git fetch -q origin plus:refs/remotes/origin/plus || true
-  mapfile -t files < <( { git diff --name-only origin/plus -- '*.dart'; git diff --name-only -- '*.dart'; } \
+  mapfile -t files < <( { git diff --name-only origin/plus -- '*.dart'; git diff --name-only -- '*.dart'; git ls-files --others --exclude-standard -- '*.dart'; } \
     | grep -v '^lib/l10n/app_localizations' | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 else
   files=("$@")

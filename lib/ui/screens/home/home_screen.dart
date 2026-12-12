@@ -29,6 +29,7 @@ import '../../../data/repositories/seerr_repository.dart';
 import '../../../data/repositories/tmdb_repository.dart';
 import '../../../data/repositories/user_views_repository.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
+import '../../../plus/seerr_download_on_cards.dart'; // Moonfin+
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
@@ -6776,7 +6777,9 @@ class HomeRowListState extends State<HomeRowList>
                     isFavorite: item.isFavorite,
                     isPlayed: item.isPlayed,
                     unplayedCount: hideUnwatchedCount ? null : item.unplayedItemCount,
-                    playedPercentage: hideWatchProgress ? null : item.playedPercentage,
+                    // Moonfin+: a downloading Seerr title fills the poster's progress bar with its download.
+                    playedPercentage: plusSeerrDownloadPercent(item) ??
+                        (hideWatchProgress ? null : item.playedPercentage),
                     watchedBehavior: watchedBehavior,
                     itemType: item.type,
                     seerrMediaType: showMediaTypeBadges ? item.seerrMediaType : null,

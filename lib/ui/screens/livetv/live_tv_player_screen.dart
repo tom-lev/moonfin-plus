@@ -123,6 +123,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool? _wasFullscreenOnEntry;
 
   GuideProgram? _currentProgram;
+  // Moonfin+: the program after [_currentProgram], from the same guide fetch, for the OSD's "Next" line.
+  ({String forProgramId, String name, DateTime start})? _plusNextProgram;
   LiveTvRecordingState? _recordingState;
   bool _recordingActionInProgress = false;
   bool _recordingRefreshInProgress = false;
@@ -1124,7 +1126,20 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       final selectedProgramStart = selectedStart;
       final selectedProgramEnd = selectedEnd;
 
+      // Moonfin+: the earliest program that starts once the current one ends.
+      ({String forProgramId, String name, DateTime start})? plusNext;
+      for (final item in items) {
+        final raw = item as Map<String, dynamic>;
+        final start = parseServerDate(raw['StartDate'])?.toLocal();
+        final name = raw['Name']?.toString() ?? '';
+        if (start == null || name.isEmpty || start.isBefore(selectedProgramEnd)) continue;
+        if (plusNext == null || start.isBefore(plusNext.start)) {
+          plusNext = (forProgramId: selectedMap['Id']?.toString() ?? '', name: name, start: start);
+        }
+      }
+
       setState(() {
+        _plusNextProgram = plusNext; // Moonfin+
         if (_currentProgram?.id != selectedMap['Id']?.toString()) {
           _recordingState = null;
         }
@@ -2551,6 +2566,21 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                       _currentProgram!.name,
                       style: const TextStyle(
                         color: Colors.white70,
+                        fontSize: AppTypography.fontSizeSm,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  // Moonfin+: what comes on next, without leaving the channel.
+                  if (_currentProgram != null &&
+                      _plusNextProgram?.forProgramId == _currentProgram!.id)
+                    Text(
+                      AppLocalizations.of(context).guideNextProgram(
+                        TimeOfDay.fromDateTime(_plusNextProgram!.start).format(context),
+                        _plusNextProgram!.name,
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white54,
                         fontSize: AppTypography.fontSizeSm,
                       ),
                       maxLines: 1,

@@ -7,9 +7,11 @@ import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import '../../util/tv_ui_scale.dart';
+import '../../plus/seerr_download_on_cards.dart'; // Moonfin+
 import 'baked_gradient.dart';
 import 'bounded_network_image.dart';
 import 'rating_display.dart';
+import 'seerr_download_progress_bar.dart'; // Moonfin+
 import 'simple_info_row.dart';
 
 const _panelFill = Color(0xFF101218);
@@ -237,6 +239,14 @@ class CarouselPanel extends StatelessWidget {
             _pill(mediaBadges[i], px),
           ],
         ]),
+      ],
+      // Moonfin+: a Seerr title that is downloading shows "Downloading · 45%" and its bar.
+      if (item.serverId == 'seerr' && plusSeerrDownloadOf(item) != null) ...[
+        SizedBox(height: px(16, 8)),
+        SeerrDownloadProgressBar(
+          summary: plusSeerrDownloadOf(item)!,
+          reasonMaxLines: 0,
+        ),
       ],
       if (showOverview && overview.isNotEmpty) ...[
         SizedBox(height: px(20, 8)),
