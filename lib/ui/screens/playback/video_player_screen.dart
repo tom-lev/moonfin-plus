@@ -1142,7 +1142,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _syncCinemaSkip();
       // The hide timer passes over a player that hasn't started yet, so a
       // start or resume slower than its delay needs it armed again here.
-      if (playing && _controlsVisible && !_isSeeking) {
+      // Moonfin+: a viewer's resume from pause hides the controls at once, not after the usual delay.
+      if (playing && _plusHideOnResume) {
+        _plusHideOnResume = false;
+        if (_controlsVisible && !_isSeeking) _scheduleHide(delay: Duration.zero);
+      } else if (playing && _controlsVisible && !_isSeeking) {
         _scheduleHide();
       }
       if (isMobilePlayback) {
@@ -3586,7 +3590,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
   }
 
+  /// Moonfin+: set by a viewer's resume, so the controls hide as soon as playback runs again.
+  bool _plusHideOnResume = false;
+
   Future<void> _resumeWithConfiguredRewind() async {
+    _plusHideOnResume = true; // Moonfin+
     // Every resume control funnels through here. During a paused scrub
     // session, play means "commit the scrubbed target and go" (#1025's
     // press-play-to-continue), not resume-at-the-old-position.
