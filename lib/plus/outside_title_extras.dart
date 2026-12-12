@@ -54,6 +54,7 @@ Future<Map<String, dynamic>?> _readDetails(String type, int tmdbId) async {
     if (type == 'movie') {
       final d = await repo.getMovieDetails(tmdbId);
       return {
+        'tmdbId': tmdbId,
         'overview': d.overview,
         'genres': [for (final g in d.genres) g.name],
         if ((d.runtime ?? 0) > 0) 'runTimeTicks': d.runtime! * 60 * 10000000,
@@ -62,8 +63,10 @@ Future<Map<String, dynamic>?> _readDetails(String type, int tmdbId) async {
     }
     final d = await repo.getTvDetails(tmdbId);
     return {
+      'tmdbId': tmdbId,
       'overview': d.overview,
       'genres': [for (final g in d.genres) g.name],
+      if ((d.numberOfSeasons ?? 0) > 0) 'seasonCount': d.numberOfSeasons,
       'imdbId': d.externalIds?.imdbId,
     };
   } catch (_) {

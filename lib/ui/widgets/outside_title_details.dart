@@ -28,6 +28,8 @@ AggregatedItem withOutsideDetails(
         'RunTimeTicks': ticks,
       if ((item.overview ?? '').isEmpty && (overview ?? '').isNotEmpty)
         'Overview': overview,
+      // Moonfin+: a series' season count, from Seerr's details, for the panel's info line.
+      if (details['seasonCount'] is int) 'PlusSeasonCount': details['seasonCount'],
     },
   );
 }

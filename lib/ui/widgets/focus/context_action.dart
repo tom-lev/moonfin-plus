@@ -33,6 +33,7 @@ import '../change_artwork_dialog.dart';
 import '../identify_dialog.dart';
 import '../merged_copy_picker.dart';
 import '../overlay_sheet.dart';
+import '../../../plus/request_from_menu.dart'; // Moonfin+
 
 class ItemContextAction {
   final IconData icon;
@@ -236,6 +237,8 @@ List<ItemContextAction> contextActionsFor(
   }
   final actions = <ItemContextAction>[];
   final type = item.type;
+  // Moonfin+: a title that isn't on the server can be downloaded (requested through Seerr) from here.
+  if (plusDownloadAction(context, item) case final download?) actions.add(download);
 
   final isMediaType = isContextMediaType(type);
 

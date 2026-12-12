@@ -2,8 +2,9 @@
 // Seerr card, so opening it offers the request (download) like any Seerr row.
 //
 // Seeds: the last movies and series played on the server (episodes count for their series). For each, Seerr's
-// TMDB recommendations; a title recommended by several of them, or by a more recent one, ranks higher. Titles already
-// available, partly available, requested or downloading are left out.
+// TMDB recommendations. Titles recommended by two or more of them come first; the rest take turns, one from each seed
+// (newest seed first), so one show you just watched doesn't fill the row. Titles already available, partly available,
+// requested or downloading are left out.
 
 import 'dart:async';
 
@@ -64,6 +65,8 @@ class PlusRecommendedRow {
     if (seeds.isEmpty) return null;
 
     final scored = <String, ({SeerrDiscoverItem item, String type, double score})>{};
+    final perSeed = [for (final _ in seeds) <String>[]]; // each seed's own keys, in its order
+    final hits = <String, int>{}; // how many seeds recommend a key
     final pages = await Future.wait([
       for (final s in seeds)
         (s.isMovie ? repo.getMovieRecommendations(s.tmdbId) : repo.getTvRecommendations(s.tmdbId))
@@ -83,14 +86,30 @@ class PlusRecommendedRow {
         if (seen.contains(key)) continue;
         final prev = scored[key];
         scored[key] = (item: prev?.item ?? item, type: itemType, score: (prev?.score ?? 0) + weight);
+        if (!perSeed[i].contains(key)) {
+          perSeed[i].add(key);
+          hits[key] = (hits[key] ?? 0) + 1;
+        }
       }
     }
     if (scored.isEmpty) return null;
-    final ranked = scored.values.toList()
-      ..sort((a, b) {
-        final c = b.score.compareTo(a.score);
-        return c != 0 ? c : (b.item.voteAverage ?? 0).compareTo(a.item.voteAverage ?? 0);
-      });
+    // Shared picks first (by score), then one at a time from each seed in turn.
+    final order = <String>[
+      ...(scored.keys.where((k) => (hits[k] ?? 0) >= 2).toList()
+        ..sort((a, b) => scored[b]!.score.compareTo(scored[a]!.score))),
+    ];
+    final taken = order.toSet();
+    for (var round = 0; order.length < _maxItems; round++) {
+      var added = false;
+      for (final keys in perSeed) {
+        if (round < keys.length && taken.add(keys[round])) {
+          order.add(keys[round]);
+          added = true;
+        }
+      }
+      if (!added && perSeed.every((k) => round >= k.length)) break;
+    }
+    final ranked = [for (final k in order) scored[k]!];
 
     return HomeRow(
       id: rowId,

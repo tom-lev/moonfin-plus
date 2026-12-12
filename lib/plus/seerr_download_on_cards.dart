@@ -88,6 +88,9 @@ class PlusSeerrDownloads {
     unawaited(_poll());
   }
 
+  /// Re-read the list of downloading titles on the next poll (after a new request).
+  void refreshSoon() => _tick = 0;
+
   void detach() {
     if (_users == 0 || --_users > 0) return;
     _timer?.cancel();

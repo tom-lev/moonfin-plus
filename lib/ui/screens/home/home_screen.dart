@@ -31,6 +31,7 @@ import '../../../data/repositories/user_views_repository.dart';
 import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../../plus/seerr_download_on_cards.dart'; // Moonfin+
 import '../../../plus/outside_title_extras.dart'; // Moonfin+
+import '../../../data/services/seerr/seerr_api_models.dart' show SeerrMediaStatus; // Moonfin+
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
@@ -5066,6 +5067,12 @@ class HomeRowListState extends State<HomeRowList>
     );
   }
 
+  // Moonfin+: rows built from an outside list (IMDb, TMDB, MDBList/JustWatch charts) mix library and outside titles.
+  bool _plusIsOutsideListRow(HomeRow row) =>
+      row.id.startsWith('imdb_') ||
+      row.id.startsWith('tmdb_') ||
+      externalCharts.containsKey(HomeSectionType.fromSerialized(row.id));
+
   String? _rowSubtitle(HomeRow row, AppLocalizations l10n) {
     if (!widget.showRowSubtitles) return null;
     if (row.subtitle != null && row.subtitle!.isNotEmpty) {
@@ -6800,7 +6807,10 @@ class HomeRowListState extends State<HomeRowList>
                     watchedBehavior: watchedBehavior,
                     itemType: item.type,
                     seerrMediaType: showMediaTypeBadges ? item.seerrMediaType : null,
-                    seerrStatus: item.seerrStatus,
+                    // Moonfin+: in an outside list (IMDb/TMDB/chart rows) a library card gets the "available" mark,
+                    // so what's already on the server stands out from what isn't.
+                    seerrStatus: item.seerrStatus ??
+                        (item.serverId != 'seerr' && _plusIsOutsideListRow(row) ? SeerrMediaStatus.available : null),
                     fitImage: hasWideProgramImage(item),
                     isGenreFallback: (row.rowType == HomeRowType.genres && row.id == 'genres') &&
                         (() {

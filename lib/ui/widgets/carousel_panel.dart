@@ -282,6 +282,11 @@ class CarouselPanel extends StatelessWidget {
     if (runtime != null && runtime.inMinutes > 0 && item.type != 'Series') {
       parts.add((text: formatRuntimeShort(runtime), pill: false));
     }
+    // Moonfin+: how many seasons a series not on the server has.
+    final seasons = item.rawData['PlusSeasonCount'];
+    if (item.type == 'Series' && seasons is int && seasons > 0) {
+      parts.add((text: seasons == 1 ? '1 Season' : '$seasons Seasons', pill: false));
+    }
     final genres = item.genres;
     if (genres.isNotEmpty) {
       parts.add((text: genres.take(3).join(', '), pill: false));
