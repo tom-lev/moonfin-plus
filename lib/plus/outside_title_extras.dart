@@ -21,11 +21,29 @@ final _dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 4), receive
 
 /// TMDB-shaped details ('overview', 'genres', 'runTimeTicks', plus 'imdbId') for an outside [title], read through
 /// Seerr. Null when Seerr isn't set up or the title has no TMDB id. Cached per title.
-Future<Map<String, dynamic>?> plusSeerrDetails(({String type, String? tmdbId, String? imdbId}) title) {
-  final tmdbId = int.tryParse(title.tmdbId ?? '');
-  if (tmdbId == null) return Future.value(null);
+Future<Map<String, dynamic>?> plusSeerrDetails(({String type, String? tmdbId, String? imdbId}) title) async {
+  var tmdbId = int.tryParse(title.tmdbId ?? '');
+  // An IMDb list card may carry only its IMDb id: Seerr's search finds the TMDB title for one.
+  if (tmdbId == null && (title.imdbId ?? '').startsWith('tt')) tmdbId = await _tmdbIdFor(title.imdbId!, title.type);
+  if (tmdbId == null) return null;
   return _details['${title.type}:$tmdbId'] ??= _readDetails(title.type, tmdbId);
 }
+
+final _tmdbIds = <String, Future<int?>>{};
+
+Future<int?> _tmdbIdFor(String imdbId, String type) => _tmdbIds[imdbId] ??= () async {
+      try {
+        if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
+        final repo = await GetIt.instance.getAsync<SeerrRepository>();
+        if (!repo.isAvailable) return null;
+        final page = await repo.search(imdbId);
+        final hits = page.results.where((r) => r.mediaType == type);
+        return (hits.isNotEmpty ? hits.first : (page.results.isNotEmpty ? page.results.first : null))?.id;
+      } catch (_) {
+        _tmdbIds.remove(imdbId);
+        return null;
+      }
+    }();
 
 Future<Map<String, dynamic>?> _readDetails(String type, int tmdbId) async {
   try {
