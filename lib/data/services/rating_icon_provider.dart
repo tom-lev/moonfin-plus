@@ -33,7 +33,7 @@ class RatingIconProvider {
       'metacritic' when score != null && score >= 81 => 'metacritic-score.png',
       'metacritic' => 'metacritic.png',
       'metacriticuser' => 'metacritic-user.png',
-      'imdb' => 'imdb.png',
+      'imdb' || 'stars' => 'imdb.png', // Moonfin+: the server's Community Rating is synced from IMDb
       'tmdb' || 'tmdb_episode' => 'tmdb.png',
       'trakt' => 'trakt.png',
       'letterboxd' => 'letterboxd.png',
@@ -67,7 +67,7 @@ class RatingIconProvider {
       'letterboxd' => 'Letterboxd',
       'rogerebert' => 'Roger Ebert',
       'myanimelist' => 'MyAnimeList',
-      'stars' => l10n.communityRating,
+      'stars' => 'IMDb', // Moonfin+: synced from IMDb's ratings file every night
       'personal' => l10n.personalRatingMine,
       _ => source,
     };

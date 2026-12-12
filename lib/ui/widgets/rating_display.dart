@@ -184,6 +184,8 @@ class RatingsRow extends StatelessWidget {
       // The server's own rating wins over a fetched one for the same slot.
       if (source == 'tomatoes' && criticRating != null) continue;
       if (source == 'stars' && communityRating != null) continue;
+      // Moonfin+: the server's Community Rating is IMDb's own score, so a fetched IMDb one would repeat it.
+      if (source == 'imdb' && communityRating != null) continue;
       allRatings[source] = entry.value;
     }
 
@@ -365,7 +367,8 @@ class _SingleRating extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: tvPx(8),
       children: [
-        if (source == 'stars' || source == 'personal')
+        // Moonfin+: 'stars' (the server's Community Rating) holds IMDb's score, so it wears the IMDb logo.
+        if (source == 'personal')
           Text(
             '\u2605',
             style: TextStyle(
@@ -443,7 +446,7 @@ class _SingleRating extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (source == 'stars' || source == 'personal') ...[
+            if (source == 'personal') ...[ // Moonfin+: 'stars' draws the IMDb logo
               Text(
                 '\u2605',
                 style: TextStyle(

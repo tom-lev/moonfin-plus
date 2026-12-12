@@ -58,7 +58,10 @@ class CarouselPanel extends StatelessWidget {
     Map<String, double> additionalRatings = const {},
     RatingSettings? settings,
   }) {
-    if (item.communityRating == null &&
+    // Moonfin+: a Seerr title's Community Rating is TMDB's vote, and Moonfin+ labels that slot IMDb, so leave it
+    // out (a fetched IMDb rating still shows).
+    final community = item.serverId == 'seerr' ? null : item.communityRating;
+    if (community == null &&
         item.criticRating == null &&
         additionalRatings.isEmpty) {
       return null;
@@ -66,7 +69,7 @@ class CarouselPanel extends StatelessWidget {
     settings ??= UserPreferences.homeRowsRatings;
     return RatingsRow(
       ratings: additionalRatings,
-      communityRating: item.communityRating,
+      communityRating: community,
       criticRating: item.criticRating,
       personalRating: item.personalRating,
       enableAdditionalRatings: prefs.get(settings.additionalRatings),
