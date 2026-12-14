@@ -557,6 +557,8 @@ class _Remaining extends StatelessWidget {
           ? TextSpan(text: text, style: small)
           : TextSpan(children: [
               TextSpan(text: m.group(1), style: TextStyle(color: Colors.white, fontSize: 17 * s, fontWeight: FontWeight.w700)),
+              // A little air between the big number and its unit.
+              WidgetSpan(child: SizedBox(width: 3 * s)),
               TextSpan(text: m.group(2), style: small),
             ]),
       textAlign: TextAlign.right,
