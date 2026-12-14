@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../plus/guide_now_board.dart'; // Moonfin+
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1077,6 +1079,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   Widget _buildLandscape() {
+    // Moonfin+: the "on now" board in place of the timeline grid (plusGuideBoardEnabled = false brings it back).
+    if (plusGuideBoardEnabled && !widget.miniPlayerMode && !widget.embedded) {
+      return PlusGuideBoard(
+        vm: _vm,
+        onWatch: (id) => unawaited(_watchChannel(id)),
+        formatTime: _formatTime,
+        initialChannelId: _prefs.get(UserPreferences.liveTvLastChannelId),
+      );
+    }
     return Column(
       children: [
         _buildTopSection(),
