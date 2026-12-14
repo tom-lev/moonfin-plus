@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../plus/card_motion.dart'; // Moonfin+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -181,6 +183,10 @@ Page<void> _detailPage(
       activeDetailsLayout(prefs) == null &&
       state.uri.queryParameters['full'] != 'true';
   if (!quickLook) {
+    // Moonfin+: opened from a card, the page grows out of that card.
+    final child = screen();
+    final zoom = plusCardZoomPage(state, child);
+    if (zoom != null) return zoom;
     return MaterialPage<void>(
       key: state.pageKey,
       name: state.name ?? state.path,
@@ -189,7 +195,7 @@ Page<void> _detailPage(
         ...state.uri.queryParameters,
       },
       restorationId: state.pageKey.value,
-      child: screen(),
+      child: child,
     );
   }
   return CustomTransitionPage<void>(

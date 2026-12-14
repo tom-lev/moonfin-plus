@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../plus/card_motion.dart'; // Moonfin+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tvos/flutter_tvos.dart'
@@ -472,7 +474,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
       onTapDown: (_) => widget.onPressStart?.call(),
       onTapUp: (_) => widget.onPressEnd?.call(),
       onTapCancel: widget.onPressEnd,
-      onTap: widget.onTap,
+      onTap: widget.onTap == null ? null : _plusOpen, // Moonfin+: remembers the card for the page zoom
       onLongPressStart: (_) {
         widget.onPressEnd?.call();
         widget.onLongPress?.call();
@@ -637,7 +639,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                 if (widget.onLongPress != null) {
                   final handlerResult = _selectKeyHandler.handleKeyEvent(
                     event,
-                    onTap: () => widget.onTap?.call(),
+                    onTap: _plusOpen, // Moonfin+
                     onLongPress: () => widget.onLongPress?.call(),
                   );
                   if (handlerResult != KeyEventResult.ignored) {
@@ -645,7 +647,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                   }
                 } else if (event is KeyDownEvent &&
                     event.logicalKey.isSelectKey) {
-                  widget.onTap?.call();
+                  _plusOpen(); // Moonfin+
                   return KeyEventResult.handled;
                 }
                 return widget.onKeyEvent?.call(node, event) ??
@@ -666,8 +668,21 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     return SizedBox(width: widget.width, child: mouseRegion);
   }
 
+  // Moonfin+: the card's picture, for the zoom into the page it opens.
+  final _plusImageKey = GlobalKey();
+
+  void _plusOpen() {
+    if (widget.onTap == null) return;
+    PlusCardOrigin.mark(_plusImageKey.currentContext, widget.imageUrl);
+    widget.onTap!();
+  }
+
   Widget _withTvParallax({required bool active, required Widget child}) {
-    if (!PlatformDetection.isAppleTV) return child;
+    // Moonfin+: depth on focus (tilt, shadow, a sweep of light) everywhere but Apple TV, which has its own parallax.
+    child = KeyedSubtree(key: _plusImageKey, child: child);
+    if (!PlatformDetection.isAppleTV) {
+      return PlusDepthFocus(active: active, aspectRatio: widget.aspectRatio, child: child);
+    }
     return _TvFocusParallax(active: active, child: child);
   }
 }
