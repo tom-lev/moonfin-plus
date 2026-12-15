@@ -1,7 +1,7 @@
 // Moonfin+: text sizes that change without a new build.
 //
 // The sizes live on the home server (tv-remote, GET :8097/plus/text.json), as multipliers of the app's own sizes:
-//   {"detailOverview": 1.3, "guideBoard": 1.4, "homeOverview": 1.0}
+//   {"allText": 1.0, "detailOverview": 1.3, "guideBoard": 1.4, "homeOverview": 1.0}
 // The app reads them when it starts and every few minutes, and the screens that use them redraw on the spot. The page
 // http://<server>:8097/plus/text has a slider for each. If the server can't be reached the last sizes read are kept
 // (saved on the device), else the built-in defaults.
@@ -19,13 +19,16 @@ class PlusTextSizes extends ChangeNotifier {
   PlusTextSizes._();
   static final instance = PlusTextSizes._();
 
-  static const _defaults = {'detailOverview': 1.3, 'guideBoard': 1.4, 'homeOverview': 1.0};
+  static const _defaults = {'allText': 1.0, 'detailOverview': 1.3, 'guideBoard': 1.4, 'homeOverview': 1.0};
   static const _cacheKey = 'plus_text_sizes';
   static const _every = Duration(minutes: 3);
 
   Map<String, double> _values = Map.of(_defaults);
   Timer? _timer;
   bool _started = false;
+
+  /// Every text in the app, on top of the sizes below (they multiply).
+  double get allText => _get('allText').clamp(0.7, 1.6);
 
   /// The overview, tagline and credits on a title's page.
   double get detailOverview => _get('detailOverview');
@@ -56,7 +59,11 @@ class PlusTextSizes extends ChangeNotifier {
 
   Future<void> _fetch() async {
     final host = _serverHost();
-    if (host == null) return;
+    if (host == null) {
+      // Not signed in yet (the app is still starting): try again shortly rather than at the next 3-minute read.
+      Timer(const Duration(seconds: 15), () => unawaited(_fetch()));
+      return;
+    }
     try {
       final res = await http.get(Uri.http('$host:8097', '/plus/text.json')).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return;
