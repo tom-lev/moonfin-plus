@@ -50,6 +50,9 @@ class PlusGuideBoard extends StatefulWidget {
 
 // The design is drawn for a 1500 px wide board and scaled to the space it gets.
 const double _designWidth = 1500;
+
+/// Text is drawn this much larger than the design, so it reads from the couch on a TV.
+const double _tb = 1.4;
 const _bg = Color(0xFF05060A);
 const _muted = Color(0xFF6E7790);
 const _soft = Color(0xFFC3C9D8);
@@ -246,7 +249,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
             right: 28 * s,
             top: 18 * s,
             child: Text(widget.formatTime(t),
-                style: TextStyle(color: Colors.white, fontSize: 24 * s, fontWeight: FontWeight.w300,
+                style: TextStyle(color: Colors.white, fontSize: 24 * s * _tb, fontWeight: FontWeight.w300,
                     shadows: const [Shadow(blurRadius: 10, color: Colors.black54)])),
           ),
           Positioned(
@@ -258,7 +261,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
           Positioned(
             left: 0,
             right: 0,
-            top: 290 * s,
+            top: 330 * s,
             bottom: 8 * s,
             child: _board(channels, t, s, l10n),
           ),
@@ -279,21 +282,21 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             Text('${c.number != null ? '${c.number} · ' : ''}${c.name.toUpperCase()}',
-                style: TextStyle(color: const Color(0xFFB9C1D6), fontSize: 15 * s, fontWeight: FontWeight.w600,
+                style: TextStyle(color: const Color(0xFFB9C1D6), fontSize: 15 * s * _tb, fontWeight: FontWeight.w600,
                     letterSpacing: .4)),
             if (p != null) ...[
               SizedBox(width: 12 * s),
               Container(width: 8 * s, height: 8 * s, decoration: const BoxDecoration(color: _rec, shape: BoxShape.circle)),
               SizedBox(width: 6 * s),
               Text(l10n.liveBadge,
-                  style: TextStyle(color: _rec, fontSize: 12 * s, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+                  style: TextStyle(color: _rec, fontSize: 12 * s * _tb, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
             ],
           ]),
           SizedBox(height: 8 * s),
           Text(p?.name ?? l10n.noProgramData,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white, fontSize: 40 * s, fontWeight: FontWeight.w800, letterSpacing: -.8,
+              style: TextStyle(color: Colors.white, fontSize: 40 * s * _tb, fontWeight: FontWeight.w800, letterSpacing: -.8,
                   height: 1.1)),
           if (p != null) ...[
             SizedBox(height: 8 * s),
@@ -306,13 +309,13 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                     child: Text(episode,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white, fontSize: 13.5 * s, fontWeight: FontWeight.w700)),
+                        style: TextStyle(color: Colors.white, fontSize: 13.5 * s * _tb, fontWeight: FontWeight.w700)),
                   ),
                 ),
               if (episode.isNotEmpty) SizedBox(width: 10 * s),
               Text([if (genre.isNotEmpty) genre, '${widget.formatTime(p.startDate)} – ${widget.formatTime(p.endDate)}']
                   .join('  ·  '),
-                  style: TextStyle(color: const Color(0xFFC9D0E2), fontSize: 16 * s)),
+                  style: TextStyle(color: const Color(0xFFC9D0E2), fontSize: 16 * s * _tb)),
               if (p.hasTimer || p.hasSeriesTimer) ...[SizedBox(width: 10 * s), _RecBadge(s: s)],
             ]),
             if ((p.overview ?? '').isNotEmpty) ...[
@@ -320,14 +323,14 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
               Text(p.overview!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: const Color(0xFFA3ABC0), fontSize: 15.5 * s, height: 1.45)),
+                  style: TextStyle(color: const Color(0xFFA3ABC0), fontSize: 15.5 * s * _tb, height: 1.45)),
             ],
             SizedBox(height: 14 * s),
             Row(children: [
               SizedBox(width: 320 * s, child: _Bar(value: p.progressAt(t), color: accent, height: 4 * s)),
               SizedBox(width: 14 * s),
               Text(_remaining(p, t, l10n),
-                  style: TextStyle(color: const Color(0xFFE6EAF4), fontSize: 15 * s, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: const Color(0xFFE6EAF4), fontSize: 15 * s * _tb, fontWeight: FontWeight.w600)),
             ]),
           ],
         ]),
@@ -337,7 +340,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
 
   Widget _board(List<GuideChannel> channels, DateTime t, double s, AppLocalizations l10n) {
     final cols = _Cols(s);
-    TextStyle head(Color c) => TextStyle(color: c, fontSize: 12 * s, fontWeight: FontWeight.w700, letterSpacing: 2.2);
+    TextStyle head(Color c) => TextStyle(color: c, fontSize: 12 * s * _tb, fontWeight: FontWeight.w700, letterSpacing: 2.2);
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4 * s),
       padding: EdgeInsets.fromLTRB(18 * s, 14 * s, 18 * s, 6 * s),
@@ -443,7 +446,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
-          height: 66 * s,
+          height: 84 * s,
           margin: EdgeInsets.only(bottom: 3 * s),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16 * s),
@@ -460,20 +463,20 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                 AnimatedScale(
                   scale: focused ? 1.08 : 1,
                   duration: const Duration(milliseconds: 140),
-                  child: _Logo(url: _logoUrl(c), name: c.name, size: 52 * s, radius: 12 * s, ring: focused),
+                  child: _Logo(url: _logoUrl(c), name: c.name, size: 66 * s, radius: 14 * s, ring: focused),
                 ),
                 SizedBox(width: 14 * s),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (c.number != null)
                       Text('CH ${c.number}',
-                          style: TextStyle(color: _muted, fontSize: 12 * s, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                          style: TextStyle(color: _muted, fontSize: 12 * s * _tb, fontWeight: FontWeight.w700, letterSpacing: 1)),
                     Text(c.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             color: focused ? Colors.white : const Color(0xFFD6DBE8),
-                            fontSize: 15.5 * s,
+                            fontSize: 15.5 * s * _tb,
                             fontWeight: FontWeight.w600)),
                   ]),
                 ),
@@ -482,7 +485,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
             // On now: a tile tinted with the channel's color.
             Expanded(
               child: Container(
-                height: 54 * s,
+                height: 72 * s,
                 margin: EdgeInsets.symmetric(horizontal: 6 * s),
                 padding: EdgeInsets.symmetric(horizontal: 18 * s),
                 decoration: BoxDecoration(
@@ -495,7 +498,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                 child: now == null
                     ? Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(l10n.noProgramData, style: TextStyle(color: _muted, fontSize: 15 * s)),
+                        child: Text(l10n.noProgramData, style: TextStyle(color: _muted, fontSize: 15 * s * _tb)),
                       )
                     : Row(children: [
                         Expanded(
@@ -504,11 +507,11 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                               TextSpan(children: [
                                 TextSpan(
                                     text: now.name,
-                                    style: TextStyle(color: Colors.white, fontSize: 17.5 * s, fontWeight: FontWeight.w700)),
+                                    style: TextStyle(color: Colors.white, fontSize: 17.5 * s * _tb, fontWeight: FontWeight.w700)),
                                 if (episode.isNotEmpty)
                                   TextSpan(
                                       text: '   $episode',
-                                      style: TextStyle(color: const Color(0xFF8C95AD), fontSize: 13.5 * s)),
+                                      style: TextStyle(color: const Color(0xFF8C95AD), fontSize: 13.5 * s * _tb)),
                               ]),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -519,7 +522,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                         ),
                         SizedBox(width: 18 * s),
                         SizedBox(
-                          width: 104 * s,
+                          width: 150 * s,
                           child: _Remaining(text: remaining!, s: s),
                         ),
                       ]),
@@ -536,9 +539,9 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
 
 class _Cols {
   _Cols(double s)
-      : channel = 290 * s,
-        next = 280 * s,
-        later = 240 * s;
+      : channel = 330 * s,
+        next = 310 * s,
+        later = 250 * s;
   final double channel, next, later;
 }
 
@@ -551,12 +554,12 @@ class _Remaining extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = RegExp(r'^(\d+)(.*)$').firstMatch(text);
-    final small = TextStyle(color: const Color(0xFFAAB2C6), fontSize: 13 * s);
+    final small = TextStyle(color: const Color(0xFFAAB2C6), fontSize: 13 * s * _tb);
     return Text.rich(
       m == null
           ? TextSpan(text: text, style: small)
           : TextSpan(children: [
-              TextSpan(text: m.group(1), style: TextStyle(color: Colors.white, fontSize: 17 * s, fontWeight: FontWeight.w700)),
+              TextSpan(text: m.group(1), style: TextStyle(color: Colors.white, fontSize: 17 * s * _tb, fontWeight: FontWeight.w700)),
               // A little air between the big number and its unit.
               WidgetSpan(child: SizedBox(width: 3 * s)),
               TextSpan(text: m.group(2), style: small),
@@ -580,7 +583,7 @@ class _Slot extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = this.p;
     return Container(
-      height: 44 * s,
+      height: 64 * s,
       padding: EdgeInsets.symmetric(horizontal: 22 * s),
       decoration: BoxDecoration(border: Border(left: BorderSide(color: Colors.white.withAlpha(18)))),
       child: p == null
@@ -588,13 +591,13 @@ class _Slot extends StatelessWidget {
           : Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min, children: [
               Text(formatTime(p.startDate),
-                  style: TextStyle(color: _muted, fontSize: 12 * s, fontWeight: FontWeight.w600, letterSpacing: .4)),
+                  style: TextStyle(color: _muted, fontSize: 12 * s * _tb, fontWeight: FontWeight.w600, letterSpacing: .4)),
               Row(children: [
                 Flexible(
                   child: Text(p.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: bright ? _soft : const Color(0xFF7D869D), fontSize: (bright ? 15 : 14.5) * s)),
+                      style: TextStyle(color: bright ? _soft : const Color(0xFF7D869D), fontSize: (bright ? 15 : 14.5) * s * _tb)),
                 ),
                 if (p.hasTimer || p.hasSeriesTimer) ...[SizedBox(width: 8 * s), _RecBadge(s: s)],
               ]),
@@ -611,7 +614,7 @@ class _RecBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: EdgeInsets.symmetric(horizontal: 5 * s, vertical: 1 * s),
         decoration: BoxDecoration(border: Border.all(color: _rec, width: 1.5 * s), borderRadius: BorderRadius.circular(5 * s)),
-        child: Text('REC', style: TextStyle(color: _rec, fontSize: 10 * s, fontWeight: FontWeight.w800, letterSpacing: .6)),
+        child: Text('REC', style: TextStyle(color: _rec, fontSize: 10 * s * _tb, fontWeight: FontWeight.w800, letterSpacing: .6)),
       );
 }
 
