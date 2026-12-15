@@ -9,6 +9,7 @@ import '../../util/playback_time_label.dart';
 import '../../util/tv_ui_scale.dart';
 import '../../plus/seerr_download_on_cards.dart'; // Moonfin+
 import '../../plus/title_logo.dart'; // Moonfin+
+import '../../plus/text_sizes.dart'; // Moonfin+
 import 'baked_gradient.dart';
 import 'bounded_network_image.dart';
 import 'rating_display.dart';
@@ -260,12 +261,16 @@ class CarouselPanel extends StatelessWidget {
       ],
       if (showOverview && overview.isNotEmpty) ...[
         SizedBox(height: px(20, 8)),
-        Text(
+        // Moonfin+: larger, brighter overview on the TV (was px(20, 13) at 0.8), easier to read from the couch; its
+        // size can also be changed from the server (PlusTextSizes.homeOverview).
+        ListenableBuilder(
+          listenable: PlusTextSizes.instance..ensureStarted(),
+          builder: (context, _) => Text(
           cleanOverview(overview),
           maxLines: PlatformDetection.useMobileUi ? 2 : 3,
           overflow: TextOverflow.ellipsis,
-          // Moonfin+: larger, brighter overview on the TV (was px(20, 13) at 0.8), easier to read from the couch.
-          style: text(px(28, 13), 0.92, FontWeight.w400).copyWith(height: 1.4),
+          style: text(px(28 * PlusTextSizes.instance.homeOverview, 13), 0.92, FontWeight.w400).copyWith(height: 1.4),
+        ),
         ),
       ],
     ];

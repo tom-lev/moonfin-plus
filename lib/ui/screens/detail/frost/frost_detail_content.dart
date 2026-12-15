@@ -19,6 +19,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
+import '../../../../plus/text_sizes.dart'; // Moonfin+
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/wheel_scroll_controller.dart';
@@ -808,7 +809,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                     overview,
                     style: TextStyle(
                       color: _ink(0.9),
-                      fontSize: 18,
+                      fontSize: 18 * PlusTextSizes.instance.detailOverview, // Moonfin+
                       height: 1.6,
                     ),
                   ),
@@ -1483,14 +1484,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final hasText = overview != null;
     final tagline = detailTagline(item, sections);
 
-    final left = Column(
+    // Moonfin+: the overview, tagline and credits take their size from the server (PlusTextSizes) and redraw when
+    // it changes.
+    final left = ListenableBuilder(
+      listenable: PlusTextSizes.instance..ensureStarted(),
+      builder: (context, _) {
+      final z = PlusTextSizes.instance.detailOverview;
+      return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (tagline != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _taglineText(tagline, fontSize: 18),
+            child: _taglineText(tagline, fontSize: 18 * z),
           ),
         if (hasText)
           _FrostFocus(
@@ -1518,11 +1525,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               ),
               child: Text(
                 overview,
-                maxLines: 3,
+                maxLines: z > 1.15 ? 4 : 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: _ink(0.9),
-                  fontSize: 18,
+                  fontSize: 18 * z,
                   height: 1.44,
                 ),
               ),
@@ -1531,9 +1538,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         if (credits.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-            child: _creditLine(credits, fontSize: 16),
+            child: _creditLine(credits, fontSize: 16 * z),
           ),
       ],
+    );
+      },
     );
 
     return Padding(

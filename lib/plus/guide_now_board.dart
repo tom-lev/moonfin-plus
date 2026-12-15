@@ -20,6 +20,7 @@ import '../l10n/app_localizations.dart';
 import '../ui/screens/livetv/epg/epg_genre.dart';
 import '../ui/widgets/bounded_network_image.dart';
 import '../util/focus/dpad_keys.dart';
+import 'text_sizes.dart';
 
 /// Whether the landscape guide is the board. False brings back the official timeline grid.
 const bool plusGuideBoardEnabled = true;
@@ -51,8 +52,8 @@ class PlusGuideBoard extends StatefulWidget {
 // The design is drawn for a 1500 px wide board and scaled to the space it gets.
 const double _designWidth = 1500;
 
-/// Text is drawn this much larger than the design, so it reads from the couch on a TV.
-const double _tb = 1.4;
+/// How much larger than the design text is drawn, from the server (PlusTextSizes.guideBoard, 1.4 unless changed).
+double get _tb => PlusTextSizes.instance.guideBoard;
 const _bg = Color(0xFF05060A);
 const _muted = Color(0xFF6E7790);
 const _soft = Color(0xFFC3C9D8);
@@ -74,12 +75,16 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
   void initState() {
     super.initState();
     _vm.addListener(_onVm);
+    PlusTextSizes.instance
+      ..ensureStarted()
+      ..addListener(_onVm);
     _scheduleMinuteTick();
   }
 
   @override
   void dispose() {
     _vm.removeListener(_onVm);
+    PlusTextSizes.instance.removeListener(_onVm);
     _minuteTimer?.cancel();
     _artworkDebounce?.cancel();
     for (final n in _nodes.values) {
