@@ -2425,6 +2425,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// falls through to the normal close/exit path. With no channel ever tuned,
   /// the target is row 0 as long as the lineup is non-empty.
   bool _consumeBackIfExploring() {
+    // Moonfin+: the board has no grid to walk back through, so Back just closes the guide.
+    if (plusGuideBoardEnabled && !widget.miniPlayerMode && !widget.embedded && _heroVisible) return false;
     // A reset already running owns this press. Consuming it keeps the guide
     // from closing out from under a reset that is about to land.
     if (_resettingToEntryState) return true;
