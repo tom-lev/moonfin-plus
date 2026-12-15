@@ -112,16 +112,37 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
   FocusNode _node(int i) => _nodes.putIfAbsent(i, () => FocusNode(debugLabel: 'PlusGuideRow$i'));
   GlobalKey _rowKey(int i) => _rowKeys.putIfAbsent(i, GlobalKey.new);
 
-  void _focusRow(int i, int count) {
+  /// Every row's height including its gap, so a row's place in the list is known before it is ever drawn.
+  double _rowExtent = 87;
+
+  /// Moves the selection to row [i]. The list is scrolled first, by arithmetic (rows have a fixed height), so the
+  /// row exists by the time it takes focus; a held key scrolls instantly instead of queueing animations. Keys always
+  /// move from the selected row ([_focused]), so presses that arrive faster than the screen still all count.
+  void _focusRow(int i, int count, {bool fast = false}) {
     if (count == 0) return;
     final target = i.clamp(0, count - 1);
-    _node(target).requestFocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _rowKey(target).currentContext;
-      if (ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(ctx, alignment: 0.5, duration: const Duration(milliseconds: 180));
+    if (target != _focused) setState(() => _focused = target);
+    if (_scroll.hasClients) {
+      final pos = _scroll.position;
+      final want = (target * _rowExtent - (pos.viewportDimension - _rowExtent) / 2)
+          .clamp(pos.minScrollExtent, pos.maxScrollExtent);
+      if ((want - pos.pixels).abs() > 1) {
+        if (fast) {
+          _scroll.jumpTo(want);
+        } else {
+          unawaited(_scroll.animateTo(want, duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic));
+        }
       }
-    });
+    }
+    final node = _node(target);
+    if (node.context != null) {
+      node.requestFocus();
+    } else {
+      // Not drawn yet: it will be on the next frame, now that the list has moved to it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _focused == target) _node(target).requestFocus();
+      });
+    }
   }
 
   void _maybeLoadMore(int index) {
@@ -397,6 +418,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         Expanded(
           child: ListView.builder(
             controller: _scroll,
+            itemExtent: _rowExtent = 87 * s,
             padding: EdgeInsets.only(bottom: 6 * s),
             itemCount: channels.length,
             itemBuilder: (context, i) {
@@ -428,16 +450,16 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         if (!event.isActionable) return KeyEventResult.ignored;
         final key = event.logicalKey;
         if (key.isSelectKey) {
-          widget.onWatch(c.id);
+          widget.onWatch(channels[_focused.clamp(0, channels.length - 1)].id);
           return KeyEventResult.handled;
         }
+        final fast = event is KeyRepeatEvent;
         if (key.isUpKey) {
-          if (i == 0) return KeyEventResult.handled;
-          _focusRow(i - 1, channels.length);
+          if (_focused > 0) _focusRow(_focused - 1, channels.length, fast: fast);
           return KeyEventResult.handled;
         }
         if (key.isDownKey) {
-          _focusRow(i + 1, channels.length);
+          _focusRow(_focused + 1, channels.length, fast: fast);
           return KeyEventResult.handled;
         }
         if (key.isLeftKey || key.isRightKey) return KeyEventResult.handled;
