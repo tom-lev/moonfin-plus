@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../plus/card_motion.dart'; // Moonfin+
+import '../../plus/text_sizes.dart'; // Moonfin+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -183,8 +184,8 @@ Page<void> _detailPage(
       activeDetailsLayout(prefs) == null &&
       state.uri.queryParameters['full'] != 'true';
   if (!quickLook) {
-    // Moonfin+: opened from a card, the page grows out of that card.
-    final child = screen();
+    // Moonfin+: opened from a card, the page grows out of that card; its text takes the 'detailPage' size.
+    final child = PlusTextScale(area: 'detailPage', child: screen());
     final zoom = plusCardZoomPage(state, child);
     if (zoom != null) return zoom;
     return MaterialPage<void>(
@@ -356,7 +357,7 @@ final appRouter = GoRouter(
         return Consumer(
           builder: (context, ref, _) => ref.watch(kidsModeProvider)
               ? KidsHomeScreen(key: key)
-              : HomeScreen(key: key),
+              : PlusTextScale(area: 'homeScreen', child: HomeScreen(key: key)), // Moonfin+
         );
       },
     ),
@@ -408,12 +409,12 @@ final appRouter = GoRouter(
             ?.split(',')
             .map(Uri.decodeComponent)
             .toList();
-        return LibraryBrowseScreen(
+        return PlusTextScale(area: 'libraryPage', child: LibraryBrowseScreen( // Moonfin+
           libraryId: libraryId,
           serverId: state.uri.queryParameters['serverId'],
           includeItemTypes: includeItemTypes,
           favoritesOnly: state.uri.queryParameters['favorites'] == '1',
-        );
+        ));
       },
       routes: [
         GoRoute(
@@ -547,13 +548,13 @@ final appRouter = GoRouter(
         final parentId = state.uri.queryParameters['parentId'];
         final includeType = state.uri.queryParameters['includeType'];
         final serverId = state.uri.queryParameters['serverId'];
-        return LibraryBrowseScreen(
+        return PlusTextScale(area: 'libraryPage', child: LibraryBrowseScreen( // Moonfin+
           libraryId: parentId ?? '',
           serverId: serverId,
           genreId: genreId,
           genreName: genreName,
           includeItemTypes: includeType != null ? [includeType] : null,
-        );
+        ));
       },
     ),
     GoRoute(
@@ -561,11 +562,11 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final studioName = state.pathParameters['studioName']!;
         final serverId = state.uri.queryParameters['serverId'];
-        return LibraryBrowseScreen(
+        return PlusTextScale(area: 'libraryPage', child: LibraryBrowseScreen( // Moonfin+
           libraryId: '',
           serverId: serverId,
           studioName: studioName,
-        );
+        ));
       },
     ),
 
@@ -757,7 +758,7 @@ final appRouter = GoRouter(
         state: state,
         child: useNativeApplePlayerForRoute(state.pageKey)
             ? const AppleTvPlayerHostScreen()
-            : const VideoPlayerScreen(),
+            : const PlusTextScale(area: 'player', child: VideoPlayerScreen()), // Moonfin+
       ),
     ),
     GoRoute(

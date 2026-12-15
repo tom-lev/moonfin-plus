@@ -82,7 +82,6 @@ import 'util/focus/gamepad/gamepad_navigation_scope.dart';
 import 'util/focus/gamepad/gamepad_key_synthesizer.dart';
 import 'util/focus/open_popup.dart';
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
-import 'plus/text_sizes.dart'; // Moonfin+
 
 class MoonfinApp extends StatefulWidget {
   const MoonfinApp({super.key});
@@ -437,8 +436,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                 );
 
                 final app = ListenableBuilder(
-                  // Moonfin+: also redraws when the text size from the server changes.
-                  listenable: Listenable.merge([_prefs, PlusTextSizes.instance..ensureStarted()]),
+                  listenable: _prefs,
                   builder: (context, _) {
                     // Read here rather than hoisted above the builder, so a
                     // change to the interface layout override is picked up.
@@ -455,8 +453,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
                     return MediaQuery(
                       data: MediaQuery.of(context).copyWith(
                         textScaler: TextScaler.linear(
-                          // Moonfin+: x allText, the "all text" slider on the home server.
-                          scale * systemScale * pixelScale * PlusTextSizes.instance.allText,
+                          scale * systemScale * pixelScale,
                         ),
                       ),
                       child: mainChild,
