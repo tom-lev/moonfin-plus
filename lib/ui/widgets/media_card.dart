@@ -463,6 +463,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
         ? (widget.externalIsFocused! || hovered)
         : (focused || hasNodeFocus);
     final showMarquee = hovered || effectiveFocused;
+    _plusFocused = effectiveFocused; // Moonfin+: depth follows focus in every row style, widened cards too
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
@@ -670,6 +671,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
 
   // Moonfin+: the card's picture, for the zoom into the page it opens.
   final _plusImageKey = GlobalKey();
+  bool _plusFocused = false;
 
   void _plusOpen() {
     if (widget.onTap == null) return;
@@ -681,7 +683,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     // Moonfin+: depth on focus (tilt, shadow, a sweep of light) everywhere but Apple TV, which has its own parallax.
     child = KeyedSubtree(key: _plusImageKey, child: child);
     if (!PlatformDetection.isAppleTV) {
-      return PlusDepthFocus(active: active, aspectRatio: widget.aspectRatio, child: child);
+      return PlusDepthFocus(active: _plusFocused, aspectRatio: widget.aspectRatio, child: child);
     }
     return _TvFocusParallax(active: active, child: child);
   }

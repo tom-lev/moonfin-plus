@@ -8,6 +8,7 @@ import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import '../../util/tv_ui_scale.dart';
 import '../../plus/seerr_download_on_cards.dart'; // Moonfin+
+import '../../plus/title_logo.dart'; // Moonfin+
 import 'baked_gradient.dart';
 import 'bounded_network_image.dart';
 import 'rating_display.dart';
@@ -193,7 +194,12 @@ class CarouselPanel extends StatelessWidget {
     );
 
     final children = <Widget>[
-      Text(
+      // Moonfin+: the title's logo when it has one, else the name as before.
+      PlusTitleLogo(
+        item: item,
+        height: px(130, 48),
+        maxWidth: px(620, 220),
+        fallback: Text(
         title,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -202,6 +208,7 @@ class CarouselPanel extends StatelessWidget {
           1,
           FontWeight.w700,
         ).copyWith(height: 1.05, letterSpacing: -px(1.3, 0.4)),
+      ),
       ),
       if (lead.isNotEmpty) ...[
         SizedBox(height: px(10, 4)),

@@ -66,8 +66,17 @@ class _PlusDepthFocusState extends State<PlusDepthFocus> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final wide = widget.aspectRatio > 1;
     final radius = ThemeRegistry.active.borders.cardRadius;
+    // A card that widens on focus (Carousel and Modern rows) is measured, not taken from its resting shape.
+    return LayoutBuilder(builder: (context, box) {
+      final wide = box.hasBoundedHeight && box.maxHeight > 0 && box.maxWidth.isFinite
+          ? box.maxWidth / box.maxHeight > 1.05
+          : widget.aspectRatio > 1;
+      return _build(wide, radius);
+    });
+  }
+
+  Widget _build(bool wide, BorderRadius radius) {
     return AnimatedBuilder(
       animation: Listenable.merge([_liftCurve, _sheen]),
       child: widget.child,
