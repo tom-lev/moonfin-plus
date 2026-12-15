@@ -2,7 +2,7 @@
 //
 // The sizes live on the home server (tv-remote, GET :8097/plus/text.json), as multipliers of the app's own sizes:
 //   {"allText": 1.0, "detailOverview": 1.3, "guideBoard": 1.4, "homeOverview": 1.0}
-// The app reads them when it starts and every few minutes, and the screens that use them redraw on the spot. The page
+// The app reads them when it starts and every 10 seconds, and the screens that use them redraw on the spot. The page
 // http://<server>:8097/plus/text has a slider for each. If the server can't be reached the last sizes read are kept
 // (saved on the device), else the built-in defaults.
 
@@ -21,7 +21,7 @@ class PlusTextSizes extends ChangeNotifier {
 
   static const _defaults = {'allText': 1.0, 'detailOverview': 1.3, 'guideBoard': 1.4, 'homeOverview': 1.0};
   static const _cacheKey = 'plus_text_sizes';
-  static const _every = Duration(minutes: 3);
+  static const _every = Duration(seconds: 10); // a tiny file on the home network, so a slider change shows at once
 
   Map<String, double> _values = Map.of(_defaults);
   Timer? _timer;
