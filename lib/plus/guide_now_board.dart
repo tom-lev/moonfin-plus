@@ -522,7 +522,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                         ),
                         SizedBox(width: 18 * s),
                         SizedBox(
-                          width: 150 * s,
+                          width: 130 * s,
                           child: _Remaining(text: remaining!, s: s),
                         ),
                       ]),
@@ -539,9 +539,9 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
 
 class _Cols {
   _Cols(double s)
-      : channel = 330 * s,
-        next = 310 * s,
-        later = 250 * s;
+      : channel = 285 * s,
+        next = 275 * s,
+        later = 215 * s;
   final double channel, next, later;
 }
 
