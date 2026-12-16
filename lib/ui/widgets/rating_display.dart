@@ -362,6 +362,10 @@ class _SingleRating extends StatelessWidget {
     this.inline = false,
   });
 
+  /// Moonfin+: the IMDb and TMDB logos spell out the source's name, so no label repeats it under them ('stars' is
+  /// the server's Community Rating, which holds IMDb's score and wears the IMDb logo).
+  bool get _plusLogoSaysName => const {'imdb', 'stars', 'tmdb'}.contains(source);
+
   Widget _buildInline() {
     final valueText =
         this.valueText ?? RatingIconProvider.formatRating(source, value);
@@ -395,7 +399,7 @@ class _SingleRating extends StatelessWidget {
             shadows: shadows,
           ),
         ),
-        if (showLabel)
+        if (showLabel && !_plusLogoSaysName) // Moonfin+
           Text(
             RatingIconProvider.sourceDisplayName(source),
             style: TextStyle(
@@ -480,7 +484,7 @@ class _SingleRating extends StatelessWidget {
             ),
           ],
         ),
-        if (showLabel)
+        if (showLabel && !_plusLogoSaysName) // Moonfin+
           Text(
             labelText,
             style: TextStyle(
