@@ -14,6 +14,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:server_core/server_core.dart';
@@ -25,10 +26,12 @@ class PlusTextSizes extends ChangeNotifier {
 
   static const _defaults = {
     'homeScreen': 1.0,
+    'homeCardNames': 1.0,
     'homeRowTitles': 1.0,
     'homePanel': 1.0,
     'homeOverview': 1.0,
     'libraryPage': 1.0,
+    'libraryCardNames': 1.0,
     'libraryInfo': 1.0,
     'detailPage': 1.0,
     'detailTitle': 1.0,
@@ -47,8 +50,10 @@ class PlusTextSizes extends ChangeNotifier {
   };
   /// The area each single-text size was part of before it had its own.
   static const _parents = {
+    'homeCardNames': 'homeScreen',
     'homeRowTitles': 'homeScreen',
     'homePanel': 'homeScreen',
+    'libraryCardNames': 'libraryPage',
     'libraryInfo': 'libraryPage',
     'detailTitle': 'detailPage',
     'detailInfo': 'detailPage',
@@ -76,6 +81,11 @@ class PlusTextSizes extends ChangeNotifier {
 
   /// The rest of the text on the Live TV guide board (times, labels, the clock).
   double get guideBoard => _get('guideBoard');
+
+  /// The size key of the names under the posters in the area around [context] (homeCardNames, libraryCardNames), or
+  /// null where they have none.
+  static String? cardNamesKey(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PlusBaseTextScale>()?.cardNames;
 
   /// Any size by its key (see [_defaults]).
   double size(String key) => _get(key);
@@ -174,6 +184,9 @@ class PlusTextScale extends StatelessWidget {
 
   /// homeScreen, libraryPage, detailPage or player.
   final String area;
+
+  /// The areas whose names under the posters have a size of their own.
+  static const _cardNames = {'homeScreen': 'homeCardNames', 'libraryPage': 'libraryCardNames'};
   final Widget child;
 
   @override
@@ -187,6 +200,7 @@ class PlusTextScale extends StatelessWidget {
         return _PlusBaseTextScale(
           base: base,
           changes: PlusTextSizes.instance._changes,
+          cardNames: _cardNames[area],
           child: MediaQuery(
             data: media.copyWith(
               textScaler: TextScaler.linear(base * PlusTextSizes.instance.area(area)),
@@ -201,10 +215,11 @@ class PlusTextScale extends StatelessWidget {
 
 /// The device's own text scale, before a [PlusTextScale] area size was applied.
 class _PlusBaseTextScale extends InheritedWidget {
-  const _PlusBaseTextScale({required this.base, required this.changes, required super.child});
+  const _PlusBaseTextScale({required this.base, required this.changes, this.cardNames, required super.child});
 
   final double base;
   final int changes;
+  final String? cardNames;
 
   @override
   bool updateShouldNotify(_PlusBaseTextScale old) => old.base != base || old.changes != changes;
@@ -232,4 +247,72 @@ class PlusOwnTextSize extends StatelessWidget {
       },
     );
   }
+}
+
+/// Lays its child out at its full height but takes [by] less room in the layout around it, so text that grew with its
+/// own size doesn't make its box (a row, a card) grow: the extra height draws over the space below it, or above it
+/// with [up]. A negative [by] takes that much more room.
+class PlusOverflow extends SingleChildRenderObjectWidget {
+  const PlusOverflow({super.key, required this.by, this.up = false, super.child});
+
+  final double by;
+  final bool up;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderPlusOverflow(by, up);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderPlusOverflow)
+    ..by = by
+    ..up = up;
+}
+
+class _RenderPlusOverflow extends RenderProxyBox {
+  _RenderPlusOverflow(this._by, this._up);
+
+  double _by;
+  set by(double v) {
+    if (v == _by) return;
+    _by = v;
+    markNeedsLayout();
+  }
+
+  bool _up;
+  set up(bool v) {
+    if (v == _up) return;
+    _up = v;
+    markNeedsLayout();
+  }
+
+  Offset get _shift => Offset(0, _up ? -_by : 0);
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints.copyWith(minHeight: 0, maxHeight: double.infinity), parentUsesSize: true);
+    size = constraints.constrain(Size(child.size.width, (child.size.height - _by).clamp(0.0, double.infinity)));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child != null) context.paintChild(child!, offset + _shift);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return result.addWithPaintOffset(
+      offset: _shift,
+      position: position,
+      hitTest: (result, transformed) => child.hitTest(result, position: transformed),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) => transform.translateByDouble(0, _shift.dy, 0, 1);
 }

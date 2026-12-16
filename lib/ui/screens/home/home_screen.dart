@@ -2906,7 +2906,7 @@ class HomeRowListState extends State<HomeRowList>
   /// until the real one is measured.
   double _rowHeaderHeight(HomeRow row) {
     final textTheme = Theme.of(context).textTheme;
-    final textScaler = PlusTextSizes.instance.ownScaler(context, 'homeRowTitles'); // Moonfin+
+    final textScaler = MediaQuery.textScalerOf(context);
     double lineHeight(TextStyle? style) {
       final painter = TextPainter(
         text: TextSpan(text: 'Hg', style: style),
@@ -4583,15 +4583,19 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   double _libraryRowExtent(double rowHeight, {double metadataScale = 1.0}) =>
-      rowHeight + (34 * metadataScale) + _plusRowTitleGrowth();
+      rowHeight + (34 * metadataScale);
 
-  /// Moonfin+: how much taller a row's title line is at its own size ('homeRowTitles') than at the Home size, so the
-  /// row keeps room for it.
-  double _plusRowTitleGrowth() {
-    final size = Theme.of(context).textTheme.titleMedium?.fontSize ?? 16;
-    return (PlusTextSizes.instance.ownScaler(context, 'homeRowTitles').scale(size) -
-            MediaQuery.textScalerOf(context).scale(size)) *
-        1.3;
+  /// Moonfin+: how much taller a row's title (and its subtitle) is at its own size ('homeRowTitles') than at the
+  /// Home size.
+  double _plusRowTitleGrowth(String? subtitle) {
+    final theme = Theme.of(context).textTheme;
+    final own = PlusTextSizes.instance.ownScaler(context, 'homeRowTitles');
+    final area = MediaQuery.textScalerOf(context);
+    double grow(TextStyle? style) {
+      final size = style?.fontSize ?? 14;
+      return (own.scale(size) - area.scale(size)) * (style?.height ?? 1.2);
+    }
+    return grow(theme.titleMedium) + (subtitle != null && subtitle.isNotEmpty ? grow(theme.bodySmall) : 0);
   }
 
   double _desktopUiScaleFactor() {
@@ -7222,8 +7226,9 @@ class HomeRowListState extends State<HomeRowList>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-          // Moonfin+: the row's title takes its own size from the server ('homeRowTitles').
-          PlusOwnTextSize(size: 'homeRowTitles', child: Padding(
+          // Moonfin+: the row's title takes its own size from the server ('homeRowTitles') without making the row
+          // taller: the extra height draws over the space above it.
+          PlusOverflow(up: true, by: _plusRowTitleGrowth(subtitle), child: PlusOwnTextSize(size: 'homeRowTitles', child: Padding(
             padding: EdgeInsets.fromLTRB(
               _kHomeRowLabelInset,
               homeRowHeaderTop(isRowsV2),
@@ -7330,7 +7335,7 @@ class HomeRowListState extends State<HomeRowList>
                 ],
               ],
             ),
-          )),
+          ))),
           child,
         ],
       ),

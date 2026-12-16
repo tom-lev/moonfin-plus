@@ -26,6 +26,7 @@ import 'media_badge.dart';
 import 'poster_badges.dart';
 import 'seerr/seerr_status_dot.dart';
 import '../mixins/focus_state_mixin.dart';
+import '../../plus/text_sizes.dart'; // Moonfin+
 
 class MediaCard extends StatefulWidget {
   /// How much a focused card grows. It grows from the bottom of its artwork,
@@ -455,6 +456,22 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
         : MediaCard._lineHeight(textScaler, style);
     final titleLineHeight = lineHeight(titleStyle);
     final subtitleLineHeight = lineHeight(subtitleStyle);
+    // Moonfin+: the names under the poster take their own size from the server (homeCardNames, libraryCardNames)
+    // without making the card or its row taller: the extra height draws over the gap under the card.
+    final plusNamesKey = PlusTextSizes.cardNamesKey(context);
+    final nameScaler = plusNamesKey == null ? textScaler : PlusTextSizes.instance.ownScaler(context, plusNamesKey);
+    double nameLine(TextStyle style) => classic
+        ? nameScaler.scale(style.fontSize!) * style.height!
+        : MediaCard._lineHeight(nameScaler, style);
+    final nameTitleLineHeight = nameLine(titleStyle);
+    final nameSubtitleLineHeight = nameLine(subtitleStyle);
+    final showsPlainSubtitle =
+        widget.subtitleWidget == null && widget.subtitle != null && widget.subtitle!.isNotEmpty;
+    final plusNamesGrowth = plusNamesKey == null
+        ? 0.0
+        : (widget.title != null ? nameTitleLineHeight - titleLineHeight : 0.0) +
+            (showsPlainSubtitle ? nameSubtitleLineHeight - subtitleLineHeight : 0.0) +
+            (widget.description != null ? 2 * (nameSubtitleLineHeight - subtitleLineHeight) : 0.0);
     final labelGap = classic ? tvPx(16) : MediaCard._labelGap;
     final externallyDriven = widget.externalIsFocused != null;
     final hasNodeFocus = widget.focusNode?.hasFocus ?? false;
@@ -549,11 +566,19 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                     SizedBox(height: widget.title != null ? 2 : 6),
                     widget.subtitleWidget!,
                   ],
-                ] else if (widget.showLabel) ...[
+                ] else if (widget.showLabel)
+                  PlusOverflow(
+                    by: plusNamesGrowth,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(textScaler: nameScaler),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                   if (widget.title != null) ...[
                     SizedBox(height: labelGap),
                     SizedBox(
-                      height: titleLineHeight,
+                      height: nameTitleLineHeight,
                       width: cardWidth,
                       child: showMarquee
                           ? MarqueeText(
@@ -574,7 +599,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                   ] else if (widget.subtitle != null &&
                       widget.subtitle!.isNotEmpty)
                     SizedBox(
-                      height: subtitleLineHeight,
+                      height: nameSubtitleLineHeight,
                       width: cardWidth,
                       child: showMarquee
                           ? MarqueeText(
@@ -598,7 +623,10 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                         style: subtitleStyle,
                       ),
                     ),
-                ],
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             );
             if (!widget.focusGrowsDown) return card;
