@@ -2613,16 +2613,17 @@ class _FocusedItemHud extends StatelessWidget {
                   const SizedBox(height: 2),
                   // The HUD's height is fixed, so these rows shrink to fit a
                   // narrow panel instead of wrapping out of it.
+                  // Moonfin+: the info line and the ratings share one row, leaving the panel's room to the overview.
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: _MetadataRow(item: item!),
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: RatingsRow(
+                    child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                    _MetadataRow(item: item!),
+                    const SizedBox(width: 18),
+                    RatingsRow(
                       ratings: ratings,
                       communityRating: item!.communityRating,
                       criticRating: item!.criticRating,
@@ -2632,6 +2633,8 @@ class _FocusedItemHud extends StatelessWidget {
                       showLabels: showLabels,
                       showBadges: showBadges,
                     ),
+                    ],
+                  ),
                   ),
                   const SizedBox(height: 6),
                   // Moonfin+: the focused item's overview, as many lines as fit in the rest of the panel (at most
