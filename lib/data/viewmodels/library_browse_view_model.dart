@@ -107,7 +107,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   static const _mergedBrowseFields =
       '$_browseFields,ProviderIds,DateCreated,DateLastMediaAdded';
   // Cap image tags to one per type (server returns all by default)
-  static const _imageTypes = 'Primary,Backdrop,Thumb,Banner';
+  static const _imageTypes = 'Primary,Backdrop,Thumb,Banner,Logo'; // Moonfin+: Logo for the focused-item HUD
   static const _imageTypeLimit = 1;
 
   LibraryBrowseState _state = LibraryBrowseState.loading;
