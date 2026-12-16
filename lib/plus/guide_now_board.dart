@@ -747,7 +747,9 @@ class _HeroArt extends StatelessWidget {
               : Stack(key: ValueKey(url), fit: StackFit.expand, children: [
                   BoundedNetworkImage(imageUrl: url, fit: BoxFit.cover, blurSigma: 24, scale: .25, maxWidth: 480),
                   ColoredBox(color: _bg.withAlpha(60)),
-                  BoundedNetworkImage(imageUrl: url, fit: BoxFit.contain, alignment: Alignment.centerRight,
+                  // Fills the whole area (a poster or a square picture used to come out small): cropped at the
+                  // edges, keeping its upper part, where faces usually are.
+                  BoundedNetworkImage(imageUrl: url, fit: BoxFit.cover, alignment: const Alignment(0.3, -0.4),
                       fadeInDuration: const Duration(milliseconds: 250)),
                 ]),
         ),

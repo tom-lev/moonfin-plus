@@ -20,6 +20,7 @@ import '../../../../util/focus/dpad_keys.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../plus/text_sizes.dart'; // Moonfin+
+import '../../../../plus/title_logo.dart'; // Moonfin+
 import '../../../../util/platform_detection.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/wheel_scroll_controller.dart';
@@ -1461,6 +1462,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     ),
   );
 
+  // Moonfin+: see the heading in [_tvOverview].
+  Widget _plusHeading(AggregatedItem item, Widget text) => item.type == 'Episode'
+      ? text
+      : PlusTitleLogo(item: item, height: 150, maxWidth: 620, fallback: text);
+
   Widget _tvOverview(
     AggregatedItem item,
     DetailSectionVisibility sections,
@@ -1551,7 +1557,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
+          // Moonfin+: a movie's or a show's logo in place of its name when it has one (an episode keeps its title).
+          _plusHeading(
+            item,
+            Text(
             detailHeading(widget.prefs, item),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1562,6 +1571,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               fontWeight: FontWeight.w800,
               letterSpacing: -1.6,
             ),
+          ),
           ),
           if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
               case final origSubtitle?) ...[
