@@ -1532,6 +1532,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       final overviewColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
+      // Moonfin+: the overview below takes the lines that fit (Flexible + LayoutBuilder).
       children: [
         if (tagline != null)
           Padding(
@@ -1539,7 +1540,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             child: _taglineText(tagline, fontSize: 18),
           ),
         if (hasText)
-          _FrostFocus(
+          Flexible(child: _FrostFocus(
             focusNode: textNode,
             onFocusChange: (focused) =>
                 _remember(_Tab.overview, textNode, focused),
@@ -1562,25 +1563,35 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 color: focused ? _platter : Colors.transparent,
                 borderRadius: AppRadius.circular(20),
               ),
-              child: Text(
-                overview,
-                maxLines: z > 1.15 ? 4 : 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _ink(0.9),
-                  fontSize: 18,
-                  height: 1.44,
-                ),
+              // Moonfin+: as many lines as fit between the title block and the buttons (at most
+              // _plusOverviewMaxLines), not a fixed 3 or 4; the rest is a click away (Read more).
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final line = MediaQuery.textScalerOf(context).scale(18) * 1.44;
+                  final lines = box.maxHeight.isFinite
+                      ? (box.maxHeight / line).floor().clamp(z > 1.15 ? 4 : 3, _plusOverviewMaxLines)
+                      : (z > 1.15 ? 4 : 3);
+                  return Text(
+                    overview,
+                    maxLines: lines,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _ink(0.9),
+                      fontSize: 18,
+                      height: 1.44,
+                    ),
+                  );
+                },
               ),
             ),
-          ),
+          )),
       ],
     );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          PlusOwnTextSize(size: 'detailOverview', child: overviewColumn),
+          Flexible(child: PlusOwnTextSize(size: 'detailOverview', child: overviewColumn)),
           if (credits.isNotEmpty)
             PlusOwnTextSize(
               size: 'detailCredits',
@@ -1669,7 +1680,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             ),
           ],
           const SizedBox(height: 14),
-          Row(
+          // Moonfin+: the overview's row takes the height left over, so the overview can show the lines that fit.
+          Flexible(child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // The focus platter reaches past the text, so the text lines
@@ -1692,11 +1704,15 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 ),
               if (watch != null) SizedBox(width: 356, child: watch),
             ],
-          ),
+          )),
         ],
       ),
     );
   }
+
+  /// Moonfin+: the most overview lines shown on the TV details page, so a long overview doesn't push the title
+  /// to the top of the window.
+  static const _plusOverviewMaxLines = 8;
 
   Widget _creditLine(
     List<(String, String)> credits, {
