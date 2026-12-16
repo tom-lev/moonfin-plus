@@ -2577,9 +2577,10 @@ class _FocusedItemHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Moonfin+: the panel's text takes its own size ('libraryInfo', not multiplied by the page's) while the panel
-    // keeps its height, so the posters don't move; with bigger text the overview shows the lines that still fit.
-    return PlusOwnTextSize(size: 'libraryInfo', child: SizedBox(
+    // Moonfin+: the name, the details row and the overview each take their own size from the server
+    // (libraryTitle, libraryDetails, libraryOverview) while the panel keeps its height, so the posters don't move;
+    // with bigger text the overview shows the lines that still fit.
+    return ListenableBuilder(listenable: PlusTextSizes.instance..ensureStarted(), builder: (context, _) => SizedBox(
       height: heightFor(showLabels),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
@@ -2591,9 +2592,9 @@ class _FocusedItemHud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Moonfin+: the title's logo in place of its name when it has one.
-                  PlusTitleLogo(
+                  PlusOwnTextSize(size: 'libraryTitle', child: PlusTitleLogo(
                     item: item!,
-                    height: 48,
+                    height: 40 * PlusTextSizes.instance.size('libraryTitle'),
                     maxWidth: 440,
                     fallback: MarqueeText(
                     text: formatInlineTitle(
@@ -2609,12 +2610,12 @@ class _FocusedItemHud extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  ),
+                  )),
                   const SizedBox(height: 2),
                   // The HUD's height is fixed, so these rows shrink to fit a
                   // narrow panel instead of wrapping out of it.
                   // Moonfin+: the info line and the ratings share one row, leaving the panel's room to the overview.
-                  FittedBox(
+                  PlusOwnTextSize(size: 'libraryDetails', child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Row(
@@ -2635,13 +2636,13 @@ class _FocusedItemHud extends StatelessWidget {
                     ),
                     ],
                   ),
-                  ),
+                  )),
                   const SizedBox(height: 6),
                   // Moonfin+: the focused item's overview, as many lines as fit in the rest of the panel (at most
                   // [_overviewLines]), cut with an ellipsis.
                   if ((item!.overview ?? '').trim().isNotEmpty)
                     Flexible(
-                      child: LayoutBuilder(
+                      child: PlusOwnTextSize(size: 'libraryOverview', child: LayoutBuilder(
                         builder: (context, box) {
                           final line = MediaQuery.textScalerOf(context).scale(_overviewFontSize) * 1.35;
                           final lines = (box.maxHeight / line).floor().clamp(0, _overviewLines);
@@ -2660,7 +2661,7 @@ class _FocusedItemHud extends StatelessWidget {
                             ),
                           );
                         },
-                      ),
+                      )),
                     ),
                 ],
               ),

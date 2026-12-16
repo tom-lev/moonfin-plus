@@ -198,7 +198,7 @@ class CarouselPanel extends StatelessWidget {
       // Moonfin+: the title's logo when it has one, else the name as before.
       PlusTitleLogo(
         item: item,
-        height: px(130, 48),
+        height: px(130, 48) * PlusTextSizes.instance.size('homePanel'), // Moonfin+: grows with the name's size
         maxWidth: px(620, 220),
         fallback: Text(
         title,
@@ -211,18 +211,20 @@ class CarouselPanel extends StatelessWidget {
         ).copyWith(height: 1.05, letterSpacing: -px(1.3, 0.4)),
       ),
       ),
+      // Moonfin+: the details (episode line, year and rating line, ratings, badges) take their own size from the
+      // server ('homePanelInfo'), not the name's.
       if (lead.isNotEmpty) ...[
         SizedBox(height: px(10, 4)),
-        Text(
+        PlusOwnTextSize(size: 'homePanelInfo', child: Text(
           lead,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: text(px(26, 15), 1, FontWeight.w600),
-        ),
+        )),
       ],
       if (info.isNotEmpty) ...[
         SizedBox(height: px(14, 6)),
-        _separated(
+        PlusOwnTextSize(size: 'homePanelInfo', child: _separated(
           [
             for (final part in info)
               part.pill
@@ -234,13 +236,13 @@ class CarouselPanel extends StatelessWidget {
           ],
           Text('•', style: text(px(21, 13), 0.45, FontWeight.w500)),
           px(12, 6),
-        ),
+        )),
       ],
       // Ratings get their own line, which shrinks to fit, since MDBList can
       // bring eight or more sources.
       if (ratings != null) ...[
         SizedBox(height: px(16, 8)),
-        Align(alignment: AlignmentDirectional.centerStart, child: ratings),
+        PlusOwnTextSize(size: 'homePanelInfo', child: Align(alignment: AlignmentDirectional.centerStart, child: ratings)),
       ],
       if (mediaBadges.isNotEmpty) ...[
         SizedBox(height: px(12, 6)),
