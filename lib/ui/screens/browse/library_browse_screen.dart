@@ -2576,11 +2576,10 @@ class _FocusedItemHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Moonfin+: the panel's text takes its own size ('libraryInfo', not multiplied by the page's), and its fixed
-    // height grows with it, so bigger text still fits.
-    PlusTextSizes.instance.ownScaler(context, 'libraryInfo'); // redraw when the sizes change
+    // Moonfin+: the panel's text takes its own size ('libraryInfo', not multiplied by the page's) while the panel
+    // keeps its height, so the posters don't move; with bigger text the overview shows the lines that still fit.
     return PlusOwnTextSize(size: 'libraryInfo', child: SizedBox(
-      height: heightFor(showLabels) * PlusTextSizes.instance.size('libraryInfo'),
+      height: heightFor(showLabels),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         child: item == null
@@ -2628,19 +2627,29 @@ class _FocusedItemHud extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  // Moonfin+: the focused item's overview, a few lines, cut with an ellipsis.
+                  // Moonfin+: the focused item's overview, as many lines as fit in the rest of the panel (at most
+                  // [_overviewLines]), cut with an ellipsis.
                   if ((item!.overview ?? '').trim().isNotEmpty)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1100),
-                      child: Text(
-                        item!.overview!.trim().replaceAll(RegExp(r'\s+'), ' '),
-                        maxLines: _overviewLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: _overviewFontSize,
-                          height: 1.35,
-                          color: Colors.white.withAlpha(204),
-                        ),
+                    Flexible(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final line = MediaQuery.textScalerOf(context).scale(_overviewFontSize) * 1.35;
+                          final lines = (box.maxHeight / line).floor().clamp(0, _overviewLines);
+                          if (lines == 0) return const SizedBox.shrink();
+                          return ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1100),
+                            child: Text(
+                              item!.overview!.trim().replaceAll(RegExp(r'\s+'), ' '),
+                              maxLines: lines,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: _overviewFontSize,
+                                height: 1.35,
+                                color: Colors.white.withAlpha(204),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                 ],
