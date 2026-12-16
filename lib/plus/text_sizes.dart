@@ -2,6 +2,9 @@
 //
 // The sizes live on the home server (tv-remote, GET :8097/plus/text.json), as multipliers of the app's own sizes:
 //   {"homeScreen": 1.0, "libraryPage": 1.0, "detailPage": 1.0, "detailOverview": 1.3, "guideBoard": 1.4, ...}
+// An area size (homeScreen, libraryPage, detailPage, player) sizes the area's text that has no size of its own; a
+// single-text size (homeOverview, detailTitle, detailInfo, detailOverview, detailCredits) sizes only that text and is
+// not multiplied by its area's size (see [PlusOwnTextSize]).
 // The app reads them when it starts and then waits at the server for the next save, and the screens that use them redraw on the spot. The page
 // http://<server>:8097/plus/text has a slider for each. If the server can't be reached the last sizes read are kept
 // (saved on the device), else the built-in defaults.
@@ -25,7 +28,10 @@ class PlusTextSizes extends ChangeNotifier {
     'homeOverview': 1.0,
     'libraryPage': 1.0,
     'detailPage': 1.0,
+    'detailTitle': 1.0,
+    'detailInfo': 1.0,
     'detailOverview': 1.3,
+    'detailCredits': 1.0,
     'guideBoard': 1.4,
     'player': 1.0,
   };
@@ -38,7 +44,7 @@ class PlusTextSizes extends ChangeNotifier {
   /// A whole screen area's text (see [PlusTextScale]): homeScreen, libraryPage, detailPage, player.
   double area(String key) => _get(key);
 
-  /// The overview, tagline and credits on a title's page.
+  /// The overview and tagline on a title's page.
   double get detailOverview => _get('detailOverview');
 
   /// All text on the Live TV guide board.
@@ -139,10 +145,50 @@ class PlusTextScale extends StatelessWidget {
       child: child,
       builder: (context, child) {
         final media = MediaQuery.of(context);
-        return MediaQuery(
-          data: media.copyWith(
-            textScaler: TextScaler.linear(media.textScaler.scale(1) * PlusTextSizes.instance.area(area)),
+        final base = media.textScaler.scale(1);
+        return _PlusBaseTextScale(
+          base: base,
+          child: MediaQuery(
+            data: media.copyWith(
+              textScaler: TextScaler.linear(base * PlusTextSizes.instance.area(area)),
+            ),
+            child: child!,
           ),
+        );
+      },
+    );
+  }
+}
+
+/// The device's own text scale, before a [PlusTextScale] area size was applied.
+class _PlusBaseTextScale extends InheritedWidget {
+  const _PlusBaseTextScale({required this.base, required super.child});
+
+  final double base;
+
+  @override
+  bool updateShouldNotify(_PlusBaseTextScale old) => old.base != base;
+}
+
+/// Sizes one kind of text (e.g. 'detailOverview') by its own server size only: the area size around it
+/// ([PlusTextScale]) is taken off, so each slider on the page moves just its own text.
+class PlusOwnTextSize extends StatelessWidget {
+  const PlusOwnTextSize({super.key, required this.size, required this.child});
+
+  /// A key of [PlusTextSizes], e.g. detailTitle, detailInfo, detailOverview, detailCredits, homeOverview.
+  final String size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: PlusTextSizes.instance..ensureStarted(),
+      child: child,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final base = context.dependOnInheritedWidgetOfExactType<_PlusBaseTextScale>()?.base ?? media.textScaler.scale(1);
+        return MediaQuery(
+          data: media.copyWith(textScaler: TextScaler.linear(base * PlusTextSizes.instance._get(size))),
           child: child!,
         );
       },

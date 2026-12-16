@@ -262,14 +262,15 @@ class CarouselPanel extends StatelessWidget {
       if (showOverview && overview.isNotEmpty) ...[
         SizedBox(height: px(20, 8)),
         // Moonfin+: larger, brighter overview on the TV (was px(20, 13) at 0.8), easier to read from the couch; its
-        // size can also be changed from the server (PlusTextSizes.homeOverview).
-        ListenableBuilder(
-          listenable: PlusTextSizes.instance..ensureStarted(),
-          builder: (context, _) => Text(
+        // size can also be changed from the server (PlusTextSizes.homeOverview), on its own, not multiplied by the
+        // home screen's size.
+        PlusOwnTextSize(
+          size: 'homeOverview',
+          child: Text(
           cleanOverview(overview),
           maxLines: PlatformDetection.useMobileUi ? 2 : 3,
           overflow: TextOverflow.ellipsis,
-          style: text(px(28 * PlusTextSizes.instance.homeOverview, 13), 0.92, FontWeight.w400).copyWith(height: 1.4),
+          style: text(px(28, 13), 0.92, FontWeight.w400).copyWith(height: 1.4),
         ),
         ),
       ],

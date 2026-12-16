@@ -1523,20 +1523,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final hasText = overview != null;
     final tagline = detailTagline(item, sections);
 
-    // Moonfin+: the overview, tagline and credits take their size from the server (PlusTextSizes) and redraw when
-    // it changes.
+    // Moonfin+: the overview (with the tagline) and the credits each take their own size from the server
+    // (PlusOwnTextSize 'detailOverview' / 'detailCredits'), not multiplied by the page's size.
     final left = ListenableBuilder(
       listenable: PlusTextSizes.instance..ensureStarted(),
       builder: (context, _) {
       final z = PlusTextSizes.instance.detailOverview;
-      return Column(
+      final overviewColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (tagline != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: _taglineText(tagline, fontSize: 18 * z),
+            child: _taglineText(tagline, fontSize: 18),
           ),
         if (hasText)
           _FrostFocus(
@@ -1568,21 +1568,34 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: _ink(0.9),
-                  fontSize: 18 * z,
+                  fontSize: 18,
                   height: 1.44,
                 ),
               ),
             ),
           ),
-        if (credits.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-            child: _creditLine(credits, fontSize: 16 * z),
-          ),
       ],
     );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PlusOwnTextSize(size: 'detailOverview', child: overviewColumn),
+          if (credits.isNotEmpty)
+            PlusOwnTextSize(
+              size: 'detailCredits',
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+                child: _creditLine(credits, fontSize: 16),
+              ),
+            ),
+        ],
+      );
       },
     );
+    // Moonfin+: with nothing on the right (no audio/subtitle choices and no "where to watch", e.g. a show) the
+    // overview takes that room too instead of stopping at half the page.
+    final rightEmpty = choices.isEmpty && watch == null;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(56, 0, 56, 50),
@@ -1591,7 +1604,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           if (_showLine(item, l10n) case final show?) ...[
-            Text(
+            PlusOwnTextSize(size: 'detailTitle', child: Text( // Moonfin+: the title's own size
               show,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1600,13 +1613,14 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
               ),
-            ),
+            )),
             const SizedBox(height: 4),
           ],
-          // Moonfin+: a movie's or a show's logo in place of its name when it has one.
+          // Moonfin+: a movie's or a show's logo in place of its name when it has one; the name takes the title's
+          // own size.
           _plusHeading(
             item,
-            Text(
+            PlusOwnTextSize(size: 'detailTitle', child: Text(
             detailHeading(widget.prefs, item),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1617,19 +1631,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               fontWeight: FontWeight.w800,
               letterSpacing: -1.6,
             ),
-          ),
+          )),
           ),
           if (detailOriginalTitleLine(widget.prefs, item, hasLogo: false)
               case final origSubtitle?) ...[
             const SizedBox(height: 4),
-            OriginalTitleSubtitle(
+            PlusOwnTextSize(size: 'detailTitle', child: OriginalTitleSubtitle(
               text: origSubtitle,
               color: _muted,
               fontSize: 20,
-            ),
+            )),
           ],
           const SizedBox(height: 12),
-          DetailMetadataRow(
+          // Moonfin+: the info line (year, rating, seasons, genres) takes its own size.
+          PlusOwnTextSize(size: 'detailInfo', child: DetailMetadataRow(
             item: item,
             selectedMediaSource: selectedMediaSourceForItem(
               item,
@@ -1638,7 +1653,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             episodes: _vm.episodes,
             upcomingEpisode: _vm.upcomingEpisode,
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
-          ),
+          )),
           IncompleteRecordingDetailLine(itemId: item.id),
           if (status != null) ...[const SizedBox(height: 14), status],
           if (ratings != null) ...[
@@ -1661,7 +1676,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               // up with the title.
               Transform.translate(
                 offset: const Offset(-12, 0),
-                child: SizedBox(width: 744, child: left),
+                child: SizedBox(width: rightEmpty ? 1120 : 744, child: left), // Moonfin+
               ),
               const Spacer(),
               if (choices.isNotEmpty)
