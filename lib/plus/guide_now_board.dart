@@ -54,6 +54,10 @@ const double _designWidth = 1500;
 
 /// How much larger than the design text is drawn, from the server (PlusTextSizes.guideBoard, 1.4 unless changed).
 double get _tb => PlusTextSizes.instance.guideBoard;
+
+/// One kind of text's own size, from the server: guideTitle (the big program name on top), guideOverview (its
+/// description), guideChannels (channel names), guidePrograms (program names in the list). Not multiplied by [_tb].
+double _tz(String key) => PlusTextSizes.instance.size(key);
 const _bg = Color(0xFF05060A);
 const _muted = Color(0xFF6E7790);
 const _soft = Color(0xFFC3C9D8);
@@ -308,7 +312,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             Text('${c.number != null ? '${c.number} · ' : ''}${c.name.toUpperCase()}',
-                style: TextStyle(color: const Color(0xFFB9C1D6), fontSize: 15 * s * _tb, fontWeight: FontWeight.w600,
+                style: TextStyle(color: const Color(0xFFB9C1D6), fontSize: 15 * s * _tz('guideChannels'), fontWeight: FontWeight.w600,
                     letterSpacing: .4)),
             if (p != null) ...[
               SizedBox(width: 12 * s),
@@ -322,7 +326,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
           Text(p?.name ?? l10n.noProgramData,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white, fontSize: 40 * s * _tb, fontWeight: FontWeight.w800, letterSpacing: -.8,
+              style: TextStyle(color: Colors.white, fontSize: 40 * s * _tz('guideTitle'), fontWeight: FontWeight.w800, letterSpacing: -.8,
                   height: 1.1)),
           if (p != null) ...[
             SizedBox(height: 8 * s),
@@ -349,7 +353,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
               Text(p.overview!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: const Color(0xFFA3ABC0), fontSize: 15.5 * s * _tb, height: 1.45)),
+                  style: TextStyle(color: const Color(0xFFA3ABC0), fontSize: 15.5 * s * _tz('guideOverview'), height: 1.45)),
             ],
             SizedBox(height: 14 * s),
             Row(children: [
@@ -497,13 +501,13 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (c.number != null)
                       Text('CH ${c.number}',
-                          style: TextStyle(color: _muted, fontSize: 12 * s * _tb, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                          style: TextStyle(color: _muted, fontSize: 12 * s * _tz('guideChannels'), fontWeight: FontWeight.w700, letterSpacing: 1)),
                     Text(c.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             color: focused ? Colors.white : const Color(0xFFD6DBE8),
-                            fontSize: 15.5 * s * _tb,
+                            fontSize: 15.5 * s * _tz('guideChannels'),
                             fontWeight: FontWeight.w600)),
                   ]),
                 ),
@@ -534,11 +538,11 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
                               TextSpan(children: [
                                 TextSpan(
                                     text: now.name,
-                                    style: TextStyle(color: Colors.white, fontSize: 17.5 * s * _tb, fontWeight: FontWeight.w700)),
+                                    style: TextStyle(color: Colors.white, fontSize: 17.5 * s * _tz('guidePrograms'), fontWeight: FontWeight.w700)),
                                 if (episode.isNotEmpty)
                                   TextSpan(
                                       text: '   $episode',
-                                      style: TextStyle(color: const Color(0xFF8C95AD), fontSize: 13.5 * s * _tb)),
+                                      style: TextStyle(color: const Color(0xFF8C95AD), fontSize: 13.5 * s * _tz('guidePrograms'))),
                               ]),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -624,7 +628,7 @@ class _Slot extends StatelessWidget {
                   child: Text(p.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: bright ? _soft : const Color(0xFF7D869D), fontSize: (bright ? 15 : 14.5) * s * _tb)),
+                      style: TextStyle(color: bright ? _soft : const Color(0xFF7D869D), fontSize: (bright ? 15 : 14.5) * s * _tz('guidePrograms'))),
                 ),
                 if (p.hasTimer || p.hasSeriesTimer) ...[SizedBox(width: 8 * s), _RecBadge(s: s)],
               ]),

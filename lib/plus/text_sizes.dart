@@ -3,7 +3,7 @@
 // The sizes live on the home server (tv-remote, GET :8097/plus/text.json), as multipliers of the app's own sizes:
 //   {"homeScreen": 1.0, "libraryPage": 1.0, "detailPage": 1.0, "detailOverview": 1.3, "guideBoard": 1.4, ...}
 // An area size (homeScreen, libraryPage, detailPage, player) sizes the area's text that has no size of its own; a
-// single-text size (homeOverview, detailTitle, detailInfo, detailOverview, detailCredits) sizes only that text and is
+// single-text size (homeRowTitles, detailOverview, guidePrograms, playerTitle, ...) sizes only that text and is
 // not multiplied by its area's size (see [PlusOwnTextSize]).
 // The app reads them when it starts and then waits at the server for the next save, and the screens that use them redraw on the spot. The page
 // http://<server>:8097/plus/text has a slider for each. If the server can't be reached the last sizes read are kept
@@ -25,19 +25,46 @@ class PlusTextSizes extends ChangeNotifier {
 
   static const _defaults = {
     'homeScreen': 1.0,
+    'homeRowTitles': 1.0,
+    'homePanel': 1.0,
     'homeOverview': 1.0,
     'libraryPage': 1.0,
+    'libraryInfo': 1.0,
     'detailPage': 1.0,
     'detailTitle': 1.0,
     'detailInfo': 1.0,
     'detailOverview': 1.3,
     'detailCredits': 1.0,
     'guideBoard': 1.4,
+    'guideTitle': 1.4,
+    'guideOverview': 1.4,
+    'guideChannels': 1.4,
+    'guidePrograms': 1.4,
     'player': 1.0,
+    'playerTitle': 1.0,
+    'playerTimes': 1.0,
+    'playerDescription': 1.0,
+  };
+  /// The area each single-text size was part of before it had its own.
+  static const _parents = {
+    'homeRowTitles': 'homeScreen',
+    'homePanel': 'homeScreen',
+    'libraryInfo': 'libraryPage',
+    'detailTitle': 'detailPage',
+    'detailInfo': 'detailPage',
+    'detailCredits': 'detailOverview',
+    'guideTitle': 'guideBoard',
+    'guideOverview': 'guideBoard',
+    'guideChannels': 'guideBoard',
+    'guidePrograms': 'guideBoard',
+    'playerTitle': 'player',
+    'playerTimes': 'player',
+    'playerDescription': 'player',
   };
   static const _cacheKey = 'plus_text_sizes';
 
   Map<String, double> _values = Map.of(_defaults);
+  int _changes = 0; // counts size changes, so code that measures with [ownScaler] redraws on one
   bool _started = false;
   int _version = 0;
 
@@ -47,8 +74,18 @@ class PlusTextSizes extends ChangeNotifier {
   /// The overview and tagline on a title's page.
   double get detailOverview => _get('detailOverview');
 
-  /// All text on the Live TV guide board.
+  /// The rest of the text on the Live TV guide board (times, labels, the clock).
   double get guideBoard => _get('guideBoard');
+
+  /// Any size by its key (see [_defaults]).
+  double size(String key) => _get(key);
+
+  /// The text scale for one kind of text with its own size ([PlusOwnTextSize]), for code that measures that text.
+  TextScaler ownScaler(BuildContext context, String key) {
+    final base = context.dependOnInheritedWidgetOfExactType<_PlusBaseTextScale>()?.base ??
+        MediaQuery.textScalerOf(context).scale(1);
+    return TextScaler.linear(base * _get(key));
+  }
 
   /// The overview in the panel under a Home row.
   double get homeOverview => _get('homeOverview');
@@ -118,11 +155,12 @@ class PlusTextSizes extends ChangeNotifier {
     if (json is! Map) return false;
     final next = Map.of(_defaults);
     for (final key in _defaults.keys) {
-      final v = json[key];
+      final v = json[key] ?? json[_parents[key]]; // a size the server doesn't know yet starts at its area's
       if (v is num && v > 0) next[key] = v.toDouble();
     }
     if (mapEquals(next, _values)) return true;
     _values = next;
+    _changes++;
     notifyListeners();
     return true;
   }
@@ -148,6 +186,7 @@ class PlusTextScale extends StatelessWidget {
         final base = media.textScaler.scale(1);
         return _PlusBaseTextScale(
           base: base,
+          changes: PlusTextSizes.instance._changes,
           child: MediaQuery(
             data: media.copyWith(
               textScaler: TextScaler.linear(base * PlusTextSizes.instance.area(area)),
@@ -162,12 +201,13 @@ class PlusTextScale extends StatelessWidget {
 
 /// The device's own text scale, before a [PlusTextScale] area size was applied.
 class _PlusBaseTextScale extends InheritedWidget {
-  const _PlusBaseTextScale({required this.base, required super.child});
+  const _PlusBaseTextScale({required this.base, required this.changes, required super.child});
 
   final double base;
+  final int changes;
 
   @override
-  bool updateShouldNotify(_PlusBaseTextScale old) => old.base != base;
+  bool updateShouldNotify(_PlusBaseTextScale old) => old.base != base || old.changes != changes;
 }
 
 /// Sizes one kind of text (e.g. 'detailOverview') by its own server size only: the area size around it
@@ -185,10 +225,8 @@ class PlusOwnTextSize extends StatelessWidget {
       listenable: PlusTextSizes.instance..ensureStarted(),
       child: child,
       builder: (context, child) {
-        final media = MediaQuery.of(context);
-        final base = context.dependOnInheritedWidgetOfExactType<_PlusBaseTextScale>()?.base ?? media.textScaler.scale(1);
         return MediaQuery(
-          data: media.copyWith(textScaler: TextScaler.linear(base * PlusTextSizes.instance._get(size))),
+          data: MediaQuery.of(context).copyWith(textScaler: PlusTextSizes.instance.ownScaler(context, size)),
           child: child!,
         );
       },

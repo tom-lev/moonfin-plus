@@ -88,6 +88,7 @@ import '../../widgets/image_source.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/carousel_panel.dart';
+import '../../../plus/text_sizes.dart'; // Moonfin+
 import '../../widgets/outside_title_details.dart';
 import '../detail/item_detail_screen.dart' show technicalDetailsFor;
 import '../../widgets/selector_builder.dart';
@@ -2905,7 +2906,7 @@ class HomeRowListState extends State<HomeRowList>
   /// until the real one is measured.
   double _rowHeaderHeight(HomeRow row) {
     final textTheme = Theme.of(context).textTheme;
-    final textScaler = MediaQuery.textScalerOf(context);
+    final textScaler = PlusTextSizes.instance.ownScaler(context, 'homeRowTitles'); // Moonfin+
     double lineHeight(TextStyle? style) {
       final painter = TextPainter(
         text: TextSpan(text: 'Hg', style: style),
@@ -4582,7 +4583,16 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   double _libraryRowExtent(double rowHeight, {double metadataScale = 1.0}) =>
-      rowHeight + (34 * metadataScale);
+      rowHeight + (34 * metadataScale) + _plusRowTitleGrowth();
+
+  /// Moonfin+: how much taller a row's title line is at its own size ('homeRowTitles') than at the Home size, so the
+  /// row keeps room for it.
+  double _plusRowTitleGrowth() {
+    final size = Theme.of(context).textTheme.titleMedium?.fontSize ?? 16;
+    return (PlusTextSizes.instance.ownScaler(context, 'homeRowTitles').scale(size) -
+            MediaQuery.textScalerOf(context).scale(size)) *
+        1.3;
+  }
 
   double _desktopUiScaleFactor() {
     return widget.prefs.get(UserPreferences.desktopUiScale).scaleFactor;
@@ -4889,7 +4899,8 @@ class HomeRowListState extends State<HomeRowList>
             child: OutsideTitleDetails(
               key: ValueKey(itemKey),
               item: item,
-              builder: (context, item, _) => CarouselPanel(
+              // Moonfin+: the panel's text takes its own size ('homePanel'; its overview has 'homeOverview').
+              builder: (context, item, _) => PlusOwnTextSize(size: 'homePanel', child: CarouselPanel(
                 item: item,
                 desktopScale: desktopScale,
                 backdropUrl: _carouselBackdropUrl(item),
@@ -4902,7 +4913,7 @@ class HomeRowListState extends State<HomeRowList>
                   UserPreferences.hideHomeMediaDescription,
                 ),
                 mediaBadges: data.$2 ?? const [],
-              ),
+              )),
             ),
           ),
         );
@@ -7211,7 +7222,8 @@ class HomeRowListState extends State<HomeRowList>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-          Padding(
+          // Moonfin+: the row's title takes its own size from the server ('homeRowTitles').
+          PlusOwnTextSize(size: 'homeRowTitles', child: Padding(
             padding: EdgeInsets.fromLTRB(
               _kHomeRowLabelInset,
               homeRowHeaderTop(isRowsV2),
@@ -7318,7 +7330,7 @@ class HomeRowListState extends State<HomeRowList>
                 ],
               ],
             ),
-          ),
+          )),
           child,
         ],
       ),

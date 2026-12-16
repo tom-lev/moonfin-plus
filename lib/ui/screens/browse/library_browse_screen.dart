@@ -2576,10 +2576,11 @@ class _FocusedItemHud extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Moonfin+: the panel's fixed height grows with the library page's text size, so bigger text still fits.
-    MediaQuery.textScalerOf(context); // redraw when that size changes
-    return SizedBox(
-      height: heightFor(showLabels) * PlusTextSizes.instance.area('libraryPage'),
+    // Moonfin+: the panel's text takes its own size ('libraryInfo', not multiplied by the page's), and its fixed
+    // height grows with it, so bigger text still fits.
+    PlusTextSizes.instance.ownScaler(context, 'libraryInfo'); // redraw when the sizes change
+    return PlusOwnTextSize(size: 'libraryInfo', child: SizedBox(
+      height: heightFor(showLabels) * PlusTextSizes.instance.size('libraryInfo'),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         child: item == null
@@ -2645,7 +2646,7 @@ class _FocusedItemHud extends StatelessWidget {
                 ],
               ),
       ),
-    );
+    ));
   }
 }
 

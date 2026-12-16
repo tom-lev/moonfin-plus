@@ -108,6 +108,7 @@ import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../plus/text_sizes.dart'; // Moonfin+
 import '../../../util/audio_track_logic.dart';
 import '../../../util/language_matching.dart';
 import '../../../util/playback_track_selection.dart';
@@ -4554,7 +4555,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         const Positioned.fill(
                           child: ColoredBox(color: Colors.black),
                         ),
-                      _buildPausedDescriptionOverlay(),
+                      PlusOwnTextSize(size: 'playerDescription', child: _buildPausedDescriptionOverlay()), // Moonfin+
                       if (_controlsVisible &&
                           !_isOsdLocked &&
                           !hideOsdForPreroll)
@@ -5414,7 +5415,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 ),
               ),
             const SizedBox(width: AppSpacing.spaceSm),
-            Expanded(child: _buildTitleInfo()),
+            Expanded(child: PlusOwnTextSize(size: 'playerTitle', child: _buildTitleInfo())), // Moonfin+
             if (_canMinimize)
               IconButton(
                 onPressed: _minimizePlayer,
@@ -5562,12 +5563,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceLg),
-      child: PlaybackTimeRow(
+      child: PlusOwnTextSize(size: 'playerTimes', child: PlaybackTimeRow( // Moonfin+: the times' own size
         left: left,
         center: center,
         right: right,
         bold: bold,
-      ),
+      )),
     );
   }
 
