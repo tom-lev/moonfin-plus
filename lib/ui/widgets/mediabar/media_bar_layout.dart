@@ -29,8 +29,13 @@ const mediaBarLayoutBlocks = LayoutBlockCatalog(
   // A theme may leave out anything but the logo, and nothing comes back.
   appendOrder: [],
   root: LayoutContainerType.overlay,
+  looks: {'moonfin', 'makd', 'aya', 'banner'},
   options: {
-    'backdrop': {'scrim': layoutScrims},
+    'backdrop': {
+      'scrim': layoutScrims,
+      'image': {'backdrop', 'thumb', 'banner'},
+      'position': layoutPositions,
+    },
     'dots': {
       'style': {'dots', 'bars'},
     },
@@ -43,26 +48,33 @@ const mediaBarLayoutBlocks = LayoutBlockCatalog(
 final mediaBarScreen = ThemeScreen('mediaBar', mediaBarLayoutBlocks);
 
 /// The tree the media bar is drawn by, or null for the picked Media Bar
-/// Mode. It needs the viewer to have taken the theme's layouts, and the bar
-/// to be on.
+/// Mode. It needs the viewer to have taken the theme's media bar layout, and
+/// the bar to be on.
 LayoutContainer? activeMediaBarLayout(UserPreferences prefs) =>
-    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode)
-    ? mediaBarScreen.activeFor(prefs)
+    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode) &&
+    prefs.get(UserPreferences.themeMediaBarLayout)
+    ? mediaBarScreen.active
     : null;
 
-/// The Media Bar Mode the bar is drawn as. A theme's tree is built on the
-/// Moonfin slideshow, so whatever sizes, times or peeks the bar treats it as
-/// Moonfin. Home asks for the [effective] mode, which Kids Mode turns off.
+/// The art the bar's tree asks for in place of each title's backdrop, thumb
+/// or banner, or null for the backdrop.
+String? mediaBarArtImage(UserPreferences prefs) =>
+    activeMediaBarLayout(prefs)?.block('backdrop')?.options['image'];
+
+/// The Media Bar Mode the bar is drawn as. A theme's tree is sized, timed and
+/// peeked as the bar its look names, or as Moonfin without one. Home asks for
+/// the [effective] mode, which Kids Mode turns off.
 MediaBarStyle drawnMediaBarStyle(
   UserPreferences prefs, {
   bool effective = false,
-}) => activeMediaBarLayout(prefs) != null
-    ? MediaBarStyle.moonfin
-    : MediaBarStyle.of(
-        effective
-            ? prefs.effectiveMediaBarMode
-            : prefs.get(UserPreferences.mediaBarMode),
-      );
+}) => switch (activeMediaBarLayout(prefs)) {
+  final tree? => MediaBarStyle.of(tree.look),
+  null => MediaBarStyle.of(
+    effective
+        ? prefs.effectiveMediaBarMode
+        : prefs.get(UserPreferences.mediaBarMode),
+  ),
+};
 
 /// [drawnMediaBarStyle] under the name the preference stores.
 String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>

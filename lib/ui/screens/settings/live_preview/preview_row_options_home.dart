@@ -18,6 +18,7 @@ import '../../../../preference/home_rows.dart';
 import '../../../../preference/home_section_config.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../util/item_watch_state.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/tv_ui_scale.dart';
 import '../../../util/home_row_title_localizer.dart';
@@ -626,7 +627,9 @@ bool Function(HomeRow row)? _rowShowing(
         HomeViewModel.sectionConfigForRow(row, configs)?.stableId == id;
   }
   final bool Function(AggregatedItem item)? shows = switch (key) {
-    'pref_hide_home_watch_progress' => (i) => (i.playedPercentage ?? 0) > 0,
+    'pref_hide_home_watch_progress' => (i) => showsProgressBar(
+      i.playedPercentage,
+    ),
     'pref_hide_home_unwatched_count' => (i) => (i.unplayedItemCount ?? 0) > 0,
     'pref_watched_indicator_behavior' =>
       (i) => i.isPlayed || (i.unplayedItemCount ?? 0) > 0,
@@ -1532,7 +1535,6 @@ class _Row extends StatelessWidget {
       cardFocusExpansion:
           frame.cardExpansion && !frame.rowLook(row).modernSpacing,
       externalIsFocused: isFocused,
-      suppressFocusGlow: ThemeRegistry.active.borders.focusGlow.isNotEmpty,
     );
     // A focused title too long for its card scrolls on Home. Here it would
     // scroll for as long as the setting has focus, redrawing the preview

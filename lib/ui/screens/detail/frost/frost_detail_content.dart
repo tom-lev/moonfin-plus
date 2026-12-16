@@ -28,6 +28,7 @@ import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -42,10 +43,14 @@ import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../minimalist/widgets/minimalist_episodes_section.dart'
+    show minimalistEpisodeImageUrl;
 import '../item_detail_screen.dart';
+import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
+import '../../../../util/episode_labels.dart';
 
 enum _Tab {
   overview,
@@ -56,6 +61,7 @@ enum _Tab {
   extras,
   chapters,
   related,
+  collections,
   seerr,
   details,
 }
@@ -323,7 +329,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     } else if (segment.context?.mounted == true) {
       segment.requestFocus();
     } else {
-      _tabNode(_tab).requestFocus();
+      _toActions();
     }
   }
 
@@ -396,6 +402,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               _vm.similar.isNotEmpty) ||
           (seerrPosters && (seerrOnly || phone)))
         _Tab.related,
+      if (!seerrOnly &&
+          sections.shows(DetailSection.collections) &&
+          _vm.parentCollections.isNotEmpty)
+        _Tab.collections,
       if (!seerrOnly && !phone && _segs(_Tab.seerr, pieces).isNotEmpty)
         _Tab.seerr,
       _Tab.details,
@@ -415,6 +425,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         _Tab.extras => l10n.extras,
         _Tab.chapters => l10n.chapters,
         _Tab.related => short ? l10n.similar : l10n.moreLikeThis,
+        _Tab.collections => l10n.collections,
         _Tab.seerr => _seerrLabel,
         _Tab.details => l10n.details,
       };
@@ -422,7 +433,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   Widget _tabIcon(_Tab tab) {
     final icon = switch (tab) {
       _Tab.overview => Icons.smart_display_outlined,
-      _Tab.items => Icons.collections_bookmark_outlined,
+      _Tab.items || _Tab.collections => DetailSection.collections.icon,
       _Tab.episodes => Icons.format_list_bulleted,
       _Tab.seasons => Icons.layers_outlined,
       _Tab.cast => Icons.people_outline,
@@ -471,6 +482,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           .toSet()
           .toList()
         ..sort();
+
+  /// OK on a show's season opens its page, so even one season gets a picker,
+  /// but a season page's own season would only lead back to itself.
+  bool get _showSeasonPicker =>
+      _seasonNumbers.length > (_vm.item?.type == 'Season' ? 1 : 0);
 
   /// The season picked, else the one the viewer is in, else the first that
   /// isn't Specials. The show's seasons stand in until the Episodes tab loads
@@ -575,15 +591,19 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         context.push(Destinations.item(item.id, serverId: item.serverId)),
   );
 
-  /// A collection's own titles in one run, its movies first. The ones only
-  /// Seerr has carry their request status and open Seerr's page.
   List<_Poster> _collectionPosters() => [
-    for (final (_, _, items) in collectionGroups(
-      _vm,
-      widget.prefs,
-      AppLocalizations.of(context),
-    ))
-      for (final item in items) _itemPoster(item),
+    if (_tab == _Tab.collections)
+      for (final collection in _vm.parentCollections) ...[
+        _libraryPoster(collection.boxSetItem),
+        for (final item in collection.items) _libraryPoster(item),
+      ]
+    else
+      for (final (_, _, items) in collectionGroups(
+        _vm,
+        widget.prefs,
+        AppLocalizations.of(context),
+      ))
+        for (final item in items) _itemPoster(item),
   ];
 
   List<SeerrDiscoverItem> _seerrItems(_Seg seg, SeerrDetailPieces pieces) =>
@@ -1181,7 +1201,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
     final Widget? picker;
     final VoidCallback? upFromTop;
-    if (_tab == _Tab.episodes && _seasonNumbers.length > 1) {
+    if (_tab == _Tab.episodes && _showSeasonPicker) {
       picker = _seasonPicker(phone: false);
       upFromTop = () => _node(
         _Tab.episodes,
@@ -1236,7 +1256,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       _Tab.chapters => area(
         Align(alignment: Alignment.topLeft, child: _chaptersRow(item)),
       ),
-      _Tab.items => area(
+      _Tab.items || _Tab.collections => area(
         _scroll(
           _posterGrid(
             _collectionPosters(),
@@ -1462,8 +1482,21 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     ),
   );
 
+  /// The show a season or an episode belongs to, above its own title, with
+  /// the episode's number.
+  String? _showLine(AggregatedItem item, AppLocalizations l10n) {
+    if (item.type != 'Season' && item.type != 'Episode') return null;
+    final show = item.seriesName?.trim();
+    final parts = [
+      if (show != null && show.isNotEmpty) show,
+      if (item.type == 'Episode') ?item.seasonEpisodeLabel(l10n),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   // Moonfin+: see the heading in [_tvOverview].
-  Widget _plusHeading(AggregatedItem item, Widget text) => item.type == 'Episode'
+  // A season or an episode keeps its title: the show is named above it.
+  Widget _plusHeading(AggregatedItem item, Widget text) => item.type != 'Movie' && item.type != 'Series'
       ? text
       : PlusTitleLogo(item: item, height: 150, maxWidth: 620, fallback: text);
 
@@ -1557,7 +1590,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          // Moonfin+: a movie's or a show's logo in place of its name when it has one (an episode keeps its title).
+          if (_showLine(item, l10n) case final show?) ...[
+            Text(
+              show,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _muted,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          // Moonfin+: a movie's or a show's logo in place of its name when it has one.
           _plusHeading(
             item,
             Text(
@@ -1593,6 +1639,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             upcomingEpisode: _vm.upcomingEpisode,
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
           ),
+          IncompleteRecordingDetailLine(itemId: item.id),
           if (status != null) ...[const SizedBox(height: 14), status],
           if (ratings != null) ...[
             const SizedBox(height: 14),
@@ -1872,7 +1919,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   Widget _seasonPicker({required bool phone}) {
     final numbers = _seasonNumbers;
-    if (numbers.length < 2) return const SizedBox.shrink();
+    if (!_showSeasonPicker) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
@@ -1881,11 +1928,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           number == 0 ? l10n.specials : l10n.seasonNumber(number),
       ],
       selected: numbers.indexOf(_shownSeason!),
-      onPick: (index) => setState(() {
-        _season = numbers[index];
-        _memory.remove(_Tab.episodes);
-        _showStartEpisode = true;
-      }),
+      onPick: (index) {
+        final number = numbers[index];
+        if (number == _shownSeason) {
+          openSeasonPage(context, _vm, number);
+          return;
+        }
+        setState(() {
+          _season = number;
+          _memory.remove(_Tab.episodes);
+          _showStartEpisode = true;
+        });
+      },
       onDown: () => _node(_Tab.episodes, _startEpisode()).requestFocus(),
       phone: phone,
     );
@@ -1916,18 +1970,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     final node = _node(_Tab.episodes, index);
     final keys = _gridKeys(index, count, 1, upFromTop: upFromTop);
-    final still = episode.primaryImageTag == null
-        ? null
-        : _vm.imageApi.getPrimaryImageUrl(
-            episode.id,
-            maxWidth: 400,
-            tag: episode.primaryImageTag,
-          );
+    final still = minimalistEpisodeImageUrl(
+      episode,
+      _vm,
+      prefs: widget.prefs,
+      cardWidth: phone ? 132 : 192,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
     final runtime = episode.runtime;
     final resume = resumeLine(episode, l10n);
-    final number = episode.indexNumber;
+    final number = episode.episodeLabel(l10n);
     final caps = [
-      if (number != null) l10n.episodeNumber(number).toUpperCase(),
+      if (number != null) number.toUpperCase(),
       if (phone && runtime != null) formatRuntimeShort(runtime).toUpperCase(),
     ].join(' · ');
     final overview = detailOverview(
@@ -2736,6 +2790,15 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               ),
             ),
             const SizedBox(height: 4),
+            if (_showLine(item, l10n) case final show?)
+              Text(
+                show,
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             Text(
               detailHeading(widget.prefs, item),
               style: TextStyle(
@@ -2766,6 +2829,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               upcomingEpisode: _vm.upcomingEpisode,
               seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
             ),
+            IncompleteRecordingDetailLine(itemId: item.id),
             const SizedBox(height: 14),
             _phoneTabs(tabs, l10n),
             const SizedBox(height: 16),
@@ -2875,6 +2939,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       case _Tab.chapters:
         return _chaptersRow(item);
       case _Tab.items:
+      case _Tab.collections:
         return _posterGrid(
           _collectionPosters(),
           columns: 3,

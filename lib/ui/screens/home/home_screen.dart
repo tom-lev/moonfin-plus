@@ -78,6 +78,7 @@ import '../../../data/viewmodels/media_bar_view_model.dart';
 import '../../widgets/grid_button_card.dart';
 import '../../widgets/info_area.dart';
 import '../../widgets/left_sidebar.dart';
+import '../../widgets/library_card_art.dart';
 import '../../widgets/library_row.dart';
 import '../../widgets/media_bar.dart';
 import '../../widgets/mediabar/banner_media_bar.dart';
@@ -712,7 +713,7 @@ class _HomeShellState extends State<_HomeShell>
   }
 
   Future<void> _showExitConfirmation(BuildContext context) async {
-    if (!_userPrefs.get(UserPreferences.confirmExit)) {
+    if (!_userPrefs.shouldConfirmExit) {
       await AppExit.closeApp();
       return;
     }
@@ -5493,7 +5494,9 @@ class HomeRowListState extends State<HomeRowList>
                                               _screensaverVisible.value;
 
                                           final bar = RepaintBoundary(
-                                            child: bannerMode
+                                            child: bannerMode &&
+                                                    activeMediaBarLayout(prefs) ==
+                                                        null
                                               ? BannerMediaBar(
                                                   viewModel: widget.mediaBarViewModel!,
                                                   prefs: prefs,
@@ -5930,7 +5933,6 @@ class HomeRowListState extends State<HomeRowList>
         RetroArtworkShape.cellFor(gameItemBoxartAspect(item)),
     ];
     final gamesApi = GetIt.instance<MediaServerClient>().gamesApi;
-    final edgeGlow = AppColorScheme.edgeGlow;
     final showDescription = _showsGameDescription(row);
 
     void open(AggregatedItem item) => context.push(
@@ -5977,7 +5979,6 @@ class HomeRowListState extends State<HomeRowList>
         focusColor: focusColor,
         cardFocusExpansion: cardExpansion,
         focusGrowsDown: true,
-        suppressFocusGlow: edgeGlow,
         onTap: () => open(item),
       ),
     );
@@ -6248,7 +6249,6 @@ class HomeRowListState extends State<HomeRowList>
     required bool useSeriesThumbs,
     required AppLocalizations l10n,
   }) {
-    final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
     final hideWatchProgress = prefs.get(UserPreferences.hideHomeWatchProgress);
     final hideUnwatchedCount = prefs.get(UserPreferences.hideHomeUnwatchedCount);
     final showMediaTypeBadges = showsMediaTypeBadges(
@@ -6527,7 +6527,6 @@ class HomeRowListState extends State<HomeRowList>
               isRowsV2: isRowsV2,
               focusColor: focusColor,
               cardExpansion: cardExpansion && !look.modernSpacing,
-              suppressFocusGlow: suppressFocusGlow,
             );
           }
           final requestScale = artworkDevicePixelRatio(
@@ -6603,6 +6602,35 @@ class HomeRowListState extends State<HomeRowList>
             width = image.width;
             imageUrl = image.url;
           }
+          // A My Media card with no poster of its own shows the library's
+          // wide art.
+          final libraryArt =
+              row.rowType == HomeRowType.libraryTiles &&
+                  (isRowsV2 && !isModernMyMediaStatic
+                          ? v2PosterUrl
+                          : imageUrl) ==
+                      null
+              ? LibraryCardArt(
+                  item: item,
+                  imageUrl:
+                      resolvePrimaryImageUrl(
+                        item,
+                        imageApi,
+                        maxWidth: artworkRequestWidth(
+                          width / ar * 16 / 9,
+                          requestScale,
+                          ArtworkShape.landscape,
+                        ),
+                      ) ??
+                      _resolveV2FocusedImageUrl(
+                        item,
+                        imageApi,
+                        width / ar,
+                        false,
+                        requestScale,
+                      ),
+                )
+              : null;
 
           final canPreview = _supportsPreview(
             item,
@@ -6643,12 +6671,7 @@ class HomeRowListState extends State<HomeRowList>
                   final Widget? cardSubtitleWidget;
 
           if (item.type == 'Episode') {
-            final s = item.parentIndexNumber;
-            final e = item.indexNumber;
-            final episodeInfo = switch ((s, e)) {
-              (final season?, final episode?) => 'S$season:E$episode',
-              _ => null,
-            };
+            final episodeInfo = item.seasonEpisodeLabel(l10n);
             cardTitle = item.seriesName ?? item.name;
             if (isRowsV2 && effectiveV2Focused) {
               cardSubtitle = null;
@@ -6787,6 +6810,7 @@ class HomeRowListState extends State<HomeRowList>
                     subtitle: cardSubtitle,
                     subtitleWidget: cardSubtitleWidget,
                     imageUrl: imageUrl,
+                    art: libraryArt,
                     width: width,
                     aspectRatio: ar,
                     // Safe to compare doubles here, since ar is assigned
@@ -6820,7 +6844,6 @@ class HomeRowListState extends State<HomeRowList>
                     cardFocusExpansion: _modernSpacing(row) ? false : cardExpansion && !showPreviewVideo,
                     externalIsFocused: v2Highlighted,
                     suppressImageFocusBorder: showPreviewVideo,
-                    suppressFocusGlow: suppressFocusGlow,
                     onHoverStart: () {
                       unawaited(
                         _revealAndScrollToPinnedInfo(fromMouseHover: true),
@@ -7381,7 +7404,6 @@ class HomeRowListState extends State<HomeRowList>
     required bool isRowsV2,
     required Color focusColor,
     required bool cardExpansion,
-    required bool suppressFocusGlow,
   }) {
     return MediaCard(
       title: l10n.seeAll,
@@ -7393,7 +7415,6 @@ class HomeRowListState extends State<HomeRowList>
       focusColor: focusColor,
       cardFocusExpansion: cardExpansion,
       externalIsFocused: isFocused,
-      suppressFocusGlow: suppressFocusGlow,
       imageOverlays: [
         // MediaCard centers the title as placeholder text, so the icon sits
         // a fixed distance above the middle to stay clear of it on short cards.

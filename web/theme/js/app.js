@@ -122,6 +122,7 @@ const LAYOUT_KEYS={
   bookLibraryStyle:['classic','readingRoom','bookstore'],
   calendarStyle:['agenda','countdown'],
   mediaBarMode:['moonfin','makd','bookshelf','gallery','banner','aya','off'],
+  mediaBarRowPeek:[true,false],
   homeBackdropStyle:['off','fullScreen','corner','top'],
   detailsBackdropEnabled:[true,false],
   detailsScreenBlur:BLUR_VALUES,
@@ -130,6 +131,7 @@ const LAYOUT_KEYS={
   posterSize:['small','medium','large','extraLarge'],
 };
 const LAYOUT_NOTES={
+  mediaBarRowPeek:'Only TVs and computers peek.',
   bottomNavbarStyle:'Only Moonfin on phones draws this. TV apps skip it.',
   bookLibraryStyle:'Roku has one book layout and skips this.',
 };
@@ -138,34 +140,35 @@ const LAYOUT_NOTES={
 const DETAILS_FOCUSABLE=['overview','actions','tracks','facts','episodes','collection','cast','extras','chapters','collections','similar','reviews','seerrFacts','seerrTags','streaming','seerrCollection','seerrRows'];
 const PERSON_FOCUSABLE=['overview','actions','filmography','appearances','crew'];
 const TREE_SCRIMS=['flat','bottom','start','none'];
+const TREE_ALIGNS=['topStart','top','topEnd','start','center','end','bottomStart','bottom','bottomEnd'];
 const SCREEN_BLOCKS={
   details:{
     ids:['backdrop','poster','title','info',...DETAILS_FOCUSABLE],
     focusable:DETAILS_FOCUSABLE,
     required:['actions'],
     root:'column',
-    options:{backdrop:{scrim:TREE_SCRIMS}},
+    options:{backdrop:{scrim:TREE_SCRIMS,position:TREE_ALIGNS}},
   },
   person:{
     ids:['backdrop','poster','title','info',...PERSON_FOCUSABLE],
     focusable:PERSON_FOCUSABLE,
     required:[],
     root:'column',
-    options:{backdrop:{scrim:TREE_SCRIMS}},
+    options:{backdrop:{scrim:TREE_SCRIMS,position:TREE_ALIGNS}},
   },
   mediaBar:{
     ids:['backdrop','logo','release','info','ratings','overview','buttons','dots','arrows'],
     focusable:[],
     required:['logo'],
     root:'overlay',
-    options:{backdrop:{scrim:TREE_SCRIMS},dots:{style:['dots','bars']},arrows:{style:['edges','pair']}},
+    options:{backdrop:{scrim:TREE_SCRIMS,image:['backdrop','thumb','banner'],position:TREE_ALIGNS},dots:{style:['dots','bars']},arrows:{style:['edges','pair']}},
+    looks:['moonfin','makd','aya','banner'],
   },
 };
 // The limits on a tree, the same as screen_layout.dart's.
 const TREE_LIMITS={depth:6,children:24,nodes:64};
 const TREE_CONTAINERS=['column','row','grid','rail','overlay'];
 const TREE_GAPS=['none','small','medium','large'];
-const TREE_ALIGNS=['topStart','top','topEnd','start','center','end','bottomStart','bottom','bottomEnd'];
 const TREE_ONLY=[['columns','grid'],['itemWidth','rail'],['height','overlay']];
 const TREE_SURFACES=['none','card'];
 const CONTRAST_PAIRS=[
@@ -768,6 +771,10 @@ function treeErrors(tree,blocks,where){
     if(!isObj(n)){ e.push(`${at} must be a block id or an object`); return null; }
     whole(n,'flex',1,12,at);
     if('align' in n) notOneOf(n.align,TREE_ALIGNS,`${at}.align`);
+    if('look' in n){
+      if(depth!==1||!blocks.looks) e.push(`${at}.look only applies to the top box of a media bar tree`);
+      else notOneOf(n.look,blocks.looks,`${at}.look`);
+    }
     if('block' in n){
       if('type' in n){ e.push(`${at} has both a block and a type`); return null; }
       if(typeof n.block!=='string'||!blocks.ids.includes(n.block)){ e.push(`${at}.block "${n.block}" is not a block this screen has`); return null; }
@@ -1273,8 +1280,8 @@ function rebuildGlow(){
       ${mkCrow('Color','borders.focusGlow.'+i+'.color')}
       ${mkNrow('Blur','borders.focusGlow.'+i+'.blurRadius',0,64,1)}
       ${mkNrow('Spread','borders.focusGlow.'+i+'.spreadRadius',-32,32,.5)}
-      ${mkNrow('Offset X','borders.focusGlow.'+i+'.offsetX',-50,50,1)}
-      ${mkNrow('Offset Y','borders.focusGlow.'+i+'.offsetY',-50,50,1)}
+      ${mkNrow('Offset X','borders.focusGlow.'+i+'.offsetX',-500,500,1)}
+      ${mkNrow('Offset Y','borders.focusGlow.'+i+'.offsetY',-500,500,1)}
     </div>`).join('');
   if(shadows.length<8) html+=`<button class="addbtn" onclick="addGlow()">+ Add Shadow</button>`;
   const el=document.getElementById('glowBody');
@@ -1294,8 +1301,8 @@ function rebuildAdv(){
       <div class="shadow-hd"><span>Glow ${i+1}</span><button class="rmbtn" onclick="rmTG(${i})">✕</button></div>
       ${mkCrow('Color','textGlow.'+i+'.color')}
       ${mkNrow('Blur','textGlow.'+i+'.blurRadius',0,64,1)}
-      ${mkNrow('Offset X','textGlow.'+i+'.offsetX',-20,20,1)}
-      ${mkNrow('Offset Y','textGlow.'+i+'.offsetY',-20,20,1)}
+      ${mkNrow('Offset X','textGlow.'+i+'.offsetX',-500,500,1)}
+      ${mkNrow('Offset Y','textGlow.'+i+'.offsetY',-500,500,1)}
     </div>`; });
   if(tg.length<8) html+=`<button class="addbtn" onclick="addTG()">+ Add Glow</button>`;
   const el=document.getElementById('advBody');
@@ -1636,8 +1643,9 @@ function buildExport(){
   if(s.borders.navBorder==null) delete s.borders.navBorder;
   if(!s.textGlow.length) delete s.textGlow;
   if(!s.navColorCycle.length) delete s.navColorCycle;
-  // 3.1 apps read only the old flag, so it follows navSurface whenever it's set.
-  if(typeof s.navSurface==='string') s.transparentNavbarSurface=s.navSurface==='transparent'||s.navSurface==='glass';
+  // 3.1 apps read only the old flag. Fill it from navSurface only when the
+  // theme leaves it out, so a theme that set it to false keeps false.
+  if(s.transparentNavbarSurface==null&&typeof s.navSurface==='string') s.transparentNavbarSurface=s.navSurface==='transparent'||s.navSurface==='glass';
   return {schemaVersion:2,exportedByEditorVersion:EDITOR_EXPORT_VERSION,id:s.id,displayName:s.displayName,...s};
 }
 

@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Afficher les bibliothèques dans la barre d’outils",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Afficher les bibliothèques dans la barre d’outils",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacité de la barre de navigation",
@@ -18906,5 +18906,13 @@
     "mediaBarOverlayOpacity": "Opacité de la superposition",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Personnes",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Maintenant",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

@@ -12,6 +12,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/media_bar_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
+import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/aya_media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/makd_classic.dart';
@@ -88,7 +89,7 @@ void main() {
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeMakd,
     );
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     final manager = PlaybackManager();
     GetIt.instance
@@ -265,12 +266,43 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('its backdrop shows the thumb at the position the tree names', (
+    tester,
+  ) async {
+    await pumpBar(
+      tester,
+      {
+        'type': 'overlay',
+        'children': [
+          {'block': 'backdrop', 'image': 'thumb', 'position': 'top'},
+          'logo',
+        ],
+      },
+      viewModel: _ViewModel(const [
+        MediaBarSlideItem(
+          itemId: 'a',
+          serverId: 's',
+          title: 'A',
+          backdropUrl: 'http://server/backdrop',
+          thumbUrl: 'http://server/thumb',
+        ),
+      ]),
+    );
+    expect(mediaBarArtImage(prefs), 'thumb');
+    final art = tester
+        .widgetList<BoundedNetworkImage>(find.byType(BoundedNetworkImage))
+        .where((image) => image.imageUrl.contains('server/'));
+    expect(art.single.imageUrl, 'http://server/thumb');
+    expect(art.single.alignment, Alignment.topCenter);
+    await unmount(tester);
+  });
+
   testWidgets('without the theme layout the picked mode draws', (tester) async {
-    await prefs.set(UserPreferences.themeScreenLayouts, false);
+    await prefs.set(UserPreferences.themeMediaBarLayout, false);
     ThemeRegistry.setActiveSpec(_withBar(_withButtons));
     expect(activeMediaBarLayout(prefs), isNull);
     expect(drawnMediaBarStyle(prefs), MediaBarStyle.makd);
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     await prefs.set(
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeOff,

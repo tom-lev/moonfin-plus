@@ -204,6 +204,40 @@ class AppLocalizationsFi extends AppLocalizations {
   String get profilePictureFailed => 'Profiilikuvaa ei voitu päivittää';
 
   @override
+  String get avatarPickerTitle => 'Valitse avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'Tästä tulee profiilikuvasi tällä palvelimella.';
+
+  @override
+  String get avatarPickerPeople => 'Henkilöt';
+
+  @override
+  String get avatarPickerAnimals => 'Eläimet';
+
+  @override
+  String get avatarPickerUse => 'Käytä tätä avataria';
+
+  @override
+  String get avatarPickerUpdated => 'Profiilikuva päivitetty';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Lataa valokuva';
+
+  @override
+  String get avatarPickerNow => 'Nyt';
+
+  @override
+  String get avatarPickerNew => 'Uusi';
+
+  @override
+  String get avatarPickerYourPicture => 'Kuvasi nyt';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Säilytä nykyinen kuvasi';
+
+  @override
   String get addUser => 'Lisää Käyttäjä';
 
   @override
@@ -279,6 +313,11 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Miltä elokuva tai sarja näyttää, kun sen avaa.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Käytetään musiikin, kirjojen ja soittolistojen kuunteluun, kun $themeName:n ulkoasu on käytössä';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klassinen';
@@ -2285,6 +2324,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get unknown => 'Tuntematon';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Toistotiedot';
 
   @override
@@ -3095,8 +3140,18 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return 'Jakso $number';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Jakso $first-$last';
   }
 
   @override
@@ -5005,7 +5060,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get showDownloadsButton => 'Näytä Latauspainike';
 
   @override
-  String get showLibrariesInToolbar => 'Näytä Kirjastot Työkalupalkissa';
+  String get showLibrariesInButton => 'Näytä kirjastot painike';
 
   @override
   String get showLibrariesIndividually => 'Näytä kirjastot erikseen';
@@ -5027,10 +5082,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get navbarColor => 'Navipalkin Väri';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Peittoväri';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Peittokuvan läpinäkyvyys';
 
   @override
   String get gray => 'Harmaa';
@@ -12481,6 +12536,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Poista suosikeista';
 
   @override
+  String get contextMenuGoToSeason => 'Siirry kauteen';
+
+  @override
   String get contextMenuGoToSeries => 'Siirry sarjaan';
 
   @override
@@ -13354,22 +13412,22 @@ class AppLocalizationsFi extends AppLocalizations {
   String get themeLayoutRestore => 'Palauta edellinen asettelu';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Tietosivun asettelu';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Mediapalkin Asettelu';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Käytä teeman asettelua';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '$themeName järjestää mediapalkin omalla tavallaan edellä olevan tilan sijaan';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '$themeName muotoilee tämän sivun omalla tavallaan edellä olevan tyylin sijaan';
   }
 
   @override
@@ -16188,12 +16246,12 @@ class AppLocalizationsFi extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Tiedoston bittinopeus ($fileBitrate) ylittää palvelimella asetetun suoratoistorajan ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Vinkki: Nosta ”Maksimibittinopeus” -arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.';
+      'Vinkki: Nosta ”Suurin suoratoistobittinopeus” arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.';
 
   @override
   String get transcodeResolutionHint =>
@@ -16277,6 +16335,16 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get playlistSortOptions => 'Soittolistan järjestysasetukset';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => 'Palauta järjestys';
@@ -16742,11 +16810,11 @@ class AppLocalizationsFi extends AppLocalizations {
       'Korvaa kaikki Classic-tiedotussivun pikkukuvat sarjan pikkukuvalla';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Minimalistiset jakson tiedot';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Näytä kunkin jakson kuvaus, kesto ja katselun eteneminen Minimalistin jaksokorteissa.';
 
   @override
   String get hideHomeMediaDescription => 'Piilota median kuvaus';
@@ -16889,13 +16957,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get marqueePartOf => 'Osa';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
   }
 
   @override
-  String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
@@ -17667,6 +17735,21 @@ class AppLocalizationsFi extends AppLocalizations {
       'Soittimen reititys, ulkoiset soittimet ja mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Kirjautuminen, PIN-koodi, Lasten tila, lapsilukko ja asetusten synkronointi';
 
@@ -18076,19 +18159,19 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Palvelin muuntaa videon, jotta se pysyy suoratoistorajan alapuolella.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Palvelin muuntaa äänen, jotta se pysyy suoratoistorajan alapuolella.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Palvelin muuntaa videon ja äänen, jotta ne mahtuvat suoratoistorajaan.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Palvelin muuntaa tämän tiedoston, jotta se mahtuu suoratoistorajaan.';
 
   @override
   String get playbackInfoNoteOffline => 'Toistaa ladattua kopiota.';
@@ -20429,4 +20512,28 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'Palvelin synkronoi edelleen. Uusi ajoitus osoittaa, milloin tekstitykset ladataan seuraavan kerran.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

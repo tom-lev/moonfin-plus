@@ -15,6 +15,7 @@ import '../models/aggregated_item.dart';
 import '../models/home_row.dart';
 import '../utils/bounded_concurrency.dart';
 import '../utils/latest_media_row_normalizer.dart';
+import '../../util/network_errors.dart';
 import '../../util/parental_filter.dart';
 import '../../util/server_section_title.dart';
 import '../utils/aggregated_item_sort.dart';
@@ -173,8 +174,8 @@ class RowDataSource {
   /// A rejected request is worth one more try without the optional fields,
   /// since a server that has no name for one of them turns the whole call down
   /// rather than ignoring it.
-  static bool _shouldRetryWithoutFields(int statusCode) =>
-      statusCode == 400 || statusCode >= 500;
+  static bool _shouldRetryWithoutFields(DioException e) =>
+      e.response?.statusCode == 400 || worthLighterRetry(e);
 
   Future<bool> hasLiveTvChannels() async {
     final response = await _client.liveTvApi.getChannels(
@@ -190,6 +191,7 @@ class RowDataSource {
   Future<HomeRow> loadFavoritesChannels(String serverId) async {
     final response = await _client.liveTvApi.getChannels(
       fields: 'ImageTags,UserData',
+      addCurrentProgram: false,
     );
     final pairs = <(GuideChannel, AggregatedItem)>[];
     for (final item in _parseItems(response, serverId)) {
@@ -665,7 +667,6 @@ class RowDataSource {
   Future<HomeRow> loadFavorites(
     String serverId, {
     required String rowId,
-    required String title,
     List<String>? includeItemTypes,
     String sortBy = _defaultSortBy,
     String sortOrder = _defaultSortOrder,
@@ -673,7 +674,7 @@ class RowDataSource {
     return _loadSortedItemsRow(
       serverId: serverId,
       id: rowId,
-      title: title,
+      title: _l10n.favorites,
       rowType: HomeRowType.favorites,
       includeItemTypes: includeItemTypes,
       isFavorite: true,
@@ -782,7 +783,7 @@ class RowDataSource {
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode ?? 0;
       _recordIfAccessDenied(statusCode, parentId);
-      if (!_shouldRetryWithoutFields(statusCode)) rethrow;
+      if (!_shouldRetryWithoutFields(e)) rethrow;
       response = await _client.itemsApi.getGenres(
         parentId: parentId,
         sortBy: sortBy,
@@ -855,7 +856,7 @@ class RowDataSource {
       } on DioException catch (e) {
         final statusCode = e.response?.statusCode ?? 0;
         _recordIfAccessDenied(statusCode, parentId);
-        if (!_shouldRetryWithoutFields(statusCode)) rethrow;
+        if (!_shouldRetryWithoutFields(e)) rethrow;
         return _client.itemsApi.getStudios(
           parentId: parentId,
           userId: _client.userId,
@@ -1838,8 +1839,7 @@ class RowDataSource {
               includeItemTypes: browseItemTypes,
             );
           } on DioException catch (e) {
-            final statusCode = e.response?.statusCode ?? 0;
-            if (statusCode < 500) rethrow;
+            if (!worthLighterRetry(e)) rethrow;
             response = await _client.itemsApi.getGenres(
               sortBy: sortBy,
               sortOrder: genresSortOrder,
@@ -2147,7 +2147,7 @@ class RowDataSource {
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode ?? 0;
       _recordIfAccessDenied(statusCode, parentId);
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
 
       final fallbackSort = (sortBy ?? '').toLowerCase().contains('isfolder')
           ? 'SortName'
@@ -2215,8 +2215,7 @@ class RowDataSource {
           .timeout(const Duration(seconds: 6));
       return response;
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final response = await _client.itemsApi.getResumeItems(
         parentId: parentId,
         includeItemTypes: includeItemTypes,
@@ -2266,8 +2265,7 @@ class RowDataSource {
           .timeout(const Duration(seconds: 6));
       return response;
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final response = await _client.itemsApi.getNextUp(
         parentId: parentId,
         startIndex: startIndex,
@@ -2377,8 +2375,7 @@ class RowDataSource {
       );
       return response;
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final response = await _client.itemsApi.getLatestItems(
         parentId: parentId,
         limit: limit,
@@ -2428,8 +2425,7 @@ class RowDataSource {
       );
       return response;
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final response = await _client.itemsApi.getRecentlyReleasedItems(
         parentId: parentId,
         limit: limit,

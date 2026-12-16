@@ -202,6 +202,40 @@ class AppLocalizationsYue extends AppLocalizations {
   String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => '人們';
+
+  @override
+  String get avatarPickerAnimals => 'Animals';
+
+  @override
+  String get avatarPickerUse => 'Use this avatar';
+
+  @override
+  String get avatarPickerUpdated => 'Profile picture updated';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => '現在';
+
+  @override
+  String get avatarPickerNew => 'New';
+
+  @override
+  String get avatarPickerYourPicture => 'Your picture now';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Keep your current picture';
+
+  @override
   String get addUser => '新增用戶';
 
   @override
@@ -275,6 +309,11 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       '「經典」係 Moonfin 原本嘅置中版面。「現代」係自適應嘅電影感版面。';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => '經典';
@@ -2242,6 +2281,12 @@ class AppLocalizationsYue extends AppLocalizations {
   String get unknown => '未知';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '播放訊息';
 
   @override
@@ -3040,8 +3085,18 @@ class AppLocalizationsYue extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season:E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return '第 $number 集';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -4901,7 +4956,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -12133,6 +12188,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '從收藏夾中刪除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往系列';
 
   @override
@@ -15800,6 +15858,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playlistSortOptions => '播放清單排序選項';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => '重設排序';
 
   @override
@@ -16405,13 +16473,13 @@ class AppLocalizationsYue extends AppLocalizations {
   String get marqueePartOf => 'Part of';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
   }
 
   @override
-  String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
@@ -17172,6 +17240,21 @@ class AppLocalizationsYue extends AppLocalizations {
       'Player routing, external players, and mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
 
@@ -17835,7 +17918,7 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'Same episode (S$season:E$episode)';
   }
 
   @override
@@ -19907,6 +19990,30 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }
 
 /// The translations for Yue Chinese Cantonese, as used in China (`yue_CN`).
@@ -19966,6 +20073,12 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
 
   @override
   String get accountActive => '积极的';
+
+  @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '现在';
 
   @override
   String get addUser => '添加用户';
@@ -22497,7 +22610,7 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get showFavoritesButton => '显示收藏夹按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示库';
+  String get showLibrariesInButton => '在工具栏中显示库';
 
   @override
   String get navbarOpacity => '导航栏不透明度';
@@ -27391,6 +27504,12 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get accountActive => '積極的';
 
   @override
+  String get avatarPickerPeople => 'People';
+
+  @override
+  String get avatarPickerNow => '現在';
+
+  @override
   String get addUser => '新增用戶';
 
   @override
@@ -29920,7 +30039,7 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarOpacity => '導覽列不透明度';

@@ -48,7 +48,7 @@ const AR_PIECES={
   details:{
     backdrop:{name:'Backdrop',short:"The title's backdrop",icon:'backdrop',h:0,w:1,
       what:"The title's backdrop. In a Layers box it fills the box, and anywhere else it's a 16:9 picture. Left out, it's drawn behind the whole page.",
-      notes:["The darkening is drawn in the theme's scrim color, as strong as the viewer's Details Background Blur."]},
+      notes:["The darkening is drawn in the theme's scrim color, as strong as the viewer's Details Background Blur.","Where the picture is cropped to fit, the part kept in view is its center, unless you pick another."]},
     poster:{name:'Poster',short:"The poster, or an episode's still",icon:'poster',h:0,w:.2,
       what:"The poster, or an episode's still.",notes:["Left out, it isn't drawn. Backdrop and Poster are the two pieces the app doesn't add back."]},
     title:{name:'Title',short:'The logo, or the name',icon:'logo',h:56,w:.5,what:"The title's logo, or its name when there's no logo."},
@@ -72,7 +72,7 @@ const AR_PIECES={
     seerrRows:{name:'Seerr picks',short:"Seerr's recommendations",icon:'rows',h:120,w:1,what:"Seerr's recommendations and similar titles."},
   },
   person:{
-    backdrop:{name:'Backdrop',short:'A backdrop for the page',icon:'backdrop',h:0,w:1,what:"A backdrop for their page. In a Layers box it fills the box, and anywhere else it's a 16:9 picture.",notes:["The darkening uses the theme's scrim color, as on details."]},
+    backdrop:{name:'Backdrop',short:'A backdrop for the page',icon:'backdrop',h:0,w:1,what:"A backdrop for their page. In a Layers box it fills the box, and anywhere else it's a 16:9 picture.",notes:["The darkening uses the theme's scrim color, as on details.","Where the picture is cropped to fit, the part kept in view is its center, unless you pick another."]},
     poster:{name:'Photo',short:'Their photo',icon:'face',h:0,w:.18,what:'Their photo.',notes:["Left out, it isn't drawn. The app doesn't add it back."]},
     title:{name:'Name',short:'Their name',icon:'logo',h:48,w:.5,what:'Their name.'},
     info:{name:'Born and died',short:'Dates, age and birthplace',icon:'cal',h:22,w:.6,what:'Their birth and death dates, age and birthplace.',notes:['The date they died only shows for someone who has.']},
@@ -85,10 +85,14 @@ const AR_PIECES={
   mediaBar:{
     backdrop:{name:'Backdrop',short:"The slide's art, and its trailer",icon:'backdrop',h:0,w:1,
       what:"The slide's art, and its trailer. Right under the top Layers box it covers the whole bar, in a nested Layers box it fills that box, and anywhere else it's a 16:9 picture. Left out, it covers the whole bar behind the layout.",
-      notes:['A trailer only plays while the art covers the whole bar.',"The darkening uses the viewer's Media Bar Overlay Color and Opacity."]},
-    logo:{name:'Title logo',short:"The title's logo, or its name",icon:'logo',h:64,w:.4,what:"The title's logo, or its name when there's no logo."},
+      notes:['A trailer only plays while the art covers the whole bar.',"The darkening uses the viewer's Media Bar Overlay Color and Opacity. The board draws it at their defaults, gray at 50%.",
+        'With a look, it draws the way that bar draws its art.',
+        "Thumbnail shows each title's landscape thumbnail, and Banner its wide banner art, which suits a short bar. A title without the picture asked for uses its backdrop. Titles from outside the library always do."]},
+    logo:{name:'Title logo',short:"The title's logo, or its name",icon:'logo',h:64,w:.4,what:"The title's logo, or its name when there's no logo.",
+      notes:["With the Banner look, it's left out while the slide shows its banner, which carries the title."]},
     release:{name:'New release label',short:'A label like New season',icon:'tag',h:18,w:.2,what:'The new release label, such as a new season.'},
-    info:{name:'Details line',short:'Year, age rating, runtime, genres',icon:'info',h:18,w:.45,what:'Year, age rating, runtime and genres on one line.'},
+    info:{name:'Details line',short:'Year, age rating, runtime, genres',icon:'info',h:18,w:.45,what:'Year, age rating, runtime and genres on one line.',
+      notes:['With the MakD look, the genres get a line of their own, and the line leads with the scores unless Ratings has a spot of its own.']},
     ratings:{name:'Ratings',short:'Community and critic scores',icon:'star',h:20,w:.3,what:"Community, critic and extra ratings, as the viewer's media bar ratings settings pick them."},
     overview:{name:'Plot',short:'A few lines of the plot',icon:'text',h:54,w:.45,what:'The plot. 3 lines on TVs and computers, 2 on phones.'},
     buttons:{name:'Buttons',short:'Info, Play and Favorite',icon:'buttons',h:40,w:.35,what:"Info, Play and Favorite, in the theme's button colors. Titles from outside the library only get Info.",
@@ -100,10 +104,16 @@ const AR_PIECES={
 };
 const AR_OPTION_UI={
   scrim:{label:'Darken the picture',values:[['none','Not at all'],['bottom','From the bottom'],['start','From the start side'],['flat','Evenly']]},
+  image:{label:'Picture',values:[['backdrop','Backdrop'],['thumb','Thumbnail'],['banner','Banner']]},
+  position:{label:'Part of the picture kept in view',grid:true},
   style_dots:{label:'Style',values:[['dots','Dots'],['bars','Bars']]},
   style_arrows:{label:'Style',values:[['edges','One at each side'],['pair','Side by side']]},
 };
-const AR_BLOCK_DEFAULTS={details:{scrim:'flat'},person:{scrim:'flat'},mediaBar:{scrim:'none',style_dots:'dots',style_arrows:'edges'}};
+const AR_BLOCK_DEFAULTS={
+  details:{scrim:'flat',position:'center'},
+  person:{scrim:'flat',position:'center'},
+  mediaBar:{scrim:'none',image:'backdrop',position:'center',style_dots:'dots',style_arrows:'edges'},
+};
 const AR_BOXES={
   column:{name:'Stack',what:'Stacks what it holds from top to bottom. Up and Down move between them.'},
   row:{name:'Side by side',what:"Puts what it holds side by side, sharing the width by each one's share. Left and Right move between them."},
@@ -114,21 +124,21 @@ const AR_BOXES={
 const AR_PRESETS={
   details:{
     stacked:{label:'Stacked',tree:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview']}},
-    beside:{label:'Poster beside',tree:{type:'column',gap:'large',children:[
+    beside:{label:'Poster beside',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks','facts','episodes']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:1,children:['poster','actions']},
         {type:'column',flex:3,gap:'small',children:['title','info','overview','tracks','facts','episodes']}]}]}},
     hero:{label:'Hero banner',tree:{type:'column',gap:'large',children:[
       {type:'overlay',height:0.55,gap:'large',children:['backdrop',{type:'column',align:'bottomStart',gap:'small',children:['title','info','actions']}]},
       'overview','tracks']}},
-    right:{label:'Poster on the right',tree:{type:'column',gap:'large',children:[
+    right:{label:'Poster on the right',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:3,gap:'small',children:['title','info','actions','overview','tracks']},
         {block:'poster',align:'end'}]}]}},
-    grid:{label:'Rows in a grid',tree:{type:'column',gap:'large',children:[
+    grid:{label:'Rows in a grid',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','cast','similar','extras','collections']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:['poster',{type:'column',flex:3,gap:'small',children:['title','info','actions','overview']}]},
       {type:'grid',columns:2,children:['cast','similar','extras','collections']}]}},
-    rail:{label:'Rows side by side',tree:{type:'column',gap:'large',children:[
+    rail:{label:'Rows side by side',phone:{type:'column',children:['title','info','actions','overview','cast','similar','extras']},tree:{type:'column',gap:'large',children:[
       'title','info','actions','overview',{type:'rail',itemWidth:0.6,children:['cast','similar','extras']}]}},
   },
   person:{
@@ -139,8 +149,20 @@ const AR_PRESETS={
       'overview','filmography']}},
     stacked:{label:'Stacked',tree:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','filmography']}},
   },
+  // The four built-in bars, as trees with their look. Moonfin puts things differently on phones, so it has a phone tree too.
+  // They match the looks_*.theme.json theme fixtures.
   mediaBar:{
-    moonfin:{label:'Logo on the start side',tree:{type:'overlay',gap:'large',children:[
+    moonfin:{label:'Moonfin',
+      tree:{type:'overlay',look:'moonfin',children:['backdrop',{block:'dots',align:'bottom'},{type:'column',children:['logo','release']},
+        {type:'column',align:'bottom',surface:'card',children:['info','ratings','overview']},'arrows']},
+      phone:{type:'overlay',look:'moonfin',children:['backdrop',{block:'dots',align:'bottom'},
+        {type:'column',align:'bottom',children:['logo',{type:'column',surface:'card',children:['release','info','ratings','overview']}]},'arrows']}},
+    makd:{label:'MakD',tree:{type:'overlay',look:'makd',children:['backdrop',
+      {type:'column',align:'bottomStart',children:['logo','release','info','overview','buttons']},{block:'dots',align:'bottomEnd'},'arrows']}},
+    aya:{label:'Aya',tree:{type:'overlay',look:'aya',children:['backdrop',{type:'column',children:['logo','release']},{block:'dots',align:'topEnd'},'arrows']}},
+    banner:{label:'Banner',tree:{type:'overlay',look:'banner',children:['backdrop',
+      {type:'column',align:'bottomStart',children:['logo','release','info','ratings']},{block:'dots',align:'topEnd'},'arrows']}},
+    logoStart:{label:'Logo on the start side',tree:{type:'overlay',gap:'large',children:[
       {block:'backdrop',scrim:'start'},{type:'column',align:'start',gap:'small',children:['logo','info','overview','buttons']},
       {block:'dots',style:'bars',align:'bottomStart'},{block:'arrows',style:'pair',align:'bottomEnd'}]}},
     centered:{label:'Centered',tree:{type:'overlay',height:0.7,gap:'large',children:[
@@ -243,8 +265,15 @@ function arLayoutValue(key,scope=editScope){
   return own!==undefined||scope==='global'?own:layoutPicks('global')[key];
 }
 function arBarOff(scope=editScope){ return arLayoutValue('mediaBarMode',scope)==='off'; }
-// A tree without a height draws at the Moonfin style's height, which is the whole screen apart from a phone held upright.
-function arBarDefault(){ return editScope==='mobile'?0.55:1; }
+// A tree without a height draws at about the height Home gives its look's bar, or the Moonfin style's without a look.
+// Moonfin's is the whole screen apart from a phone held upright.
+function arBarDefault(){
+  const tree=arTree(), look=arIsBox(tree)?tree.look:undefined;
+  if(look==='aya') return 0.65;
+  if(look==='banner') return 0.3;
+  if(look==='makd') return 1;
+  return editScope==='mobile'?0.55:1;
+}
 
 // Each rule message starts with the path of the node it points at, which arErrorPath reads and arRuleKey strips.
 const AR_AT=/^screens\.[^.\s]+\.[^.\s]+((?:\.children\[\d+\])*)/;
@@ -275,7 +304,9 @@ function arPlain(msg){
   if(/is nested deeper than \d+ levels$/.test(msg)) return `Boxes go more than ${TREE_LIMITS.depth} levels deep.`;
   if(/has more than \d+ nodes$/.test(msg)&&!/children has/.test(msg)) return `The layout has more than ${TREE_LIMITS.nodes} pieces and boxes.`;
   if(/children has more than \d+ nodes$/.test(msg)) return `A box holds more than ${TREE_LIMITS.children} things.`;
-  if(/children must be a list with at least one node$/.test(msg)) return 'This box is empty. Drop a piece in it or remove it.';
+  if(/children must be a list with at least one node$/.test(msg)) return arErrorPath(msg).length
+    ?'This box is empty. Drop a piece in it or remove it.'
+    :`${AR.screen==='mediaBar'?'The bar':'The page'} is empty. Drop a piece in it.`;
   if(/must be a (column|overlay)$/.test(msg)||/\.type must be (column|overlay) at the top of a tree$/.test(msg))
     return `The outermost box on ${screen} has to be a ${arBoxName(arCatalog().root)}.`;
   if(/has both a block and a type$/.test(msg)) return 'One node is both a piece and a box.';
@@ -429,11 +460,16 @@ function arSetType(key,type){
 }
 
 function arUsePreset(key){
-  const p=AR_PRESETS[AR.screen][key];
+  const presets=AR_PRESETS[AR.screen], p=presets[key];
   if(!p) return;
   arToast(null);
-  arReplace(clone(p.tree));
-  setStatus(`${p.label} layout`,'ok');
+  // On Global a preset also lays out Phone, unless Phone has a layout of its own that no preset put there.
+  const trees=arTrees(), same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const phone=editScope==='global'&&(!('mobile' in trees)||Object.values(presets).some(q=>q.phone&&same(q.phone,trees.mobile)));
+  if(phone&&p.phone) ST.screens={...ST.screens,[AR.screen]:{...trees,mobile:clone(p.phone)}};
+  else if(phone&&'mobile' in trees) dpath(`screens.${AR.screen}.mobile`);
+  arReplace(clone(editScope==='mobile'&&p.phone?p.phone:p.tree));
+  setStatus(`${p.label} layout${phone&&p.phone?`, with its phone layout on Phone`:''}`,'ok');
 }
 function arStart(){ arReplace(clone(AR_STARTER[AR.screen])); }
 function arOwnCopy(){
@@ -666,8 +702,9 @@ function arWireHtml(){
     return `<div class="wf-page wf-bar"><div class="wf-barbox" style="height:calc(var(--fh) * ${h})">${body}${edges}
       ${typeof tree.height==='number'?'':'<span class="wf-note">Moonfin style height</span>'}</div>${tray}${arHomeRows()}</div>`;
   }
-  const backNote=!placed.has('backdrop')?'<span class="wf-note top">Backdrop: drawn behind the whole page</span>':'';
-  return `<div class="wf-page${!placed.has('backdrop')?' wf-backed':''}">${backNote}${body}${tray}</div>`;
+  const backed=!placed.has('backdrop');
+  const backNote=backed?'<span class="wf-note top">Backdrop: drawn behind the whole page</span>':'';
+  return `<div class="wf-page"${backed?` style="${arArtCss('flat')}"`:''}>${backNote}${body}${tray}</div>`;
 }
 
 function arHomeRows(){
@@ -686,6 +723,34 @@ function arAlignCss(align,inOverlay){
   const v=/^top/.test(align)?'start':/^bottom/.test(align)?'end':'center';
   if(inOverlay) return `justify-self:${h};align-self:${v};`;
   return `align-self:${h==='center'?'center':'flex-'+h};`;
+}
+
+// A stand-in picture under the darkening, so the board shows what the scrim does to art.
+const AR_ART='linear-gradient(135deg,#7d9cc0 0%,#d49a6a 55%,#3b4d63 100%)';
+// The darkening the way the app's scrimLayer draws it: even, from the bottom, or from the start side.
+function arScrimCss(scrim,r,g,b,a){
+  const c=`rgba(${r},${g},${b},${a})`, clear=`rgba(${r},${g},${b},0)`;
+  if(scrim==='flat') return `linear-gradient(${c},${c})`;
+  if(scrim==='bottom') return `linear-gradient(to bottom,${clear} 20%,${c} 100%)`;
+  if(scrim==='start') return `linear-gradient(to right,${c} 0%,${clear} 75%)`;
+  return '';
+}
+// Details and person pages darken in the theme's scrim color, as strong as the layout's Details blur, or the app's default of 10.
+// The app skips a blur that isn't a whole number, so the board does too.
+// The media bar darkens in the viewer's Overlay Color and Opacity, drawn here at their defaults, gray at 50%.
+function arArtCss(scrim){
+  const screen=AR.screen;
+  if(!TREE_SCRIMS.includes(scrim)) scrim=(AR_BLOCK_DEFAULTS[screen]||{}).scrim||'none';
+  let dark;
+  if(screen==='mediaBar') dark=arScrimCss(scrim,107,114,128,0.5);
+  else{
+    const set=arLayoutValue('detailsScreenBlur');
+    const blur=/^-?\d+$/.test(String(set))?Math.min(25,Math.max(0,Number(set))):10;
+    const h=argb(ST.colors&&ST.colors.scrim), ok=/^[0-9a-f]{8}$/i.test(h);
+    const ch=i=>ok?parseInt(h.slice(i,i+2),16):0;
+    dark=arScrimCss(scrim,ch(2),ch(4),ch(6),(0.55+blur/25*0.3).toFixed(3));
+  }
+  return `background:${dark?dark+',':''}${AR_ART};`;
 }
 
 function arNodeHtml(n,path,parentType,errs){
@@ -712,7 +777,8 @@ function arNodeHtml(n,path,parentType,errs){
     if(known&&aligned&&!fill&&id!=='poster') size+=`width:${Math.round(p.w*100)}%;`;
     const focus=cat.focusable.includes(id), need=cat.required.includes(id);
     const opts=isObj(n)?Object.keys(n).filter(k=>k!=='block').map(k=>`${k}: ${n[k]}`).join(', '):'';
-    return `<div class="wn wn-block${fill?' fill':''}${isSel?' sel':''}${myErrs.length?' bad':''}${known?'':' unknown'}" style="${style.join('')}${size}"
+    const art=id==='backdrop'?arArtCss(isObj(n)?n.scrim:undefined):'';
+    return `<div class="wn wn-block${fill?' fill':''}${art?' art':''}${isSel?' sel':''}${myErrs.length?' bad':''}${known?'':' unknown'}" style="${style.join('')}${size}${art}"
       data-path="${key}" data-block="${esc(id)}" data-k="n-${esc(id)}" draggable="true" tabindex="-1"
       onclick="event.stopPropagation();arPickBlock(this.dataset.block)" ondragstart="arDragStart(event,{path:'${key}'})" ondragend="arDragEnd()"
       title="${esc(known?p.name:id)}${myErrs.length?': '+esc(arPlain(myErrs[0])):''}">
@@ -730,7 +796,7 @@ function arNodeHtml(n,path,parentType,errs){
   if(type==='grid') own.push(`--cols:${Number.isInteger(n.columns)?n.columns:2};`);
   if(type==='rail') own.push(`--iw:${typeof n.itemWidth==='number'?n.itemWidth:0.4};`);
   if(type==='overlay'&&typeof n.height==='number'&&!(root&&AR.screen==='mediaBar')) own.push(`min-height:calc(var(--fh) * ${n.height});`);
-  const opts=['gap','surface','columns','itemWidth','height','flex','align'].filter(k=>k in n).map(k=>`${k}: ${n[k]}`).join(', ');
+  const opts=['look','gap','surface','columns','itemWidth','height','flex','align'].filter(k=>k in n).map(k=>`${k}: ${n[k]}`).join(', ');
   return `<div class="wn wn-box wn-${type}${n.surface==='card'?' card':''}${isSel?' sel':''}${myErrs.length?' bad':''}${root?' root':''}" data-path="${key}" data-box="${type}"
     style="${style.join('')}${own.join('')}" onclick="event.stopPropagation();arPickBox('${key}')">
     <div class="wn-head" draggable="${root?'false':'true'}" ondragstart="arDragStart(event,{path:'${key}'})" ondragend="arDragEnd()" title="${esc(arBoxName(type))}${myErrs.length?': '+esc(arPlain(myErrs[0])):''}">
@@ -970,21 +1036,49 @@ function arInspectorHtml(){
   const off=AR.screen==='mediaBar'&&arBarOff();
   let html='';
   if(AR.screen==='mediaBar'){
-    const own=layoutPicks(scope).mediaBarMode, h=arIsBox(tree)&&typeof tree.height==='number'?tree.height:null;
-    const shown=own!==undefined?own:arLayoutValue('mediaBarMode')===undefined?'not set':arLayoutValue('mediaBarMode')+' (from Global)';
+    const h=arIsBox(tree)&&typeof tree.height==='number'?tree.height:null;
     html+=`<section class="ar-sec" aria-labelledby="arBarH"><h2 id="arBarH">Home's media bar</h2>
       <label class="switch"><input type="checkbox" role="switch" data-k="bar-switch" ${off?'':'checked'} onchange="arSetBar(this.checked)">Show the media bar</label>
-      <code class="ar-key">layout.${esc(scope)}.mediaBarMode: ${esc(shown)}</code>
+      ${arPickLine('mediaBarMode',scope)}
       ${off?`<p class="muted">On ${esc(scope==='global'?'every device without its own pick':arScopeName())}, Home starts with its rows. Viewers can still turn the bar back on under Settings &gt; Media Bar Style, and their choice wins.</p>`:''}
       ${!off&&arIsBox(tree)?`<div class="field"><span class="lbl" id="arBarHt">Bar height</span>
         <div class="inline"><input type="range" min="0.2" max="1" step="0.05" value="${h==null?arBarDefault():h}" aria-labelledby="arBarHt" data-k="bar-h"
-          oninput="arOnSlide('','height',this,false)" onchange="arOnSlide('','height',this,true)"><output>${h==null?`Moonfin style, ${Math.round(arBarDefault()*100)}% of the screen${scope==='global'?', 55% on a phone':''}`:Math.round(h*100)+'% of the screen'}</output>
+          oninput="arOnSlide('','height',this,false)" onchange="arOnSlide('','height',this,true)"><output>${h==null?(arLookName(tree)?`${arLookName(tree)}'s own height`:`Moonfin style, ${Math.round(arBarDefault()*100)}% of the screen${scope==='global'?', 55% on a phone':''}`):Math.round(h*100)+'% of the screen'}</output>
           ${h==null?'':'<button type="button" class="linkbtn" data-k="bar-h-reset" onclick="arSetOpt(\'\',\'height\',undefined)">Reset</button>'}</div></div>`:''}
+      ${!off&&scope!=='mobile'?arPeekHtml(scope):''}
+      ${!off&&arIsBox(tree)?arLookHtml(tree):''}
     </section>`;
   }
   if(!off) html+=arSelectedHtml(tree);
   if(!off&&tree!==undefined) html+=arRulesHtml(tree);
   return html;
+}
+
+const arLookName=tree=>(AR_LOOKS.find(([v])=>arIsBox(tree)&&v===tree.look)||[])[1];
+function arLookHtml(tree){
+  const name=arLookName(tree);
+  return arChips('Look',tree.look||'none',[['none','Its own'],...AR_LOOKS],v=>`arSetOpt('','look',${v==='none'?'undefined':arArg(v)})`,'look')
+    +(name?`<p class="muted" data-k="look-note">Each piece draws the way ${esc(name)}'s bar draws it, in that bar's places and spacing, and Home sizes the bar like ${esc(name)}. A piece ${esc(name)} doesn't have draws as it does without a look.</p>`:'');
+}
+const AR_LOOKS=[['moonfin','Moonfin'],['makd','MakD'],['aya','Aya'],['banner','Banner']];
+
+// A layout pick's key and value under its switch: the scope's own, Global's, or not set.
+function arPickLine(key,scope){
+  const own=layoutPicks(scope)[key], value=arLayoutValue(key,scope);
+  const shown=own!==undefined?own:value===undefined?'not set':value+' (from Global)';
+  return `<code class="ar-key">layout.${esc(scope)}.${key}: ${esc(String(shown))}</code>`;
+}
+// Peek Home Rows as the scope's mediaBarRowPeek pick. Reset leaves it to Global, or to the viewer.
+function arPeekHtml(scope){
+  const own=layoutPicks(scope).mediaBarRowPeek;
+  return `<div class="inline"><label class="switch"><input type="checkbox" role="switch" data-k="bar-peek" ${arLayoutValue('mediaBarRowPeek',scope)===true?'checked':''} onchange="arSetPeek(this.checked)">Peek Home Rows</label>
+      ${own===undefined?'':'<button type="button" class="linkbtn" data-k="bar-peek-reset" onclick="arSetPeek(undefined)">Reset</button>'}</div>
+      ${arPickLine('mediaBarRowPeek',scope)}`;
+}
+function arSetPeek(on){
+  if(on===undefined) dpath(`layout.${editScope}.mediaBarRowPeek`);
+  else spath(`layout.${editScope}.mediaBarRowPeek`,on);
+  refresh(); queuePersist();
 }
 
 // While a slider moves, its value goes straight into the tree and only its own box on the board and the preview follow.
@@ -1011,6 +1105,13 @@ function arChips(label,cur,values,onpick,k){
   return `<div class="field"><span class="lbl" id="lbl-${k}">${esc(label)}</span><div class="chips" role="group" aria-labelledby="lbl-${k}">${values.map(([v,l])=>
     `<button type="button" class="chip opt" data-k="${k}-${esc(String(v))}" aria-pressed="${cur===v}" onclick="${onpick(v)}">${esc(l)}</button>`).join('')}</div></div>`;
 }
+// The nine align values as a 3 by 3 picker.
+function arAlignGrid(label,lblId,cur,k,onpick){
+  return `<div class="field"><span class="lbl" id="${lblId}">${esc(label)}</span>
+      <div class="ar-align" role="group" aria-labelledby="${lblId}">${TREE_ALIGNS.map(v=>{
+        const l=humanize(v), name=l[0]+l.slice(1).toLowerCase();
+        return `<button type="button" data-k="${k}-${v}" aria-pressed="${cur===v}" aria-label="${name}" title="${name}" onclick="${onpick(v)}"></button>`;}).join('')}</div></div>`;
+}
 // A value written into an onclick attribute.
 const arArg=v=>esc(JSON.stringify(v));
 
@@ -1031,11 +1132,13 @@ function arSelectedHtml(tree){
       const o=isObj(node)?node:{};
       const own=(cat.options||{})[sel.id]||{};
       Object.keys(own).forEach(name=>{
-        const ui=AR_OPTION_UI[name==='style'?'style_'+sel.id:name];
+        const id=name==='style'?'style_'+sel.id:name, ui=AR_OPTION_UI[id];
         if(!ui) return;
-        const def=AR_BLOCK_DEFAULTS[screen][name==='style'?'style_'+sel.id:name];
+        // Aya's own slide marks are bars.
+        const def=id==='style_dots'&&screen==='mediaBar'&&arIsBox(tree)&&tree.look==='aya'?'bars':AR_BLOCK_DEFAULTS[screen][id];
         const cur=o[name]!==undefined?o[name]:def;
-        opts+=arChips(ui.label,cur,ui.values,v=>`arSetOpt('${key}','${name}',${v===def?'undefined':arArg(v)})`,`o-${name}`);
+        const pick=v=>`arSetOpt('${key}','${name}',${v===def?'undefined':arArg(v)})`;
+        opts+=ui.grid?arAlignGrid(ui.label,`o-${name}-${key}`,cur,`o-${name}`,pick):arChips(ui.label,cur,ui.values,pick,`o-${name}`);
       });
       opts+=arPlaceOpts(key,o,ptype);
     }
@@ -1068,7 +1171,9 @@ function arSelectedHtml(tree){
   const type=n.type, b=AR_BOXES[type]||{name:String(type),what:''};
   let opts='';
   if(!root) opts+=arChips('Kind of box',type,Object.entries(AR_BOXES).map(([k,v])=>[k,v.name]),v=>`arSetType('${key}',${arArg(v)})`,'type');
-  opts+=arChips('Space between',n.gap||'medium',TREE_GAPS.map(v=>[v,humanize(v)]),v=>`arSetOpt('${key}','gap',${v==='medium'?'undefined':arArg(v)})`,'gap');
+  // A look bar spaces its pieces its own way.
+  const looked=AR.screen==='mediaBar'&&arIsBox(tree)&&tree.look;
+  if(!looked) opts+=arChips('Space between',n.gap||'medium',TREE_GAPS.map(v=>[v,humanize(v)]),v=>`arSetOpt('${key}','gap',${v==='medium'?'undefined':arArg(v)})`,'gap');
   opts+=arChips('Card behind it',n.surface||'none',[['none','Off'],['card','On']],v=>`arSetOpt('${key}','surface',${v==='none'?'undefined':arArg(v)})`,'surface');
   if(type==='grid') opts+=arChips('Columns',Number.isInteger(n.columns)?n.columns:2,[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],v=>`arSetOpt('${key}','columns',${v===2?'undefined':v})`,'cols');
   if(type==='rail'){
@@ -1109,11 +1214,8 @@ function arPlaceOpts(key,o,ptype){
       <button type="button" class="btn btn-s small" data-k="fx-up" aria-label="Bigger share" onclick="arSetOpt('${key}','flex',${f+1})"${f>=12?' disabled':''}>+</button></div></div>`;
   }
   if(ptype==='overlay'){
-    const cur=o.align||'topStart';
-    html+=`<div class="field"><span class="lbl" id="al-${key}">${AR.screen==='mediaBar'?'Where it sits on the bar':'Where it sits in its box'}</span>
-      <div class="ar-align" role="group" aria-labelledby="al-${key}">${TREE_ALIGNS.map(v=>{
-        const l=humanize(v), name=l[0]+l.slice(1).toLowerCase();
-        return `<button type="button" data-k="al-${v}" aria-pressed="${cur===v}" aria-label="${name}" title="${name}" onclick="arSetOpt('${key}','align',${v==='topStart'?'undefined':arArg(v)})"></button>`;}).join('')}</div></div>`;
+    html+=arAlignGrid(AR.screen==='mediaBar'?'Where it sits on the bar':'Where it sits in its box',`al-${key}`,o.align||'topStart','al',
+      v=>`arSetOpt('${key}','align',${v==='topStart'?'undefined':arArg(v)})`);
   } else if(ptype){
     html+=arChips('Where it sits across its box',o.align?arAcross(o.align):'',[['','Fill'],['start','Start'],['center','Center'],['end','End']],v=>`arSetOpt('${key}','align',${v?arArg(v):'undefined'})`,'alh');
   }

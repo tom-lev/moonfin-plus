@@ -37,7 +37,6 @@ class GamePosterCard extends StatefulWidget {
     this.autofocus = false,
     this.focusColor,
     this.cardFocusExpansion = true,
-    this.suppressFocusGlow = false,
     this.onFocus,
     this.onFocusLost,
     this.onHoverStart,
@@ -70,7 +69,6 @@ class GamePosterCard extends StatefulWidget {
   final bool autofocus;
   final Color? focusColor;
   final bool cardFocusExpansion;
-  final bool suppressFocusGlow;
   final VoidCallback? onFocus;
   final VoidCallback? onFocusLost;
   final VoidCallback? onHoverStart;
@@ -225,7 +223,6 @@ class _GamePosterCardState extends State<GamePosterCard> {
       child: GameCardFocusFrame(
         active: active,
         focusColor: widget.focusColor,
-        suppressFocusGlow: widget.suppressFocusGlow,
         child: SizedBox(
           width: widget.width,
           height: artHeight,

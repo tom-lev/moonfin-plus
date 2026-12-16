@@ -118,6 +118,9 @@ class MediaCard extends StatefulWidget {
   /// Up to two lines under the subtitle, such as an episode's overview.
   final String? description;
   final String? imageUrl;
+
+  /// Drawn in place of [imageUrl], for a card that paints its own artwork.
+  final Widget? art;
   final double width;
   final double aspectRatio;
   final VoidCallback? onTap;
@@ -143,10 +146,6 @@ class MediaCard extends StatefulWidget {
   final bool? externalIsFocused;
   final bool autofocus;
   final bool suppressImageFocusBorder;
-
-  /// Leaves out the theme's focus glow, unless the theme's card focus effect
-  /// asks for it.
-  final bool suppressFocusGlow;
   final Color? titleColor;
   final Color? subtitleColor;
   final bool isGenreFallback;
@@ -208,6 +207,7 @@ class MediaCard extends StatefulWidget {
     this.subtitleWidget,
     this.description,
     this.imageUrl,
+    this.art,
     this.width = 150,
     this.aspectRatio = 2 / 3,
     this.onTap,
@@ -233,7 +233,6 @@ class MediaCard extends StatefulWidget {
     this.externalIsFocused,
     this.autofocus = false,
     this.suppressImageFocusBorder = false,
-    this.suppressFocusGlow = false,
     this.titleColor,
     this.subtitleColor,
     this.imageOverlays = const [],
@@ -505,6 +504,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                         : Alignment.center,
                     child: _CardImage(
                       imageUrl: widget.imageUrl,
+                      art: widget.art,
                       title: widget.title,
                       aspectRatio: widget.aspectRatio,
                       isFavorite: widget.isFavorite,
@@ -516,7 +516,6 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       hovered: hovered,
                       focusColor: widget.focusColor,
                       suppressFocusBorder: widget.suppressImageFocusBorder,
-                      suppressFocusGlow: widget.suppressFocusGlow,
                       isCircular: widget.itemType == 'Person',
                       itemType: widget.itemType,
                       seerrMediaType: widget.seerrMediaType,
@@ -802,6 +801,7 @@ class _TvFocusParallaxState extends State<_TvFocusParallax>
 
 class _CardImage extends StatelessWidget {
   final String? imageUrl;
+  final Widget? art;
   final String? title;
   final double aspectRatio;
   final bool isFavorite;
@@ -813,7 +813,6 @@ class _CardImage extends StatelessWidget {
   final bool hovered;
   final Color? focusColor;
   final bool suppressFocusBorder;
-  final bool suppressFocusGlow;
   final bool isCircular;
   final String? itemType;
   final String? seerrMediaType;
@@ -830,6 +829,7 @@ class _CardImage extends StatelessWidget {
 
   const _CardImage({
     this.imageUrl,
+    this.art,
     this.title,
     required this.aspectRatio,
     required this.isFavorite,
@@ -841,7 +841,6 @@ class _CardImage extends StatelessWidget {
     this.hovered = false,
     this.focusColor,
     this.suppressFocusBorder = false,
-    this.suppressFocusGlow = false,
     this.isCircular = false,
     this.itemType,
     this.seerrMediaType,
@@ -876,7 +875,7 @@ class _CardImage extends StatelessWidget {
     final showGlow =
         showBorder &&
         borders.focusGlow.isNotEmpty &&
-        (!suppressFocusGlow || AppColorScheme.cardFocusGlow);
+        AppColorScheme.cardFocusGlow;
     final seerrStyle = SeerrMediaStatus.hasDot(seerrStatus)
         ? seerrBadgeStyle()
         : null;
@@ -918,17 +917,14 @@ class _CardImage extends StatelessWidget {
               children: [
                 Container(
                   color: (itemType == 'Network' || itemType == 'Studio')
-                      ? Theme.of(context).colorScheme.surfaceContainerHighest
+                      ? AppColorScheme.card
                       : (imageUrl != null
-                            ? Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest
-                                  .withValues(alpha: 0.2)
+                            ? AppColorScheme.card.withValues(alpha: 0.2)
                             : Colors.transparent),
                   padding: (itemType == 'Network' || itemType == 'Studio')
                       ? const EdgeInsets.all(8.0)
                       : EdgeInsets.zero,
-                  child: imageUrl != null
+                  child: art ?? (imageUrl != null
                       ? Stack(
                           fit: StackFit.expand,
                           children: [
@@ -991,7 +987,7 @@ class _CardImage extends StatelessWidget {
                             ],
                           ],
                         )
-                      : _PlaceholderIcon(itemType: itemType, title: title),
+                      : _PlaceholderIcon(itemType: itemType, title: title)),
                 ),
                 if (isFavorite ||
                     _showSeerrMediaTypeBadge ||
@@ -1064,7 +1060,7 @@ class _CardImage extends StatelessWidget {
                     right: 6,
                     child: _buildWatchedIndicator(),
                   ),
-                if (playedPercentage != null && playedPercentage! > 0)
+                if (showsProgressBar(playedPercentage))
                   Positioned(
                     left: 6,
                     right: 6,
@@ -1093,9 +1089,7 @@ class _CardImage extends StatelessWidget {
                       top:
                           bannerInset +
                           (showSeerrDot || _showWatchedIndicator ? 34 : 6),
-                      bottom: playedPercentage != null && playedPercentage! > 0
-                          ? 18
-                          : 6,
+                      bottom: showsProgressBar(playedPercentage) ? 18 : 6,
                     ),
                   ),
                 ...imageOverlays,
