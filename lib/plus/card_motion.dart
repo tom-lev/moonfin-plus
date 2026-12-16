@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../ui/widgets/image_source.dart';
+import 'text_sizes.dart';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Depth on focus
@@ -83,8 +84,11 @@ class _PlusDepthFocusState extends State<PlusDepthFocus> with TickerProviderStat
       builder: (context, child) {
         final t = _liftCurve.value;
         if (t == 0) return child!;
-        final angle = (wide ? 0.12 : 0.24) * t;
-        final s = _sheen.value;
+        // How strong each effect is, from the home server's settings page (1 = as designed, 0 = off).
+        final sizes = PlusTextSizes.instance;
+        final tilt = sizes.size('cardTilt'), shadow = sizes.size('cardShadow'), shine = sizes.size('cardShine');
+        final angle = (wide ? 0.12 : 0.24) * t * tilt;
+        final s = shine == 0 ? 0.0 : _sheen.value;
         return Transform(
           alignment: Alignment.center,
           transform: Matrix4.identity()
@@ -100,9 +104,9 @@ class _PlusDepthFocusState extends State<PlusDepthFocus> with TickerProviderStat
                     borderRadius: radius,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.55 * t),
-                        blurRadius: 28 * t,
-                        offset: Offset(-12 * t, 22 * t),
+                        color: Colors.black.withValues(alpha: (0.55 * t * shadow).clamp(0.0, 1.0)),
+                        blurRadius: 28 * t * shadow,
+                        offset: Offset(-12 * t * shadow, 22 * t * shadow),
                       ),
                     ],
                   ),
@@ -123,7 +127,7 @@ class _PlusDepthFocusState extends State<PlusDepthFocus> with TickerProviderStat
                           end: Alignment(-1.0 + 3.2 * s + 0.6, 1),
                           colors: [
                             Colors.white.withValues(alpha: 0),
-                            Colors.white.withValues(alpha: 0.28 * (1 - (2 * s - 1).abs())),
+                            Colors.white.withValues(alpha: (0.28 * shine * (1 - (2 * s - 1).abs())).clamp(0.0, 1.0)),
                             Colors.white.withValues(alpha: 0),
                           ],
                         ),
@@ -187,14 +191,16 @@ class PlusCardOrigin {
 /// The title page as a zoom out of the card it was opened from, or null when it wasn't opened from a card.
 Page<void>? plusCardZoomPage(GoRouterState state, Widget child) {
   final origin = PlusCardOrigin.forPage(state.pageKey);
-  if (origin == null) return null;
+  // The zoom's length from the settings page (1 = as designed, 0 = off: the page opens the usual way).
+  final zoom = PlusTextSizes.instance.size('pageZoom');
+  if (origin == null || zoom == 0) return null;
   return CustomTransitionPage<void>(
     key: state.pageKey,
     name: state.name ?? state.path,
     arguments: <String, String>{...state.pathParameters, ...state.uri.queryParameters},
     restorationId: state.pageKey.value,
-    transitionDuration: const Duration(milliseconds: 560),
-    reverseTransitionDuration: const Duration(milliseconds: 420),
+    transitionDuration: Duration(milliseconds: (560 * zoom).round()),
+    reverseTransitionDuration: Duration(milliseconds: (420 * zoom).round()),
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
         _CardZoom(animation: animation, origin: origin, child: child),
     child: child,

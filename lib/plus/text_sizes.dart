@@ -47,6 +47,21 @@ class PlusTextSizes extends ChangeNotifier {
     'playerTitle': 1.0,
     'playerTimes': 1.0,
     'playerDescription': 1.0,
+    // Not text sizes: the look of things Moonfin+ added, set from the same page (see [_limits]).
+    'cardTilt': 1.0,
+    'cardShadow': 1.0,
+    'cardShine': 1.0,
+    'pageZoom': 1.0,
+    'detailOverviewLines': 8.0,
+  };
+
+  /// The range of each value that isn't a text size (0 turns an effect off); text sizes are 0.6-2.5.
+  static const _limits = {
+    'cardTilt': (0.0, 2.0),
+    'cardShadow': (0.0, 2.0),
+    'cardShine': (0.0, 2.0),
+    'pageZoom': (0.0, 2.0),
+    'detailOverviewLines': (3.0, 12.0),
   };
   /// The area each single-text size was part of before it had its own.
   static const _parents = {
@@ -100,7 +115,10 @@ class PlusTextSizes extends ChangeNotifier {
   /// The overview in the panel under a Home row.
   double get homeOverview => _get('homeOverview');
 
-  double _get(String key) => (_values[key] ?? _defaults[key]!).clamp(0.6, 2.5);
+  double _get(String key) {
+    final (lo, hi) = _limits[key] ?? (0.6, 2.5);
+    return (_values[key] ?? _defaults[key]!).clamp(lo, hi);
+  }
 
   /// Starts reading the sizes; safe to call from every screen that uses them.
   void ensureStarted() {
@@ -124,7 +142,7 @@ class PlusTextSizes extends ChangeNotifier {
     final client = http.Client();
     var first = true;
     while (true) {
-      final host = _serverHost();
+      final host = plusServerHost();
       if (host == null) {
         // Not signed in yet (the app is still starting).
         await Future<void>.delayed(const Duration(seconds: 15));
@@ -150,23 +168,12 @@ class PlusTextSizes extends ChangeNotifier {
     }
   }
 
-  /// The home server's address: the host of the media server the app is signed in to.
-  String? _serverHost() {
-    if (!GetIt.instance.isRegistered<MediaServerClient>()) return null;
-    try {
-      final host = Uri.parse(GetIt.instance<MediaServerClient>().baseUrl).host;
-      return host.isEmpty ? null : host;
-    } catch (_) {
-      return null;
-    }
-  }
-
   bool _apply(Object? json) {
     if (json is! Map) return false;
     final next = Map.of(_defaults);
     for (final key in _defaults.keys) {
       final v = json[key] ?? json[_parents[key]]; // a size the server doesn't know yet starts at its area's
-      if (v is num && v > 0) next[key] = v.toDouble();
+      if (v is num && (v > 0 || (v == 0 && _limits.containsKey(key)))) next[key] = v.toDouble();
     }
     if (mapEquals(next, _values)) return true;
     _values = next;
@@ -175,6 +182,17 @@ class PlusTextSizes extends ChangeNotifier {
     return true;
   }
 
+}
+
+/// The home server's address: the host of the media server the app is signed in to (null while not signed in).
+String? plusServerHost() {
+  if (!GetIt.instance.isRegistered<MediaServerClient>()) return null;
+  try {
+    final host = Uri.parse(GetIt.instance<MediaServerClient>().baseUrl).host;
+    return host.isEmpty ? null : host;
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Scales all text of a screen area by its server size. The area's own layout reads the same text scale, so its

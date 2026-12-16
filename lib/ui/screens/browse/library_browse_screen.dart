@@ -53,6 +53,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/marquee_text.dart';
 import '../../../plus/text_sizes.dart'; // Moonfin+
+import '../../../plus/title_logo.dart'; // Moonfin+
 
 Color get _navyBackground => AppColorScheme.background;
 Color get _jellyfinBlue => AppColorScheme.accent;
@@ -2589,7 +2590,12 @@ class _FocusedItemHud extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MarqueeText(
+                  // Moonfin+: the title's logo in place of its name when it has one.
+                  PlusTitleLogo(
+                    item: item!,
+                    height: 48,
+                    maxWidth: 440,
+                    fallback: MarqueeText(
                     text: formatInlineTitle(
                       item!.name,
                       item!.originalTitle,
@@ -2602,6 +2608,7 @@ class _FocusedItemHud extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
+                  ),
                   ),
                   const SizedBox(height: 2),
                   // The HUD's height is fixed, so these rows shrink to fit a

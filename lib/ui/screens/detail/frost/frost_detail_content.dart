@@ -1569,7 +1569,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 builder: (context, box) {
                   final line = MediaQuery.textScalerOf(context).scale(18) * 1.44;
                   final lines = box.maxHeight.isFinite
-                      ? (box.maxHeight / line).floor().clamp(z > 1.15 ? 4 : 3, _plusOverviewMaxLines)
+                      ? (box.maxHeight / line).floor().clamp(z > 1.15 ? 4 : 3, _plusOverviewMaxLines())
                       : (z > 1.15 ? 4 : 3);
                   return Text(
                     overview,
@@ -1711,8 +1711,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   /// Moonfin+: the most overview lines shown on the TV details page, so a long overview doesn't push the title
-  /// to the top of the window.
-  static const _plusOverviewMaxLines = 8;
+  /// to the top of the window (8 unless changed on the home server's settings page).
+  static int _plusOverviewMaxLines() => PlusTextSizes.instance.size('detailOverviewLines').round();
 
   Widget _creditLine(
     List<(String, String)> credits, {

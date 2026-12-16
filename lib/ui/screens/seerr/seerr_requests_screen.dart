@@ -40,6 +40,7 @@ import '../../widgets/focus/focusable_wrapper.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/offline_aware_image.dart';
+import '../../../plus/stuck_reasons.dart'; // Moonfin+
 
 // w342, like the other Seerr screens. w200 is too soft once the grid
 // enlarges it.
@@ -1772,7 +1773,10 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
             ),
           ),
         ),
-        SeerrRequestTileCaption(
+        // Moonfin+: a stuck request's reason from the home server, in the requester's line.
+        ListenableBuilder(
+          listenable: PlusStuckReasons.instance,
+          builder: (context, _) => SeerrRequestTileCaption(
           title: title,
           requestedByLine: l10n.requestedByName(requester),
           requestedByLabel: l10n.requestedByLabel,
@@ -1781,7 +1785,8 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
           date: date,
           scale: scale,
           marqueeTitle: showFocusBorder,
-          note: downloadSummary?.reason,
+          note: downloadSummary?.reason ??
+              (downloadSummary == null ? PlusStuckReasons.instance.reasonFor(request) : null),
           status: downloadSummary != null
               ? SeerrDownloadProgressBar(
                   summary: downloadSummary,
@@ -1798,6 +1803,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                   showLastSearch: false,
                 )
               : _StatusPill(label: statusLabel, color: statusColor),
+        ),
         ),
       ],
     );
@@ -1885,6 +1891,24 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
                     )
                   else
                     _StatusChip(request: request),
+                  // Moonfin+: a stuck request's reason from the home server.
+                  if (downloadSummary == null)
+                    ListenableBuilder(
+                      listenable: PlusStuckReasons.instance,
+                      builder: (context, _) {
+                        final why = PlusStuckReasons.instance.reasonFor(request);
+                        if (why == null) return const SizedBox.shrink();
+                        return Padding(
+                          padding: EdgeInsets.only(top: 6 * scale),
+                          child: Text(
+                            why,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontSize: 12 * scale),
+                          ),
+                        );
+                      },
+                    ),
                   // Pins the provenance to the foot so it lines up across the
                   // list. The card height is fixed, so the slack is real.
                   const Spacer(),

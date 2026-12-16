@@ -14,6 +14,8 @@ import 'dart:ui' as ui;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:server_core/server_core.dart';
 
 import '../data/viewmodels/live_tv_guide_view_model.dart';
 import '../l10n/app_localizations.dart';
@@ -72,6 +74,11 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
   Timer? _minuteTimer;
   Timer? _artworkDebounce;
   final Set<String> _artworkAsked = {};
+
+  /// A program's title logo by its name, found in the library (Tunarr channels play the library): the logo's
+  /// address, or null when the library has no such title or it has no logo. Absent while being looked up.
+  static final Map<String, String?> _titleLogos = {};
+  static final Set<String> _titleLogoAsked = {};
 
   LiveTvGuideViewModel get _vm => widget.vm;
 
@@ -195,6 +202,42 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
       ? null
       : _vm.imageApi.getPrimaryImageUrl(c.id, maxHeight: 192, tag: c.imageTag);
 
+  /// The library logo of [p]'s show or movie, looked up by name the first time it's asked for (then cached).
+  String? _titleLogoUrl(GuideProgram p) {
+    final name = p.name.trim();
+    if (name.isEmpty) return null;
+    if (_titleLogos.containsKey(name)) return _titleLogos[name];
+    if (_titleLogoAsked.add(name) && GetIt.instance.isRegistered<MediaServerClient>()) {
+      final client = GetIt.instance<MediaServerClient>();
+      unawaited(() async {
+        String? url;
+        try {
+          final res = await client.itemsApi.getItems(
+            searchTerm: name,
+            includeItemTypes: const ['Series', 'Movie'],
+            recursive: true,
+            limit: 6,
+            enableImageTypes: 'Logo',
+          );
+          final want = name.toLowerCase();
+          for (final it in (res['Items'] as List? ?? const []).whereType<Map>()) {
+            final tag = (it['ImageTags'] as Map?)?['Logo'];
+            if ((it['Name'] as String? ?? '').trim().toLowerCase() == want && tag is String) {
+              url = client.imageApi.getLogoImageUrl(it['Id'] as String, maxWidth: 800, tag: tag);
+              break;
+            }
+          }
+        } catch (_) {
+          _titleLogoAsked.remove(name); // try again next time
+          return;
+        }
+        _titleLogos[name] = url;
+        if (mounted && url != null) setState(() {});
+      }());
+    }
+    return null;
+  }
+
   String? _artworkUrl(GuideProgram p) {
     final art = p.artworkSource ?? _vm.cachedArtworkFor(p.id);
     if (art == null) {
@@ -300,6 +343,23 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
     );
   }
 
+  Widget _titleOrLogo(String? logo, Widget text, {required double height, required double maxWidth}) {
+    if (logo == null) return text;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: height),
+        child: CachedNetworkImage(
+          imageUrl: logo,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+          placeholder: (_, _) => text,
+          errorWidget: (_, _, _) => text,
+        ),
+      ),
+    );
+  }
+
   Widget _hero(GuideChannel c, GuideProgram? p, DateTime t, double s, AppLocalizations l10n) {
     final logo = _logoUrl(c);
     final accent = _accentFor(c, p);
@@ -323,11 +383,17 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
             ],
           ]),
           SizedBox(height: 8 * s),
-          Text(p?.name ?? l10n.noProgramData,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white, fontSize: 40 * s * _tz('guideTitle'), fontWeight: FontWeight.w800, letterSpacing: -.8,
-                  height: 1.1)),
+          // Moonfin+: the show's or movie's logo from the library in place of its name, when it has one.
+          _titleOrLogo(
+            p == null ? null : _titleLogoUrl(p),
+            Text(p?.name ?? l10n.noProgramData,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Colors.white, fontSize: 40 * s * _tz('guideTitle'), fontWeight: FontWeight.w800, letterSpacing: -.8,
+                    height: 1.1)),
+            height: 40 * s * _tz('guideTitle') * 1.3,
+            maxWidth: 560 * s,
+          ),
           if (p != null) ...[
             SizedBox(height: 8 * s),
             Row(children: [
