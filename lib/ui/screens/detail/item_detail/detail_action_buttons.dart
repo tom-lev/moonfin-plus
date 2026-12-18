@@ -2123,7 +2123,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             PersonalRatingStyle.stars => Icons.star_outline,
             PersonalRatingStyle.numeric => Icons.numbers,
           },
-          iconBuilder: (size, color) => _PersonalRatingActionIcon(
+          iconBuilder: (size, color) => PersonalRatingActionIcon(
             style: _personalRatingStyle(),
             intervals: _personalRatingIntervals(),
             rating: item.personalRating,
@@ -4396,7 +4396,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _indexPrefetchKey = _itemKey(item);
     _indexPrefetchTimer?.cancel();
     _indexPrefetchTimer = Timer(_indexPrefetchDelay, () {
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (!mounted || RouteListener.routeOf(context)?.isCurrent == false) {
+        return;
+      }
       _prefetchStartupBytes(item, indexOnly: true);
     });
   }

@@ -2368,7 +2368,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "T{season} E{episode}",
+    "seasonEpisodeLabel": "T{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3362,7 +3362,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Mostrar bibliotecas en la barra de herramientas",
+    "showLibrariesInButton": "Mostrar botón de bibliotecas",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -6532,7 +6532,7 @@
     "settingsOpenGroupsSubtitle": "Creá una sala o unite a una en curso",
     "settingsSyncplayEnabled": "Salas de reproducción compartida",
     "settingsSyncplayEnabledSubtitle": "Mirá contenido con amigos en este servidor, todos sincronizados",
-    "settingsSyncplayButton": "Botón de salas compartidas",
+    "settingsSyncplayButton": "Mostrar botón de Watch Parties",
     "settingsSyncplayButtonSubtitle": "Muestra el botón de salas compartidas en la barra de navegación",
     "settingsSyncplayAdvancedCorrection": "Corrección avanzada",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Retrasos y desfase adicional",
@@ -10969,7 +10969,7 @@
     "@showSeerrAvailabilityBadges": {
         "description": "Setting title for showing Seerr availability badges on posters across the app"
     },
-    "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en pósteres y temporadas en toda la app",
+    "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en pósteres y temporadas en toda la aplicación",
     "@showSeerrAvailabilityBadgesDescription": {
         "description": "Setting description for showing Seerr availability badges on posters across the app"
     },
@@ -17084,10 +17084,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "El reproductor nativo estilo Apple no tiene envío ni botón PiP, y su bloqueo de rotación solo funciona en TV en vivo",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Estándar",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -17213,7 +17209,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Mismo episodio (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mismo episodio (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21296,7 +21292,7 @@
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
-    "seasonEpisodeRangeLabel": "T{season} E{first}-{last}",
+    "seasonEpisodeRangeLabel": "T{season}:E{first}-{last}",
     "@seasonEpisodeRangeLabel": {
         "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
         "placeholders": {
@@ -21362,5 +21358,79 @@
                 "type": "String"
             }
         }
+    },
+    "unknownCodec": "Códec desconocido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Películas favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Videoclips favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "unknownSize": "Tamaño desconocido",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Orden: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtro: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Abrir en reproductor externo",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Transcodificar stream: Calidad alta (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Transcodificar stream: Calidad media (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Transcodificar stream: Calidad baja (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     }
 }

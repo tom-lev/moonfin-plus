@@ -1,6 +1,6 @@
 part of '../item_detail_screen.dart';
 
-class _PersonalRatingActionIcon extends StatelessWidget {
+class PersonalRatingActionIcon extends StatelessWidget {
   final PersonalRatingStyle style;
   final int intervals;
   final double? rating;
@@ -8,7 +8,8 @@ class _PersonalRatingActionIcon extends StatelessWidget {
   final double size;
   final Color color;
 
-  const _PersonalRatingActionIcon({
+  const PersonalRatingActionIcon({
+    super.key,
     required this.style,
     required this.intervals,
     required this.rating,
@@ -461,28 +462,30 @@ class _DetailActionButtonState extends State<_DetailActionButton>
             width: showHighlight || accentPrimary ? 3 : 1.5,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AdaptiveIcon(
-              widget.icon ?? Icons.play_arrow,
-              color: heartColor,
-              size: 24,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              widget.label,
-              maxLines: 1,
-              softWrap: false,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: fg,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                height: 1.1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AdaptiveIcon(
+                widget.icon ?? Icons.play_arrow,
+                color: heartColor,
+                size: 24,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Text(
+                widget.label,
+                maxLines: 1,
+                softWrap: false,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  height: 1.1,
+                ),
+              ),
+            ],
+          ),
         ),
       );
       return SizedBox(width: double.infinity, child: pillInner);

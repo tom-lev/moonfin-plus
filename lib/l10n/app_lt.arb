@@ -420,7 +420,7 @@
     "@display": {
         "description": "Dialog title for display settings"
     },
-    "imageType": "Vaizdo tipas",
+    "imageType": "Paveikslėlio tipas",
     "@imageType": {
         "description": "Setting for image type"
     },
@@ -2130,7 +2130,7 @@
     "@noChannelsFound": {
         "description": "Empty state when no TV channels match the filter"
     },
-    "liveBadge": "GYVAI",
+    "liveBadge": "TIESIOGIAI",
     "@liveBadge": {
         "description": "Badge label shown on currently airing programs"
     },
@@ -2393,7 +2393,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "S{season} E{episode}",
+    "seasonEpisodeLabel": "S{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -2519,7 +2519,7 @@
     "@musicAndAudiobooks": {
         "description": "Storage breakdown label for music and audiobooks"
     },
-    "images": "Vaizdai",
+    "images": "Paveikslėliai",
     "@images": {
         "description": "Storage breakdown label for images"
     },
@@ -3363,11 +3363,11 @@
     "@navigationStyle": {
         "description": "Setting for navigation style"
     },
-    "topBar": "Viršutinis skydelis",
+    "topBar": "Viršutinė juosta",
     "@topBar": {
         "description": "Navigation style: top bar"
     },
-    "leftSidebar": "Kairysis šoninis skydelis",
+    "leftSidebar": "Kairioji šoninė juosta",
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
@@ -3387,11 +3387,11 @@
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
-    "navbarOpacity": "Naršymo skydelio neskaidrumas",
+    "navbarOpacity": "Navigacijos juostos neskaidrumas",
     "@navbarOpacity": {
         "description": "Setting for navbar opacity"
     },
-    "navbarColor": "Naršymo skydelio spalva",
+    "navbarColor": "Navigacijos juostos spalva",
     "@navbarColor": {
         "description": "Setting for navbar color"
     },
@@ -3512,15 +3512,15 @@
             }
         }
     },
-    "mediaBar": "Medijos skydelis",
+    "mediaBar": "Medijos juosta",
     "@mediaBar": {
         "description": "Media bar section title"
     },
-    "mediaBarMode": "Medijos skydelio stilius",
+    "mediaBarMode": "Medijos juostos stilius",
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos skydelo stilių arba išjunkite medijos skydelį",
+    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos juostos stilių arba išjunkite medijos juostą",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
@@ -3536,7 +3536,7 @@
     "@mediaBarModeOff": {
         "description": "Media bar style option: Off"
     },
-    "enableMediaBar": "Įjungti medijos skydelį",
+    "enableMediaBar": "Įjungti medijos juostą",
     "@enableMediaBar": {
         "description": "Setting for enabling media bar"
     },
@@ -3548,7 +3548,7 @@
     "@contentType": {
         "description": "Setting for content type"
     },
-    "moviesAndTvShows": "Filmai ir TV laidos",
+    "moviesAndTvShows": "Filmai ir TV serialai",
     "@moviesAndTvShows": {
         "description": "Content type: movies and TV shows"
     },
@@ -3588,7 +3588,7 @@
     "@trailerPreview": {
         "description": "Setting for trailer preview"
     },
-    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos skydelyje po 3 sekundžių",
+    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos juostoje po 3 sekundžių",
     "@autoPlayTrailers": {
         "description": "Description for trailer preview"
     },
@@ -3970,7 +3970,7 @@
     "@recentRequests": {
         "description": "Seerr row: recent requests"
     },
-    "recentlyAdded": "Neseniai pridėta medija",
+    "recentlyAdded": "Neseniai pridėta",
     "@recentlyAdded": {
         "description": "Seerr row: recently added"
     },
@@ -4182,7 +4182,7 @@
     "@focusColorWatchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on desktop"
     },
-    "navbarStyleToolbarAppearance": "Naršymo juostos stilius, įrankių juostos mygtukai, išvaizda",
+    "navbarStyleToolbarAppearance": "Navigacijos juostos stilius, įrankių juostos mygtukai, išvaizda",
     "@navbarStyleToolbarAppearance": {
         "description": "Navigation settings subtitle"
     },
@@ -5427,7 +5427,7 @@
     "adminMetadataEditorLoadFailed": "Nepavyko įkelti metaduomenų rengyklės",
     "adminNoPeopleEntries": "Nėra žmonių įrašų",
     "adminNoExternalIds": "Nėra išorinių ID",
-    "adminImageUpdated": "{imageType} vaizdas atnaujintas",
+    "adminImageUpdated": "{imageType} paveikslėlis atnaujintas",
     "@adminImageUpdated": {
         "placeholders": {
             "imageType": {
@@ -5435,7 +5435,7 @@
             }
         }
     },
-    "adminImageDownloadFailed": "Nepavyko atsisiųsti vaizdo: {error}",
+    "adminImageDownloadFailed": "Nepavyko atsisiųsti paveikslėlio: {error}",
     "@adminImageDownloadFailed": {
         "placeholders": {
             "error": {
@@ -5444,8 +5444,8 @@
         }
     },
     "adminUnsupportedImageFormat": "Nepalaikomas vaizdo formatas",
-    "adminImageReadFailed": "Nepavyko nuskaityti pasirinkto vaizdo",
-    "adminImageUploaded": "{imageType} vaizdas įkeltas",
+    "adminImageReadFailed": "Nepavyko nuskaityti pasirinkto paveikslėlio",
+    "adminImageUploaded": "{imageType} paveikslėlis įkeltas",
     "@adminImageUploaded": {
         "placeholders": {
             "imageType": {
@@ -5453,7 +5453,7 @@
             }
         }
     },
-    "adminImageUploadFailed": "Nepavyko įkelti vaizdo: {error}",
+    "adminImageUploadFailed": "Nepavyko įkelti paveikslėlio: {error}",
     "@adminImageUploadFailed": {
         "placeholders": {
             "error": {
@@ -5461,7 +5461,7 @@
             }
         }
     },
-    "adminDeleteImage": "Ištrinti {imageType} vaizdą",
+    "adminDeleteImage": "Ištrinti {imageType} paveikslėlį",
     "@adminDeleteImage": {
         "placeholders": {
             "imageType": {
@@ -5469,7 +5469,7 @@
             }
         }
     },
-    "adminImageDeleted": "{imageType} vaizdas ištrintas",
+    "adminImageDeleted": "{imageType} paveikslėlis ištrintas",
     "@adminImageDeleted": {
         "placeholders": {
             "imageType": {
@@ -5477,7 +5477,7 @@
             }
         }
     },
-    "adminImageDeleteFailed": "Nepavyko ištrinti vaizdo: {error}",
+    "adminImageDeleteFailed": "Nepavyko ištrinti paveikslėlio: {error}",
     "@adminImageDeleteFailed": {
         "placeholders": {
             "error": {
@@ -5680,7 +5680,7 @@
     "adminMetadataType": "Tipas",
     "adminMetadataDetails": "Išsami informacija",
     "adminMetadataExternalIds": "Išoriniai ID",
-    "adminMetadataImages": "Vaizdai",
+    "adminMetadataImages": "Paveikslėliai",
     "adminMetadataFieldTitle": "Pavadinimas",
     "adminMetadataFieldSortTitle": "Rikiavimo pavadinimas",
     "adminMetadataFieldOriginalTitle": "Originalus pavadinimas",
@@ -5688,7 +5688,7 @@
     "adminMetadataFieldEndDate": "Pabaigos data (MMMM-MM-DD)",
     "adminMetadataFieldProductionYear": "Gamybos metai",
     "adminMetadataFieldOfficialRating": "Oficialus įvertinimas",
-    "adminMetadataFieldCommunityRating": "Bendrijos reitingas",
+    "adminMetadataFieldCommunityRating": "Bendruomenės įvertinimas",
     "adminMetadataFieldCriticRating": "Kritikų įvertinimas",
     "adminMetadataFieldTagline": "Žymės eilutė",
     "adminMetadataFieldOverview": "Apžvalga",
@@ -5709,7 +5709,7 @@
     "adminMetadataImageThumb": "Nykštys",
     "adminMetadataRecursive": "Rekursyvus",
     "adminMetadataProvider": "Teikėjas",
-    "adminMetadataImageUpdated": "{imageType} vaizdas atnaujintas",
+    "adminMetadataImageUpdated": "{imageType} paveikslėlis atnaujintas",
     "@adminMetadataImageUpdated": {
         "placeholders": {
             "imageType": {
@@ -5717,7 +5717,7 @@
             }
         }
     },
-    "adminMetadataImageUploaded": "{imageType} vaizdas įkeltas",
+    "adminMetadataImageUploaded": "{imageType} paveikslėlis įkeltas",
     "@adminMetadataImageUploaded": {
         "placeholders": {
             "imageType": {
@@ -5725,7 +5725,7 @@
             }
         }
     },
-    "adminMetadataImageDeleted": "{imageType} vaizdas ištrintas",
+    "adminMetadataImageDeleted": "{imageType} paveikslėlis ištrintas",
     "@adminMetadataImageDeleted": {
         "placeholders": {
             "imageType": {
@@ -5733,7 +5733,7 @@
             }
         }
     },
-    "adminMetadataImageDownloadFailed": "Nepavyko atsisiųsti vaizdo: {error}",
+    "adminMetadataImageDownloadFailed": "Nepavyko atsisiųsti paveikslėlio: {error}",
     "@adminMetadataImageDownloadFailed": {
         "placeholders": {
             "error": {
@@ -5741,8 +5741,8 @@
             }
         }
     },
-    "adminMetadataImageReadFailed": "Nepavyko nuskaityti pasirinkto vaizdo",
-    "adminMetadataImageUploadFailed": "Nepavyko įkelti vaizdo: {error}",
+    "adminMetadataImageReadFailed": "Nepavyko nuskaityti pasirinkto paveikslėlio",
+    "adminMetadataImageUploadFailed": "Nepavyko įkelti paveikslėlio: {error}",
     "@adminMetadataImageUploadFailed": {
         "placeholders": {
             "error": {
@@ -5750,7 +5750,7 @@
             }
         }
     },
-    "adminMetadataDeleteImageTitle": "Ištrinti {imageType} vaizdą",
+    "adminMetadataDeleteImageTitle": "Ištrinti {imageType} paveikslėlį",
     "@adminMetadataDeleteImageTitle": {
         "placeholders": {
             "imageType": {
@@ -5758,8 +5758,8 @@
             }
         }
     },
-    "adminMetadataDeleteImageContent": "Taip iš elemento pašalinamas dabartinis vaizdas.",
-    "adminMetadataImageDeleteFailed": "Nepavyko ištrinti vaizdo: {error}",
+    "adminMetadataDeleteImageContent": "Tai pašalina esamą paveikslėlį iš elemento.",
+    "adminMetadataImageDeleteFailed": "Nepavyko ištrinti paveikslėlio: {error}",
     "@adminMetadataImageDeleteFailed": {
         "placeholders": {
             "error": {
@@ -5777,7 +5777,7 @@
     },
     "adminMetadataUpload": "Įkelti",
     "adminMetadataUpdate": "Atnaujinti",
-    "adminMetadataRemoteImage": "Nuotolinis vaizdas",
+    "adminMetadataRemoteImage": "Nuotolinis paveikslėlis",
     "adminPluginsInstalled": "Įdiegta",
     "adminPluginsCatalog": "Katalogas",
     "adminPluginsActive": "Aktyvus",
@@ -6104,7 +6104,7 @@
     "adminGeneralServerName": "Serverio pavadinimas",
     "adminSettingsLoadFailed": "Nepavyko įkelti nustatymų",
     "adminDiscover": "Atrask",
-    "adminChannelMappingsUpdateFailed": "Nepavyko atnaujinti atvaizdų: {error}",
+    "adminChannelMappingsUpdateFailed": "Nepavyko atnaujinti susiejimų: {error}",
     "@adminChannelMappingsUpdateFailed": {
         "placeholders": {
             "error": {
@@ -6359,7 +6359,7 @@
     "shuffleNoLibraries": "Nėra suderinamų bibliotekų.",
     "shuffleNoGenres": "Šiam maišymo režimui nerasta jokių žanrų.",
     "posterDisplayTitle": "Rodymas",
-    "posterImageType": "Vaizdo tipas",
+    "posterImageType": "Paveikslėlio tipas",
     "imageTypePoster": "Plakatas",
     "imageTypeThumbnail": "Miniatiūra",
     "imageTypeBanner": "Reklamjuostė",
@@ -6476,7 +6476,7 @@
     "settingsPersonalization": "Personalizavimas",
     "settingsPersonalizationSubtitle": "Tema, naršymas, pagrindinės eilutės ir bibliotekos matomumas",
     "settingsDynamicContent": "Dinaminis turinys",
-    "settingsDynamicContentSubtitle": "Medijos juosta ir vaizdo sluoksniai",
+    "settingsDynamicContentSubtitle": "Medijos juosta ir vaizdiniai sluoksniai",
     "settingsPlaybackSyncplay": "Atkūrimas ir SyncPlay",
     "settingsPlaybackSyncplaySubtitle": "Garso / vaizdo nustatymai, subtitrai, atsisiuntimai ir „SyncPlay“ valdikliai",
     "settingsIntegrationsSubtitle": "Papildinio sinchronizavimas, „Seerr“, įvertinimai ir kt",
@@ -6494,13 +6494,13 @@
     "settingsLibrariesSubtitle": "Bibliotekos matomumas, aplankų rodinys ir kelių serverių veikimas",
     "settingsTwentyFourHourClock": "24 valandų formatas",
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
-    "settingsShowShuffleButtonInNavigation": "Rodyti „Nustebink mane“ mygtuką naršymo juostoje",
-    "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo juostoje",
-    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką naršymo juostoje",
-    "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo juostoje",
+    "settingsShowShuffleButtonInNavigation": "Rodyti „Nustebink mane“ mygtuką navigacijos juostoje",
+    "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką navigacijos juostoje",
+    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką navigacijos juostoje",
+    "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką navigacijos juostoje",
     "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
     "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
-    "settingsVisualOverlays": "Vaizdo sluoksniai",
+    "settingsVisualOverlays": "Vaizdiniai sluoksniai",
     "settingsSeasonalSurprise": "Sezoninė staigmena",
     "settingsMetadataAndRatings": "Metaduomenys ir įvertinimai",
     "settingsPluginScreenDescription": "„Moonbase“ teikia serverio integraciją, įskaitant papildomus įvertinimo šaltinius, „Seerr“ užklausas ir sinchronizuojamas nuostatas.",
@@ -6597,8 +6597,8 @@
     "settingsOpenGroupsSubtitle": "Pradėkite arba prisijunkite prie vykstančio žiūrėjimo",
     "settingsSyncplayEnabled": "Bendri žiūrėjimai",
     "settingsSyncplayEnabledSubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
-    "settingsSyncplayButton": "Bendro žiūrėjimo mygtukas",
-    "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką naršymo juostoje",
+    "settingsSyncplayButton": "Rodyti „Bendri žiūrėjimai“ mygtuką",
+    "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką navigacijos juostoje",
     "settingsSyncplayAdvancedCorrection": "Išplėstinis koregavimas",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Vėlinimai ir papildomas poslinkis",
     "settingsSyncplaySyncCorrection": "Sinchronizavimo korekcija",
@@ -6627,7 +6627,7 @@
             }
         }
     },
-    "latestLibraryName": "Neseniai pridėta: {libraryName}",
+    "latestLibraryName": "Neseniai pridėta medija: {libraryName}",
     "@latestLibraryName": {
         "description": "Row title for latest media in a specific library",
         "placeholders": {
@@ -7015,7 +7015,7 @@
     "homeRowsStyleModern": "Modern",
     "homeRowsSection": "Pradžios eilutės",
     "rowsType": "Eilučių tipas",
-    "rowsTypeDescription": "Classic išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.",
+    "rowsTypeDescription": "Classic išlaiko kiekvienos eilutės paveikslėlio tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai paveikslėliai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.",
     "displayFavoritesRows": "Rodyti mėgstamų eilutes",
     "displayFavoritesRowsSubtitle": "Rodyti mėgstamus filmus, serialus ir kitas mėgstamų įrašų eilutes pagrindinio ekrano skiltyse.",
     "favoritesRowSorting": "Eilutės „Mėgstami“ rikiavimas",
@@ -7817,7 +7817,7 @@
     },
     "reportDownloadsActivity": "Rodyti atsisiuntimus serveryje",
     "reportDownloadsActivitySubtitle": "Leisti serverio administratoriui matyti jūsų perkoduotus atsisiuntimus valdymo skydelyje",
-    "navbarAlwaysExpanded": "Visada rodyti naršymo skydelio užrašus",
+    "navbarAlwaysExpanded": "Visada rodyti navigacijos juostos užrašus",
     "@navbarAlwaysExpanded": {
         "description": "Setting to keep every top navbar heading's text label visible at all times, tvOS-style"
     },
@@ -8090,7 +8090,7 @@
     "@reportIssue": {
         "description": "Button on the seerr detail screen to report a media issue"
     },
-    "issueTypeVideo": "Vaizdas",
+    "issueTypeVideo": "Vaizdo įrašas",
     "@issueTypeVideo": {
         "description": "Issue type option"
     },
@@ -8214,7 +8214,7 @@
     "adminLibrarySectionMetadata": "Metaduomenys",
     "adminLibrarySectionEmbedded": "Įterptoji informacija",
     "adminLibrarySectionSubtitles": "Subtitrai",
-    "adminLibrarySectionImages": "Vaizdai",
+    "adminLibrarySectionImages": "Paveikslėliai",
     "adminLibrarySectionSeries": "Serialai",
     "adminLibrarySectionMusic": "Muzika",
     "adminLibrarySectionMovies": "Filmai",
@@ -8237,7 +8237,7 @@
     "adminLibDateAddedLabel": "Pridėjimo datą imti iš",
     "adminLibDateAddedImport": "Nuskaitymo į biblioteką data",
     "adminLibDateAddedFile": "Failo sukūrimo data",
-    "adminLibMetadataTitle": "Metaduomenys ir vaizdai",
+    "adminLibMetadataTitle": "Metaduomenys ir paveikslėliai",
     "adminLibMetadataLangSection": "Pageidaujama metaduomenų kalba",
     "adminLibChaptersSection": "Skyriai",
     "adminLibDummyChapterDuration": "Fiktyvių skyrių trukmė (sekundėmis)",
@@ -8330,7 +8330,7 @@
     "adminBackupDatabaseAlways": "Įtraukiama visada",
     "adminBackupMetadata": "Metaduomenys",
     "adminBackupSubtitles": "Subtitrai",
-    "adminBackupTrickplay": "Trickplay vaizdai",
+    "adminBackupTrickplay": "Trickplay paveikslėliai",
     "adminEditTuner": "Redaguoti imtuvą",
     "adminTunerTypeM3u": "M3U imtuvas",
     "adminTunerTypeHdHomerun": "HDHomeRun",
@@ -8397,7 +8397,7 @@
     "adminGuideRefreshStarted": "Pradėtas gido duomenų atnaujinimas",
     "adminGuideRefreshUnavailable": "Gido atnaujinimo užduotis šiame serveryje nepasiekiama.",
     "adminMetadataIdentify": "Identifikuoti",
-    "adminBrandingSplashUpload": "Įkelti vaizdą",
+    "adminBrandingSplashUpload": "Įkelti paveikslėlį",
     "adminBrandingSplashUploaded": "Paleisties ekranas atnaujintas",
     "adminBrandingSplashUploadFailed": "Nepavyko įkelti paleisties ekrano",
     "adminBrandingSplashDeleted": "Paleisties ekranas pašalintas",
@@ -8491,8 +8491,8 @@
     },
     "settingsDetailsScreen": "Išsamios informacijos ekranas",
     "settingsDetailsScreenSubtitle": "Stilius, fono suliejimas ir skirtukų veikimas",
-    "settingsShowSeerrButtonInNavigation": "Rodyti Seerr mygtuką naršymo juostoje",
-    "settingsAlwaysExpandNavbarLabels": "Visada rodyti tekstinius pavadinimus viršutinėje naršymo juostoje",
+    "settingsShowSeerrButtonInNavigation": "Rodyti Seerr mygtuką navigacijos juostoje",
+    "settingsAlwaysExpandNavbarLabels": "Visada rodyti tekstinius pavadinimus viršutinėje navigacijos juostoje",
     "settingsMediaSegmentCountdown": "Medijos segmento atgalinis skaičiavimas",
     "@settingsMediaSegmentCountdown": {
         "description": "Setting label for media segment countdown customizations"
@@ -8596,8 +8596,8 @@
     "resolutionLabel": "Raiška: ",
     "onlyShowInterfaceLanguage": "Rodyti tik sąsajos kalba pateiktus paveikslėlius",
     "confirmClearAll": "Patvirtinti visų išvalymą",
-    "imageUploadSuccess": "Vaizdas sėkmingai įkeltas!",
-    "imageUploadFailed": "Nepavyko įkelti vaizdo: {error}",
+    "imageUploadSuccess": "Paveikslėlis sėkmingai įkeltas!",
+    "imageUploadFailed": "Nepavyko įkelti paveikslėlio: {error}",
     "@imageUploadFailed": {
         "placeholders": {
             "error": {
@@ -8613,7 +8613,7 @@
             }
         }
     },
-    "imageDeleteFailed": "Nepavyko ištrinti vaizdo: {error}",
+    "imageDeleteFailed": "Nepavyko ištrinti paveikslėlio: {error}",
     "@imageDeleteFailed": {
         "placeholders": {
             "error": {
@@ -8631,7 +8631,7 @@
     },
     "yes": "Taip",
     "posterCategory": "Plakatas",
-    "backdropsCategory": "Fono vaizdai",
+    "backdropsCategory": "Fonai",
     "bannerCategory": "Reklamjuostė",
     "logoCategory": "Logotipas",
     "thumbnailCategory": "Miniatiūra",
@@ -8642,7 +8642,7 @@
     "boxRearCoverCategory": "Dėžutės galinis viršelis",
     "menuArtCategory": "Meniu grafika",
     "confirmItemPoster": "plakatas",
-    "confirmItemBackdrop": "fono vaizdas",
+    "confirmItemBackdrop": "fonas",
     "confirmItemBanner": "reklamjuostė",
     "confirmItemLogo": "logotipas",
     "confirmItemThumbnail": "miniatiūra",
@@ -9868,11 +9868,11 @@
     "@setupSkip": {
         "description": "Leaves the first-run setup wizard without answering anything"
     },
-    "setupNavbarQuestion": "Kur turėtų būti naršymo juosta?",
+    "setupNavbarQuestion": "Kur turėtų būti navigacijos juosta?",
     "@setupNavbarQuestion": {
         "description": "Setup question asking where the navigation bar should sit"
     },
-    "setupCurrent": "Dabar",
+    "setupCurrent": "Dabartinis",
     "@setupCurrent": {
         "description": "Tag beside the option that is chosen right now in a setup wizard list"
     },
@@ -10181,7 +10181,7 @@
     "@mediaBarNewReleaseBannerAllDescription": {
         "description": "Description of the media bar new release label setting"
     },
-    "mediaBarNewEpisodeDays": "Naujo epizodo trukmė",
+    "mediaBarNewEpisodeDays": "Naujo epizodo laikotarpis",
     "@mediaBarNewEpisodeDays": {
         "description": "Setting for how many days an episode counts as new in the media bar"
     },
@@ -10312,7 +10312,7 @@
     "@librarySortDateEpisodeAdded": {
         "description": "Sort option for series: when the newest episode was added"
     },
-    "recordPromptSameEpisode": "Tas pats epizodas (S{season}E{episode})",
+    "recordPromptSameEpisode": "Tas pats epizodas (S{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -10328,7 +10328,7 @@
     "@settingsPreviewShowEpisodesNote": {
         "description": "Note over the Settings live preview while the Show Individual Episodes setting in Row Options has focus, explaining that it doesn't change the Collections row the preview shows"
     },
-    "showCalendarButtonSubtitle": "Rodyti būsimų epizodų ir filmų kalendorių naršymo juostoje",
+    "showCalendarButtonSubtitle": "Rodyti būsimų epizodų ir filmų kalendorių navigacijos juostoje",
     "@showCalendarButtonSubtitle": {
         "description": "Subtitle of the Show Calendar Button setting"
     },
@@ -12524,7 +12524,7 @@
     "@watchPartyServiceNote": {
         "description": "Note under the Start parties with setting"
     },
-    "sortBySize": "Didis",
+    "sortBySize": "Dydis",
     "@sortBySize": {
         "description": "Sort option: largest download first"
     },
@@ -12638,7 +12638,7 @@
     "@friendsMessageNotificationsSubtitle": {
         "description": "Subtitle of the Message notifications setting"
     },
-    "settingsShowLiveTvButtonInNavigation": "Rodyti tiesioginės TV mygtuką naršymo juostoje, kai serveryje yra tiesioginės TV biblioteka",
+    "settingsShowLiveTvButtonInNavigation": "Rodyti tiesioginės TV mygtuką navigacijos juostoje, kai serveryje yra tiesioginės TV biblioteka",
     "playerTransportPosition": "Leistuvo mygtukai",
     "@playerTransportPosition": {
         "description": "Settings label for where the play, skip and seek buttons sit in the video player"
@@ -12791,7 +12791,7 @@
     "@detailButtonsSectionDescription": {
         "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
     },
-    "showLibrariesIndividuallySubtitle": "Rodyti kiekvieną biblioteką kaip atskirą mygtuką naršymo skydelyje, o ne meniu „Bibliotekos“",
+    "showLibrariesIndividuallySubtitle": "Rodyti kiekvieną biblioteką kaip atskirą mygtuką navigacijos juostoje, o ne meniu „Bibliotekos“",
     "@showLibrariesIndividuallySubtitle": {
         "description": "Subtitle for the Show Libraries Individually setting"
     },
@@ -12799,7 +12799,7 @@
     "@friendsShowButtonSubtitle": {
         "description": "Subtitle of the setting that adds a Friends button"
     },
-    "bottomNavbarButtonsNote": "Tai nulemia, kas rodoma apatinės naršymo juostos centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.",
+    "bottomNavbarButtonsNote": "Tai nulemia, kas rodoma apatinėje navigacijos juostoje centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.",
     "@bottomNavbarButtonsNote": {
         "description": "Note under the navigation buttons section while the bottom bar is in use"
     },
@@ -12877,7 +12877,7 @@
     "@calendarSettingsStyle": {
         "description": "Calendar setting that picks what the Calendar button opens"
     },
-    "sidebarStyle": "Šoninio skydelio stilius",
+    "sidebarStyle": "Šoninės juostos stilius",
     "@sidebarStyle": {
         "description": "Settings title for choosing how the left sidebar looks"
     },
@@ -12918,7 +12918,7 @@
     "@sidebarStyleMosaic": {
         "description": "Sidebar style: a panel of tiles with each library shown by its artwork"
     },
-    "sidebarStyleClassicHint": "Standartinis šoninis skydelis",
+    "sidebarStyleClassicHint": "Standartinė šoninė juosta",
     "@sidebarStyleClassicHint": {
         "description": "Hint under the Classic sidebar style option"
     },
@@ -12972,8 +12972,181 @@
     "@detailSectionMediaInfo": {
         "description": "Details screen section: file, stream and Direct Play details"
     },
-    "navigationBar": "Naršymo skydelis",
+    "navigationBar": "Navigacijos juosta",
     "@navigationBar": {
         "description": "Settings screen for the navigation bar style and buttons"
+    },
+    "mediaBarModeAya": "Aya",
+    "@mediaBarModeAya": {
+        "description": "Media bar style option: Aya"
+    },
+    "mediaBarNewMovieDays": "Naujo filmo laikotarpis",
+    "@mediaBarNewMovieDays": {
+        "description": "Setting for how many days after its release a movie counts as new in the media bar"
+    },
+    "showLibrariesIndividually": "Rodyti bibliotekas atskirai",
+    "@showLibrariesIndividually": {
+        "description": "Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu"
+    },
+    "bottomNavbarTabsReset": "Atstatyti į automatinį",
+    "@bottomNavbarTabsReset": {
+        "description": "Action that clears the pinned bottom bar tabs so they are picked automatically again"
+    },
+    "bottomNavbarTabTurnedOff": "Išjungta skiltyje „Mygtukai“",
+    "@bottomNavbarTabTurnedOff": {
+        "description": "Hint on a bottom bar tab that can't be pinned because its navigation button setting is off"
+    },
+    "bottomNavbarStyleDock": "Dock",
+    "@bottomNavbarStyleDock": {
+        "description": "Bottom bar style: a floating pill with labelled tabs"
+    },
+    "bottomNavbarStyleSplit": "Split",
+    "@bottomNavbarStyleSplit": {
+        "description": "Bottom bar style: tabs in one capsule with search as its own round button"
+    },
+    "bottomNavbarStyleStrip": "Strip",
+    "@bottomNavbarStyleStrip": {
+        "description": "Bottom bar style: a full-width bar along the bottom edge"
+    },
+    "bottomNavbarTabs": "Apatinės juostos skirtukai",
+    "@bottomNavbarTabs": {
+        "description": "Settings title for choosing which tabs sit on the mobile bottom navigation bar"
+    },
+    "favoriteMoviesRow": "Mėgstami filmai",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Mėgstami serialai",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Mėgstami epizodai",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Mėgstami asmenys",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Mėgstami atlikėjai",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Mėgstami muzikos vaizdo klipai",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Mėgstami albumai",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Mėgstamos dainos",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "peekHomeRowsDescription": "Rodyti viršutinę pirmos eilutės pusę medijos juostos apačioje",
+    "@peekHomeRowsDescription": {
+        "description": "Description of the Peek Home Rows media bar setting"
+    },
+    "mediaBarSortOrderDescription": "Pasirinktų medijos juostos skaidrių rodymo tvarka",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "trailerVolumeDescription": "Kokiu garsumu leidžiami anonsai medijos juostoje",
+    "@trailerVolumeDescription": {
+        "description": "Description for the trailer volume slider"
+    },
+    "themeLayoutMediaBar": "Medijos juostos išdėstymas",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName} išdėsto medijos juostą savaip, vietoj aukščiau pasirinkto režimo",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackTimeDisplay": "Eigos juostos laikas",
+    "@playbackTimeDisplay": {
+        "description": "Setting title for what is shown next to the playback progress bar"
+    },
+    "playbackTimeBelowBarLeft": "Po juosta, kairėje",
+    "@playbackTimeBelowBarLeft": {
+        "description": "Progress bar time slot below the bar on the left"
+    },
+    "playbackTimeBelowBarCenter": "Po juosta, centre",
+    "@playbackTimeBelowBarCenter": {
+        "description": "Progress bar time slot below the bar in the center"
+    },
+    "playbackTimeBelowBarRight": "Po juosta, dešinėje",
+    "@playbackTimeBelowBarRight": {
+        "description": "Progress bar time slot below the bar on the right"
+    },
+    "settingsPlaybackTimeDisplayDescription": "Pasirinkite, kurie laiko rodmenys rodomi aplink atkūrimo eigos juostą.",
+    "@settingsPlaybackTimeDisplayDescription": {
+        "description": "Setting description for the progress bar time option"
+    },
+    "settingsMusicPlaybackTimeDescription": "Pasirinkite, kas rodoma dešinėje muzikos eigos juostos pusėje.",
+    "@settingsMusicPlaybackTimeDescription": {
+        "description": "Setting description for the music progress bar time option"
+    },
+    "bottomNavbarTabsPinned": "Prisegta",
+    "@bottomNavbarTabsPinned": {
+        "description": "Section header for the tabs pinned to the bottom bar"
+    },
+    "hideHomeWatchProgressSubtitle": "Slėpti eigos juostą plakatuose, kuriuos jau pradėjote žiūrėti.",
+    "@hideHomeWatchProgressSubtitle": {
+        "description": "Description for setting to hide the playback progress bar on home screen and library posters"
+    },
+    "loadingAnimationPositionBottomCenter": "Apačioje centre",
+    "@loadingAnimationPositionBottomCenter": {
+        "description": "Loading animation position: Bottom-Center"
+    },
+    "loadingAnimationPositionBottomLeft": "Apačioje kairėje",
+    "@loadingAnimationPositionBottomLeft": {
+        "description": "Loading animation position: Bottom-Left"
+    },
+    "loadingAnimationPositionBottomRight": "Apačioje dešinėje",
+    "@loadingAnimationPositionBottomRight": {
+        "description": "Loading animation position: Bottom-Right"
+    },
+    "setupNavbarStyleQuestion": "Kaip turėtų atrodyti apatinė juosta?",
+    "@setupNavbarStyleQuestion": {
+        "description": "Setup question asking which style the bottom navigation bar should use"
+    },
+    "setupNavbarLeftHint": "Siaura piktogramų juosta kairėje pusėje.",
+    "@setupNavbarLeftHint": {
+        "description": "What the Left Sidebar navigation position gives you"
+    },
+    "bottomNavbarTabsLimit": "Galite prisegti iki 3 skirtukų. Pašalinkite vieną, kad prisegtumėte kitą.",
+    "@bottomNavbarTabsLimit": {
+        "description": "Hint shown when the maximum number of bottom bar tabs is already pinned"
+    },
+    "setupNavbarTopHint": "Skirtukai ekrano viršuje.",
+    "@setupNavbarTopHint": {
+        "description": "What the Top Bar navigation position gives you"
+    },
+    "spotlightMoviesAndShows": "Filmai ir serialai",
+    "@spotlightMoviesAndShows": {
+        "description": "Subtitle of the spotlight similar and recommendations card"
+    },
+    "shufflePickTypeTitle": "Filmas ar serialas?",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickMovieOrShow": "Filmas ar serialas",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "setupTopNavbarStyleQuestion": "Kaip turėtų atrodyti viršutinė juosta?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Kaip turėtų atrodyti šoninė juosta?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
     }
 }
