@@ -877,11 +877,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             (c) => c.isBuiltin && c.type == HomeSectionType.sonarrCalendar,
           );
     }
-    // The media bar matches recently released rows too, but it never builds
-    // a row of its own.
-    return configs.firstWhereOrNull(
-      (c) => c.type != HomeSectionType.mediaBar && _rowBelongsToConfig(row, c),
-    );
+    return configs.firstWhereOrNull((c) => _rowBelongsToConfig(row, c));
   }
 
   static bool _rowBelongsToConfig(HomeRow row, HomeSectionConfig cfg) {
@@ -1039,7 +1035,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return row.id == 'sonarr_calendar';
       case HomeSectionType.seasonal:
         return row.id == 'seasonal';
-      case HomeSectionType.mediaBar:
       case HomeSectionType.recentlyReleased:
         return row.rowType == HomeRowType.recentlyReleased;
       case HomeSectionType.sinceYouWatched1:
@@ -1051,6 +1046,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return row.rowType == HomeRowType.latestMedia && row.id == 'sinceYouWatched$idx';
       case HomeSectionType.rewatch:
         return row.rowType == HomeRowType.latestMedia && row.id == 'rewatch';
+      // The media bar builds no row of its own.
+      case HomeSectionType.mediaBar:
       case HomeSectionType.resumeBook:
       case HomeSectionType.none:
         return false;
@@ -1585,12 +1582,18 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     HomeSectionType section, {
     required LibrarySortBy sortBy,
     required SortDirection sortOrder,
-  }) => _loadSection(section, sort: (sortBy, sortOrder));
+    GenresRowItemFilter? genresFilter,
+  }) => _loadSection(
+    section,
+    sort: (sortBy, sortOrder),
+    genresFilter: genresFilter,
+  );
 
   Future<List<HomeRow>> _loadSection(
     HomeSectionType section, {
     bool forceRefresh = false,
     (LibrarySortBy, SortDirection)? sort,
+    GenresRowItemFilter? genresFilter,
   }) async {
     String sortBy(Preference<LibrarySortBy> saved) =>
         (sort?.$1 ?? _prefs.get<LibrarySortBy>(saved)).apiValue;
@@ -1605,9 +1608,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     );
     final genresSortBy = sortBy(UserPreferences.genresRowSortBy);
     final genresSortOrder = sortOrder(UserPreferences.genresRowSortOrder);
-    final genresItemFilter = _prefs
-        .get(UserPreferences.genresRowItemFilter)
-        .includeItemTypes;
+    final genresItemFilter =
+        (genresFilter ??
+                _prefs.get<GenresRowItemFilter>(
+                  UserPreferences.genresRowItemFilter,
+                ))
+            .includeItemTypes;
     switch (section) {
       case HomeSectionType.mdblistMostWatchedWeekMovies ||
           HomeSectionType.mdblistMostWatchedWeekShows ||
@@ -2516,8 +2522,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
           isLoading: true,
         );
       case HomeSectionType.liveTv:
-      case HomeSectionType.activeRecordings:
-      case HomeSectionType.mediaBar:
+        return HomeRow(
+          id: 'liveTv',
+          title: l10n.liveTv,
+          rowType: HomeRowType.liveTv,
+          isLoading: true,
+        );
       case HomeSectionType.recentlyReleased:
         return HomeRow(
           id: 'recentlyReleased',
@@ -2544,6 +2554,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
           rowType: HomeRowType.latestMedia,
           isLoading: true,
         );
+      case HomeSectionType.mediaBar:
+      case HomeSectionType.activeRecordings:
       case HomeSectionType.resumeBook:
       case HomeSectionType.none:
         return null;
@@ -3415,14 +3427,14 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     }
   }
 
-  /// Entries written before CacheVerV3 have a different shape, so the marker on
-  /// its own decides staleness. V3 keeps whether each release is already
-  /// downloaded, which older entries lack and were filtered by instead.
+  /// Entries written before CacheVerV4 have a different shape, so the marker on
+  /// its own decides staleness. V4 keeps the library's own id for a title,
+  /// which older entries lack.
   /// Artwork fields are deliberately not checked, because an entry whose poster
   /// is genuinely missing is still valid and refetching it only writes the same
   /// empty value back.
   static bool _isStaleCalendarCache(List<AggregatedItem> items) =>
-      items.any((x) => !x.rawData.containsKey('CacheVerV3'));
+      items.any((x) => !x.rawData.containsKey('CacheVerV4'));
 
   Future<List<AggregatedItem>> _loadRadarrCalendarFromCache() async {
     try {
@@ -3601,7 +3613,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
                 'PhysicalRelease': physicalReleaseStr,
                 'CalendarDate': defaultReleaseDate.toIso8601String(),
                 'HasFile': res['hasFile'] == true,
-                'CacheVerV3': true,
+                'LibraryItemId': res['moonfinItemId'],
+                'CacheVerV4': true,
               },
             ),
             date: defaultReleaseDate,
@@ -3659,9 +3672,11 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             'series': seriesMap,
             'airDate': airDateUtc,
             'episodes': [episode],
+            'libraryItemId': res['moonfinItemId'],
           };
         } else {
           (existing['episodes'] as List).add(episode);
+          existing['libraryItemId'] ??= res['moonfinItemId'];
           final existingAirDate = existing['airDate'] as DateTime;
           if (airDateUtc.isBefore(existingAirDate)) {
             existing['airDate'] = airDateUtc;
@@ -3732,8 +3747,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
                 'BackdropPath': backdropPath,
                 'SeerrMediaType': 'tv',
                 'Episodes': episodeInfo['episodes'],
+                'LibraryItemId': episodeInfo['libraryItemId'],
                 'CalendarDate': airDateUtc.toIso8601String(),
-                'CacheVerV3': true,
+                'CacheVerV4': true,
               },
             ),
             date: airDateUtc,

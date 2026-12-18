@@ -2328,7 +2328,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unknownSize => 'Unknown Size';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Codec Sconosciuto';
 
   @override
   String get playbackInformation => 'Informazioni Riproduzione';
@@ -18345,10 +18345,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsApplePlayerUi => 'Lettore video';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Il lettore nativo in stile Apple non ha i pulsanti Trasmetti, Ritardo audio e PiP, e il suo blocco della rotazione è disponibile solo in TV Live';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -20529,26 +20525,26 @@ class AppLocalizationsIt extends AppLocalizations {
       'The server is still syncing. The new timing shows the next time the subtitles load.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Film Preferiti';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Serie Preferite';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Episodi Preferiti';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Persone Preferite';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Artisti Preferiti';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Video Musicali Preferiti';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Album Preferiti';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Brani Preferiti';
 }

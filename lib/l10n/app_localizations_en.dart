@@ -12970,7 +12970,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch with friends on this server, everyone in step';
 
   @override
-  String get settingsSyncplayButton => 'Watch Parties button';
+  String get settingsSyncplayButton => 'Show Watch Parties button';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
@@ -18092,10 +18092,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Video player';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';
@@ -32878,4 +32874,28 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get readerFontBook => 'Book';
+
+  @override
+  String get favoriteMoviesRow => 'Favourite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favourite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favourite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favourite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favourite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favourite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favourite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favourite Songs';
 }
