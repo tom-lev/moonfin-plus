@@ -31,6 +31,7 @@ import '../../util/episode_playability.dart';
 import '../../util/seerr_credits.dart';
 import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
+import '../../plus/arr_delete.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
 import 'seerr_media_detail_view_model.dart';
@@ -2001,6 +2002,15 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Returns `null` when the item was deleted, otherwise why it failed.
   Future<DeleteItemFailure?> deleteItem() async {
+    // Moonfin+: movies and shows go through Radarr/Sonarr (Jellyfin's media is read-only on our server).
+    switch (await plusArrDelete(_client, itemId)) {
+      case PlusArrDeleted():
+        return null;
+      case PlusArrDeleteFailed(:final statusCode, :final message):
+        return DeleteItemFailure(statusCode: statusCode, detail: message);
+      case PlusArrNotHandled():
+        break;
+    }
     try {
       await _client.itemsApi.deleteItem(itemId);
       return null;
