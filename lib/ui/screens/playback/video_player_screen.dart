@@ -4509,8 +4509,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                             DeviceHinge.laptopFoldY(context) ??
                                             0,
                                         child: Center(
-                                          child:
-                                              _buildCenterTransportControls(),
+                                          child: _leftToRight(
+                                            _buildCenterTransportControls(),
+                                          ),
                                         ),
                                       ),
                                     _buildBottomOverlay(context),
@@ -4881,22 +4882,23 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   String _bringupLabel() {
+    final l10n = AppLocalizations.of(context);
     if (_reconnecting) {
-      return AppLocalizations.of(context).watchPartyReconnecting;
+      return l10n.watchPartyReconnecting;
     }
     switch (_bringupState.phase) {
       case PlaybackBringupPhase.preparing:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
       case PlaybackBringupPhase.stoppingPrevious:
-        return 'Stopping previous playback...';
+        return l10n.playerStoppingPrevious;
       case PlaybackBringupPhase.resolving:
       case PlaybackBringupPhase.opening:
       case PlaybackBringupPhase.waitingForReady:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
       case PlaybackBringupPhase.seekingResume:
-        return 'Restoring position...';
+        return l10n.playerRestoringPosition;
       default:
-        return streamLoadingLabel;
+        return l10n.playerLoadingStream;
     }
   }
 
@@ -4937,7 +4939,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         }
         final label = _reconnecting
             ? AppLocalizations.of(context).watchPartyReconnecting
-            : streamLoadingLabel;
+            : AppLocalizations.of(context).playerLoadingStream;
         final hasTrickplay = _trickplayInfo != null && _trickplayInfo!.isValid;
         final recentlySought =
             _lastSeekTime != null &&
@@ -5501,11 +5503,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         imageApi.getPrimaryImageUrl(itemId, maxHeight: 420);
   }
 
+  /// Time runs left to right along the seek bar in every language, so the
+  /// transport and the buttons under the bar keep that order too.
+  Widget _leftToRight(Widget child) =>
+      Directionality(textDirection: TextDirection.ltr, child: child);
+
   Widget _buildBottomOverlay(BuildContext context) {
     if (PlatformDetection.isTV) {
-      return _buildTvBottomOverlay(context);
+      return _leftToRight(_buildTvBottomOverlay(context));
     }
-    return _buildStandardBottomOverlay(context);
+    return _leftToRight(_buildStandardBottomOverlay(context));
   }
 
   Widget _buildStandardBottomOverlay(BuildContext context) {

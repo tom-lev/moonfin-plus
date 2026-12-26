@@ -346,7 +346,10 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
   final maxChannelsByCodec = byCodec
       ? Map<String, int>.unmodifiable(ceilings.byCodec)
       : null;
-  final dolbyVision7 = traits.dolbyVision7Transform;
+  // Dolby Vision profiles 7 and 8 are HEVC, so a player that doesn't decode
+  // HEVC neither converts the one nor shows the other's base layer.
+  final decodesHevc = videoCodecs.contains('hevc');
+  final dolbyVision7 = decodesHevc ? traits.dolbyVision7Transform : null;
 
   Map<String, dynamic> delivery({
     required bool supported,
@@ -413,7 +416,8 @@ SiloClientCapabilities siloCapabilitiesFromDeviceProfile(
           if (traits.selectsAnyAudioTrack) siloClaimSelectedAudioTrack,
           if (traits.managesDynamicRange && anyHdr)
             siloClaimManagedDynamicRange,
-          if (traits.playsDolbyVision8BaseLayer &&
+          if (decodesHevc &&
+              traits.playsDolbyVision8BaseLayer &&
               _allowsDolbyVision8Hdr10Base(codecProfiles))
             siloClaimDolbyVision8BaseLayer,
         ],

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
 import 'package:test/test.dart';
 
@@ -411,6 +412,25 @@ void main() {
       claims(SiloPlayerTraits.web),
       isNot(contains('client_dv8_base_layer_fallback_v1')),
     );
+  });
+
+  test('a player without HEVC handles no Dolby Vision itself', () {
+    final profile = _mpvProfile();
+    stripVetoedVideoCodecs(profile, {'hevc', 'h265'});
+    final caps = siloCapabilitiesFromDeviceProfile(
+      profile,
+      traits: SiloPlayerTraits.media3.withDolbyVision7Transform(
+        SiloDolbyVision7Transform.toHdr10,
+      ),
+    );
+    final original = caps.deliveries['original_http']!;
+    expect(original['validated_claims'], ['client_selected_audio_track_v1']);
+    expect(original['transformations'], isEmpty);
+    expect(
+      caps.clientFeatures,
+      isNot(contains('client_video_transformations_v1')),
+    );
+    _expectFitsContract(caps);
   });
 
   test('Media3 converting Dolby Vision 7 itself says so for the original', () {
