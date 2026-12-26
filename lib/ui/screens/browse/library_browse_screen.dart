@@ -2729,6 +2729,12 @@ class _MetadataRow extends StatelessWidget {
       );
     }
 
+    // Moonfin+: up to three genres, as the server names them (English).
+    final genres = item.genres.where((g) => g.trim().isNotEmpty).take(3);
+    if (genres.isNotEmpty) {
+      children.add(_infoText(genres.join(', ')));
+    }
+
     return Wrap(
       spacing: 8,
       runSpacing: 4,
