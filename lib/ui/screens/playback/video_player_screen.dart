@@ -100,6 +100,7 @@ import '../../../playback/paused_background_exit.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../plus/text_sizes.dart'; // Moonfin+
 import '../../../util/audio_track_logic.dart';
 import '../../../util/language_matching.dart';
@@ -6491,7 +6492,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   ? l10n.playerTooltipUnlockOrientation
                   : l10n.playerTooltipLockLandscape,
             ),
-          if (shows(OsdButton.info))
+          // Moonfin+: "Save the moment" in the information button's place.
+          if (plusSaveMomentEnabled && !_isPrerollQueueItem(item))
+            OsdButton.info: _controlButton(
+              plusSaveMomentIcon,
+              onPressed: () => unawaited(plusSaveMoment(
+                context,
+                itemId: _itemIdForQueueItem(item),
+                position: _state.position,
+              )),
+              size: secondaryIconSize,
+              extent: secondaryExtent,
+              tooltip: plusSaveMomentLabel,
+            )
+          else if (shows(OsdButton.info))
             OsdButton.info: _controlButton(
               Icons.info_outline_rounded,
               onPressed: _showStreamInfo,

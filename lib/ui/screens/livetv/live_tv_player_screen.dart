@@ -14,6 +14,7 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -2795,9 +2796,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
           const SizedBox(width: AppSpacing.spaceSm),
           _buildOverlayControlButton(
             focusNode: PlatformDetection.isTV ? _tvPlaybackInfoFocus : null,
-            icon: Icons.info_outline_rounded,
-            tooltip: l10n.playbackInformation,
-            onPressed: _showPlaybackInfo,
+            // Moonfin+: "Save the moment" in the information button's place.
+            icon: plusSaveMomentEnabled ? plusSaveMomentIcon : Icons.info_outline_rounded,
+            tooltip: plusSaveMomentEnabled ? plusSaveMomentLabel : l10n.playbackInformation,
+            onPressed: plusSaveMomentEnabled ? _plusSaveMoment : _showPlaybackInfo,
           ),
           if (_usesPlayerVolume && PlatformDetection.useDesktopUi)
             Expanded(
@@ -3014,6 +3016,16 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         ),
       ],
     );
+  }
+
+  // Moonfin+
+  void _plusSaveMoment() {
+    final window = _rewindWindow;
+    unawaited(plusSaveMoment(
+      context,
+      itemId: _currentChannel.id,
+      behindLive: window == null ? Duration.zero : _behindLive(window, _state.position),
+    ));
   }
 
   Widget _buildOverlayControlButton({
