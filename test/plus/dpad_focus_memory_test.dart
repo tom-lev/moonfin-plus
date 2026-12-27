@@ -65,6 +65,18 @@ void main() {
     expect(await press(tester, 'RRDL'), 1);
   });
 
+  testWidgets('a screen that moves the focus itself gets a fresh start too', (
+    tester,
+  ) async {
+    await pump(tester, fixed: true);
+    await press(tester, 'RRD');
+    FocusManager.instance.primaryFocus!.focusInDirection(
+      TraversalDirection.left,
+    );
+    await tester.pump();
+    expect(nodes[5].hasPrimaryFocus, isTrue);
+  });
+
   for (final (keys, card) in [
     ('RRDL', 5),
     ('RRDLL', 4),

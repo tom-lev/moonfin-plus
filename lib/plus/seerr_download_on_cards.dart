@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:server_core/server_core.dart';
 
 import '../data/models/aggregated_item.dart';
 import '../data/models/home_row.dart';
@@ -17,6 +18,7 @@ import '../data/services/seerr/arr_queue.dart';
 import '../data/services/seerr/seerr_api_models.dart';
 import '../data/services/seerr/seerr_download_progress.dart';
 import '../ui/navigation/app_router.dart' show PlayerRouteObserver;
+import 'outside_title_extras.dart' show plusSeerr;
 
 const _fractionKey = 'PlusDownloadFraction';
 const _stateKey = 'PlusDownloadState';
@@ -108,8 +110,8 @@ class PlusSeerrDownloads {
     }
     _busy = true;
     try {
-      final repo = await GetIt.instance.getAsync<SeerrRepository>();
-      if (!repo.isAvailable) return;
+      final repo = await plusSeerr();
+      if (repo == null) return;
       if (_tick++ % _titlesEvery == 0) await _readTitles(repo);
       final arr = GetIt.instance.isRegistered<PluginSyncService>() &&
           GetIt.instance<PluginSyncService>().arrQueueAvailable;
@@ -135,7 +137,9 @@ class PlusSeerrDownloads {
   }
 
   Future<void> _readTitles(SeerrRepository repo) async {
-    if (_allRequests == null) {
+    final account = GetIt.instance.isRegistered<MediaServerClient>() ? GetIt.instance<MediaServerClient>().userId : null;
+    if (_allRequests == null || account != _account) {
+      _account = account; // another user may see other requests
       final user = await repo.getCurrentUser();
       _allRequests = user.canViewAllRequests;
       _userId = user.id;
@@ -161,6 +165,7 @@ class PlusSeerrDownloads {
   }
 
   int? _userId;
+  String? _account;
 
   static bool _same(Map<String, SeerrDownloadSummary>? a, Map<String, SeerrDownloadSummary> b) {
     if (a == null || a.length != b.length) return false;

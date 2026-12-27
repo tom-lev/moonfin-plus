@@ -8,13 +8,12 @@
 
 import 'dart:async';
 
-import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
 import '../data/models/aggregated_item.dart';
 import '../data/models/home_row.dart';
-import '../data/repositories/seerr_repository.dart';
 import '../data/services/seerr/seerr_api_models.dart';
+import 'outside_title_extras.dart' show plusSeerr;
 
 class PlusRecommendedRow {
   PlusRecommendedRow._();
@@ -23,25 +22,40 @@ class PlusRecommendedRow {
   static const _seeds = 8;
   static const _maxItems = 30;
   static const _refreshAfter = Duration(hours: 6);
+  static const _retryAfter = Duration(minutes: 1); // Seerr or the server didn't answer
 
   static HomeRow? _row;
-  static DateTime? _loadedAt;
+  static DateTime? _nextLoad;
+  static String? _user; // whose history the row was made from
   static Future<void>? _loading;
 
   /// The row once loaded (null before, or when Seerr or the history gives nothing). Starts a load in the background
   /// when there is none or it's older than [_refreshAfter]; [onLoaded] runs when a new row is ready.
   static HomeRow? current(MediaServerClient client, void Function() onLoaded) {
-    final stale = _loadedAt == null || DateTime.now().difference(_loadedAt!) > _refreshAfter;
+    final user = '${client.baseUrl}|${client.userId}';
+    if (user != _user) {
+      _user = user;
+      _row = null;
+      _nextLoad = null;
+      _loading = null;
+    }
+    final stale = _nextLoad == null || DateTime.now().isAfter(_nextLoad!);
     if (stale && _loading == null) {
-      _loading = _load(client).then((row) {
+      late final Future<void> loading;
+      loading = _load(client).then((row) {
+        if (user != _user) return; // another user signed in meanwhile
         _row = row;
-        _loadedAt = DateTime.now();
+        _nextLoad = DateTime.now().add(_refreshAfter);
         try {
           onLoaded();
         } catch (_) {} // the Home that asked may be gone by now
       }).catchError((Object _) {
-        _loadedAt = DateTime.now(); // try again after the refresh window, not on every rebuild
-      }).whenComplete(() => _loading = null);
+        // The last row stays; try again soon, not on every rebuild.
+        if (user == _user) _nextLoad = DateTime.now().add(_retryAfter);
+      }).whenComplete(() {
+        if (identical(_loading, loading)) _loading = null;
+      });
+      _loading = loading;
     }
     return _row;
   }
@@ -57,9 +71,8 @@ class PlusRecommendedRow {
   }
 
   static Future<HomeRow?> _load(MediaServerClient client) async {
-    if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
-    final repo = await GetIt.instance.getAsync<SeerrRepository>();
-    if (!repo.isAvailable) return null;
+    final repo = await plusSeerr();
+    if (repo == null) throw StateError('Seerr is not ready');
 
     final seeds = await _recentSeeds(client);
     if (seeds.isEmpty) return null;

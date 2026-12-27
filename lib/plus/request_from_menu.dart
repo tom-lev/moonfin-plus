@@ -28,8 +28,8 @@ ItemContextAction? plusDownloadAction(BuildContext context, AggregatedItem item)
       final name = item.name;
       void say(String text) => messenger?.showSnackBar(SnackBar(content: Text(text)));
       try {
-        final repo = await GetIt.instance.getAsync<SeerrRepository>();
-        if (!repo.isAvailable) return say('Seerr is not available right now');
+        final repo = await plusSeerr();
+        if (repo == null) return say('Seerr is not available right now');
         // An IMDb list card may have only its IMDb id: plusSeerrDetails finds the TMDB title for it.
         var tmdbId = int.tryParse(title.tmdbId ?? '');
         tmdbId ??= (await plusSeerrDetails(title))?['tmdbId'] as int?;

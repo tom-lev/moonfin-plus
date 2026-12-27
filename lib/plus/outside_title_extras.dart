@@ -19,6 +19,15 @@ final _details = <String, Future<Map<String, dynamic>?>>{};
 final _ratings = <String, Future<double?>>{};
 final _dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 4), receiveTimeout: const Duration(seconds: 4)));
 
+/// Seerr, signed in and ready, or null when it isn't set up or doesn't answer. It connects lazily: right after the app
+/// starts [SeerrRepository.isAvailable] is false until someone asks it to connect.
+Future<SeerrRepository?> plusSeerr() async {
+  if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
+  final repo = await GetIt.instance.getAsync<SeerrRepository>();
+  await repo.ensureInitialized();
+  return repo.isAvailable ? repo : null;
+}
+
 /// TMDB-shaped details ('overview', 'genres', 'runTimeTicks', plus 'imdbId') for an outside [title], read through
 /// Seerr. Null when Seerr isn't set up or the title has no TMDB id. Cached per title.
 Future<Map<String, dynamic>?> plusSeerrDetails(({String type, String? tmdbId, String? imdbId}) title) async {
@@ -33,9 +42,8 @@ final _tmdbIds = <String, Future<int?>>{};
 
 Future<int?> _tmdbIdFor(String imdbId, String type) => _tmdbIds[imdbId] ??= () async {
       try {
-        if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
-        final repo = await GetIt.instance.getAsync<SeerrRepository>();
-        if (!repo.isAvailable) return null;
+        final repo = await plusSeerr();
+        if (repo == null) throw StateError('Seerr is not ready'); // not cached: a later focus tries again
         // Seerr looks an id up only with its prefix ('imdb:tt…'); a bare 'tt…' runs a text search that finds nothing.
         final page = await repo.search('imdb:$imdbId');
         final hits = page.results.where((r) => r.mediaType == type);
@@ -48,9 +56,8 @@ Future<int?> _tmdbIdFor(String imdbId, String type) => _tmdbIds[imdbId] ??= () a
 
 Future<Map<String, dynamic>?> _readDetails(String type, int tmdbId) async {
   try {
-    if (!GetIt.instance.isRegistered<SeerrRepository>()) return null;
-    final repo = await GetIt.instance.getAsync<SeerrRepository>();
-    if (!repo.isAvailable) return null;
+    final repo = await plusSeerr();
+    if (repo == null) throw StateError('Seerr is not ready');
     if (type == 'movie') {
       final d = await repo.getMovieDetails(tmdbId);
       return {

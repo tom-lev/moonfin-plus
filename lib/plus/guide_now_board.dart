@@ -27,6 +27,11 @@ import 'text_sizes.dart';
 /// Whether the landscape guide is the board. False brings back the official timeline grid.
 const bool plusGuideBoardEnabled = true;
 
+/// How much of the guide the board loads: the timeline's own window can be as short as 2.5 hours, which left the Later
+/// column empty on channels that play movies.
+Duration plusGuideWindow(Duration window) =>
+    plusGuideBoardEnabled && window < const Duration(hours: 5) ? const Duration(hours: 5) : window;
+
 class PlusGuideBoard extends StatefulWidget {
   const PlusGuideBoard({
     super.key,
@@ -72,8 +77,8 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
   int _focused = 0;
   bool _placedInitialFocus = false;
   Timer? _minuteTimer;
-  Timer? _artworkDebounce;
-  final Set<String> _artworkAsked = {};
+  Timer? _settleTimer;
+  String? _settlingId;
 
   /// A program's title logo by its name, found in the library (Tunarr channels play the library): the logo's
   /// address, or null when the library has no such title or it has no logo. Absent while being looked up.
@@ -97,7 +102,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
     _vm.removeListener(_onVm);
     PlusTextSizes.instance.removeListener(_onVm);
     _minuteTimer?.cancel();
-    _artworkDebounce?.cancel();
+    _settleTimer?.cancel();
     for (final n in _nodes.values) {
       n.dispose();
     }
@@ -202,11 +207,28 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
       ? null
       : _vm.imageApi.getPrimaryImageUrl(c.id, maxHeight: 192, tag: c.imageTag);
 
-  /// The library logo of [p]'s show or movie, looked up by name the first time it's asked for (then cached).
-  String? _titleLogoUrl(GuideProgram p) {
+  /// Looks up the artwork and the logo of the focused program [p] once the focus rests on it. Passing over a row asks
+  /// for nothing, and coming back to it asks again.
+  void _lookUpWhenSettled(GuideProgram? p) {
+    if (_settlingId == p?.id) return;
+    _settlingId = p?.id;
+    _settleTimer?.cancel();
+    if (p == null) return;
+    _settleTimer = Timer(const Duration(milliseconds: 250), () {
+      _lookUpTitleLogo(p);
+      if (p.artworkSource != null || _vm.hasArtworkResult(p.id)) return;
+      unawaited(_vm.artworkSourceFor(p).then((_) {
+        if (mounted) setState(() {});
+      }).catchError((Object _) {}));
+    });
+  }
+
+  /// The library logo of [p]'s show or movie, once [_lookUpTitleLogo] found it.
+  String? _titleLogoUrl(GuideProgram p) => _titleLogos[p.name.trim()];
+
+  void _lookUpTitleLogo(GuideProgram p) {
     final name = p.name.trim();
-    if (name.isEmpty) return null;
-    if (_titleLogos.containsKey(name)) return _titleLogos[name];
+    if (name.isEmpty || _titleLogos.containsKey(name)) return;
     if (_titleLogoAsked.add(name) && GetIt.instance.isRegistered<MediaServerClient>()) {
       final client = GetIt.instance<MediaServerClient>();
       unawaited(() async {
@@ -235,22 +257,11 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         if (mounted && url != null) setState(() {});
       }());
     }
-    return null;
   }
 
   String? _artworkUrl(GuideProgram p) {
     final art = p.artworkSource ?? _vm.cachedArtworkFor(p.id);
-    if (art == null) {
-      if (_artworkAsked.add(p.id)) {
-        _artworkDebounce?.cancel();
-        _artworkDebounce = Timer(const Duration(milliseconds: 250), () {
-          unawaited(_vm.artworkSourceFor(p).then((_) {
-            if (mounted) setState(() {});
-          }).catchError((Object _) {}));
-        });
-      }
-      return null;
-    }
+    if (art == null) return null;
     return art.isThumb
         ? _vm.imageApi.getThumbImageUrl(art.itemId, maxWidth: 1280, tag: art.tag)
         : _vm.imageApi.getPrimaryImageUrl(art.itemId, maxWidth: 1280, tag: art.tag);
@@ -306,6 +317,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
         final s = (box.maxWidth / _designWidth).clamp(0.55, 1.4);
         final focusedChannel = channels[_focused];
         final focusedSlots = _slots(focusedChannel.id, t);
+        _lookUpWhenSettled(focusedSlots.now);
         return Stack(children: [
           // The focused program's artwork, top right, fading into the board.
           Positioned(

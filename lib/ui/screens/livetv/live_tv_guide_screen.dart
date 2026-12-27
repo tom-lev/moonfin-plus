@@ -295,7 +295,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       _layoutProfile = profile;
       unawaited(
         _vm.load(
-          window: profile.guideWindow,
+          window: _plusWindow(profile), // Moonfin+
           windowStart: guideLeftEdge(DateTime.now()),
           livePosition: true,
         ),
@@ -313,7 +313,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   Future<void> _resumeGuide(DateTime now) async {
     await _vm.reloadIfStale(
-      window: _layoutProfile.guideWindow,
+      window: _plusWindow(_layoutProfile), // Moonfin+
       windowStart: guideLeftEdge(now),
     );
     if (!mounted) return;
@@ -1018,7 +1018,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             }
           });
         }
-        if (landscape) _scheduleGuideWindowUpdate(profile.guideWindow);
+        if (landscape) _scheduleGuideWindowUpdate(_plusWindow(profile)); // Moonfin+
         return Padding(
           padding: EdgeInsets.only(
             top: topInset,
@@ -1077,6 +1077,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       }
     });
   }
+
+  // Moonfin+: the board shows two programs ahead, so it loads more of the guide than the timeline.
+  Duration _plusWindow(GuideLayoutProfile profile) => widget.miniPlayerMode || widget.embedded
+      ? profile.guideWindow
+      : plusGuideWindow(profile.guideWindow);
 
   Widget _buildLandscape() {
     // Moonfin+: the "on now" board in place of the timeline grid (plusGuideBoardEnabled = false brings it back).
@@ -2605,7 +2610,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     );
     if (!mounted) return;
     await _vm.reloadIfStale(
-      window: _layoutProfile.guideWindow,
+      window: _plusWindow(_layoutProfile), // Moonfin+
       windowStart: guideLeftEdge(DateTime.now()),
     );
     if (!mounted) return;

@@ -17,9 +17,20 @@ class PlusDpadFocusMemory extends StatefulWidget {
 }
 
 class _PlusDpadFocusMemoryState extends State<PlusDpadFocusMemory> {
-  final _actions = <Type, Action<Intent>>{
-    DirectionalFocusIntent: _FreshDirectionalFocusAction(),
-  };
+  final _action = _FreshDirectionalFocusAction();
+  late final _actions = <Type, Action<Intent>>{DirectionalFocusIntent: _action};
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_action.forgetIfMoved);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_action.forgetIfMoved);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -31,16 +42,24 @@ class _FreshDirectionalFocusAction extends DirectionalFocusAction {
   /// isn't kept alive.
   WeakReference<FocusNode>? _landed;
 
-  @override
-  void invoke(DirectionalFocusIntent intent) {
-    final from = FocusManager.instance.primaryFocus;
-    final scope = from?.nearestScope;
-    final context = from?.context;
+  /// Also runs on every focus change, for the screens that call
+  /// `focusInDirection` themselves instead of leaving the key to this action.
+  void forgetIfMoved() {
+    final node = FocusManager.instance.primaryFocus;
+    final scope = node?.nearestScope;
+    final context = node?.context;
     if (scope != null &&
         context != null &&
-        !identical(from, _landed?.target)) {
+        context.mounted &&
+        !identical(node, _landed?.target)) {
       FocusTraversalGroup.maybeOf(context)?.invalidateScopeData(scope);
     }
+  }
+
+  @override
+  void invoke(DirectionalFocusIntent intent) {
+    forgetIfMoved();
+    final scope = FocusManager.instance.primaryFocus?.nearestScope;
     super.invoke(intent);
     // The primary focus itself only changes once this key is done with, the
     // scope already knows.
