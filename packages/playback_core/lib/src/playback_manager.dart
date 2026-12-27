@@ -221,7 +221,7 @@ class PlaybackManager implements AudioOwnable {
   _startupRecoveryDecider;
   void Function(PlaybackDecisionContext context)? _playbackDecisionLogger;
   void Function(String message)? _diagnosticLogger;
-  int? Function(List<Map<String, dynamic>> audioStreams, int? explicitIndex)? audioTrackSelector;
+  int? Function(List<Map<String, dynamic>> audioStreams, int? explicitIndex, int? serverIndex)? audioTrackSelector;
   int? Function(List<Map<String, dynamic>> subtitleStreams, List<Map<String, dynamic>> audioStreams, int? explicitIndex)? subtitleTrackSelector;
   int? Function(String itemId, List<Map<String, dynamic>> subtitleStreams)? secondarySubtitleTrackSelector;
   Future<void> Function(String itemId, int streamIndex, Map<String, dynamic>? stream)? onSecondarySubtitleTrackSelected;
@@ -506,9 +506,28 @@ class PlaybackManager implements AudioOwnable {
   /// viewer's own last pause/resume call and falls back to it.
   bool _viewerPaused = false;
 
+  /// Counts background stops, so a stream change queued before one doesn't
+  /// open the stream again after it.
+  int _backgroundStops = 0;
+
   /// Whether the viewer's last pause or resume call was a pause. On an engine
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
+
+  /// Where the current item was last asked to start. Unlike the player's own
+  /// position, this holds while the item is still being resolved.
+  Duration get lastStartPosition => _lastStartPosition;
+  Duration _lastStartPosition = Duration.zero;
+
+  /// Whether that start was asked to play once open.
+  bool get lastStartAutoPlay => _lastStartAutoPlay;
+  bool _lastStartAutoPlay = true;
+
+  /// Whether the current item is starting or changing its stream, when the
+  /// player's own state says nothing about it yet.
+  bool get isStarting =>
+      _bringupState.phase.isInProgress ||
+      (_teardownForReResolve && _reResolveStoppingOldPlayer);
 
   /// When the viewer last paused, for a stream the server drops after a
   /// long pause ([StreamResolutionResult.reopenAfterPause]).
@@ -689,6 +708,8 @@ class PlaybackManager implements AudioOwnable {
     _abandonLiveRecovery(reason);
     _videoDecoderRecoveryAttemptedQueueItem = null;
     _vetoedVideoCodecs.clear();
+    // A pause belongs to the item it was made on.
+    _viewerPaused = false;
   }
 
   /// Clears the live recovery attempt count, its timestamp, and any held
@@ -1567,7 +1588,10 @@ class PlaybackManager implements AudioOwnable {
     interceptor,
   ) {
     _transportInterceptor = interceptor;
+    onTransportInterceptorChanged?.call();
   }
+
+  void Function()? onTransportInterceptorChanged;
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
   /// instead of reaching the player directly. Housekeeping that would seek
@@ -3266,7 +3290,10 @@ class PlaybackManager implements AudioOwnable {
     bool enableDirectStream = true,
     bool enableTranscoding = true,
     bool freshResolution = false,
+    bool autoPlay = true,
   }) async {
+    _viewerPaused = !autoPlay;
+    _viewerPausedAt = autoPlay ? null : clock();
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     if (freshResolution) {
@@ -3279,6 +3306,7 @@ class PlaybackManager implements AudioOwnable {
       enableDirectPlay: enableDirectPlay,
       enableDirectStream: enableDirectStream,
       enableTranscoding: enableTranscoding,
+      autoPlay: autoPlay,
     );
   }
 
@@ -3332,6 +3360,8 @@ class PlaybackManager implements AudioOwnable {
     // re-resolve's teardown as its own.
     bool reopening = false,
   }) async {
+    _lastStartPosition = startPosition;
+    _lastStartAutoPlay = autoPlay;
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     // A channel started afresh -- a tune, or Retry on the card a spent budget
@@ -3762,6 +3792,7 @@ class PlaybackManager implements AudioOwnable {
             enableDirectStream: false,
             enableTranscoding: true,
             allowStartupRecovery: allowStartupRecovery,
+            autoPlay: autoPlay,
             autoPlayIntent: autoPlayIntent,
             withholdExternalPgs: withholdExternalPgs,
             replanFrom: resolution,
@@ -3784,6 +3815,7 @@ class PlaybackManager implements AudioOwnable {
       final targetIdx = audioTrackSelector!(
         audioStreams,
         _audioSelectionExplicit ? _audioStreamIndex : null,
+        resolution.selectedAudioStreamIndex,
       );
       if (targetIdx != null && _audioStreamIndex != targetIdx) {
         _audioStreamIndex = targetIdx;
@@ -4713,6 +4745,12 @@ class PlaybackManager implements AudioOwnable {
     // retry waiting to fire would pass its own checks and reopen the stream
     // in the background.
     _endReconnect();
+    _backgroundStops++;
+    // A seek or stream change made after the return belongs to the new
+    // session, so it doesn't wait for one still winding down.
+    _reResolveQueue = null;
+    _seekReplanRunning = false;
+    _seekReplanTarget = null;
     return _stopAndReportCurrent(
       skipQueueChange: true,
       expectedItem: expectedItem,
@@ -4767,9 +4805,12 @@ class PlaybackManager implements AudioOwnable {
     _seekReplanTarget = position;
     if (_seekReplanRunning) return;
     _seekReplanRunning = true;
+    final backgroundStops = _backgroundStops;
     try {
       Duration? served;
-      while (_seekReplanTarget != null && _seekReplanTarget != served) {
+      while (_seekReplanTarget != null &&
+          _seekReplanTarget != served &&
+          backgroundStops == _backgroundStops) {
         // The server ended the session, and its stop is under way.
         if (_endedByServerItem != null &&
             identical(queueService.currentItem, _endedByServerItem)) {
@@ -4784,8 +4825,10 @@ class PlaybackManager implements AudioOwnable {
         served = target;
       }
     } finally {
-      _seekReplanRunning = false;
-      _seekReplanTarget = null;
+      if (backgroundStops == _backgroundStops) {
+        _seekReplanRunning = false;
+        _seekReplanTarget = null;
+      }
     }
   }
 
@@ -5605,6 +5648,7 @@ class PlaybackManager implements AudioOwnable {
     bool Function()? autoPlayIntent,
   }) {
     final previous = _reResolveQueue;
+    final backgroundStops = _backgroundStops;
 
     final run = () async {
       if (previous != null) {
@@ -5613,6 +5657,7 @@ class PlaybackManager implements AudioOwnable {
         } catch (_) {}
       }
 
+      if (backgroundStops != _backgroundStops) return;
       if (shouldProceed != null && !shouldProceed()) return;
 
       final autoPlayAfterResolve =
@@ -5703,8 +5748,17 @@ class PlaybackManager implements AudioOwnable {
     // and the resolve after it, until the new source opens, because the
     // dying player's error events arrive asynchronously.
     final teardownEpoch = _itemEpoch;
+    final teardownToken = _playbackSessionToken;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
+    _lastStartPosition = currentPos;
+    _lastStartAutoPlay = autoPlayAfterResolve;
+    void endTeardown() {
+      if (_teardownEpoch != teardownEpoch) return;
+      _reResolveStoppingOldPlayer = false;
+      _teardownEpoch = null;
+    }
+
     try {
       await _backend?.stop();
     } catch (_) {}
@@ -5734,9 +5788,11 @@ class PlaybackManager implements AudioOwnable {
       }
     }
 
-    if (shouldProceed != null && !shouldProceed()) {
-      _reResolveStoppingOldPlayer = false;
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+    // A stop or another item came in during the teardown. Going on would open
+    // the stream again after it, in the background when Home was that stop.
+    final overtaken = teardownToken != _playbackSessionToken;
+    if (overtaken || (shouldProceed != null && !shouldProceed())) {
+      endTeardown();
       return;
     }
 
@@ -5758,8 +5814,7 @@ class PlaybackManager implements AudioOwnable {
         reopening: true,
       );
     } finally {
-      _reResolveStoppingOldPlayer = false;
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+      endTeardown();
     }
   }
 
