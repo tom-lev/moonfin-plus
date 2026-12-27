@@ -44,6 +44,7 @@ import 'syncplay/syncplay_manager.dart';
 import 'ui/navigation/app_router.dart';
 import 'ui/navigation/back_chain.dart';
 import 'plus/dpad_focus_memory.dart';
+import 'plus/nav_sounds.dart';
 import 'ui/navigation/deferred_route_pop.dart';
 import 'ui/navigation/deep_link_navigator.dart';
 import 'ui/navigation/destinations.dart';
@@ -428,7 +429,10 @@ class _MoonfinAppState extends State<MoonfinApp> {
                                     scaffoldBackgroundColor:
                                         AppColorScheme.background,
                                   ),
-                                  child: PlusDpadFocusMemory(child: content),
+                                  child: PlusDpadFocusMemory(
+                                    onStart: PlusNavSounds.start,
+                                    child: content,
+                                  ),
                                 ),
                               ),
                             ),

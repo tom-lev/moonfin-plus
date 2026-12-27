@@ -8,7 +8,10 @@ import 'package:flutter/widgets.dart';
 /// back to the card left with Right, a row up. So the memory is dropped
 /// whenever focus isn't where the last arrow key put it.
 class PlusDpadFocusMemory extends StatefulWidget {
-  const PlusDpadFocusMemory({super.key, required this.child});
+  const PlusDpadFocusMemory({super.key, this.onStart, required this.child});
+
+  /// Runs once with the app, for what else follows the remote (the navigation sounds).
+  final VoidCallback? onStart;
 
   final Widget child;
 
@@ -24,6 +27,7 @@ class _PlusDpadFocusMemoryState extends State<PlusDpadFocusMemory> {
   void initState() {
     super.initState();
     FocusManager.instance.addListener(_action.forgetIfMoved);
+    widget.onStart?.call();
   }
 
   @override

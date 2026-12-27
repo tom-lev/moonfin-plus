@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../plus/nav_sounds.dart'; // Moonfin+
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
 import '../../../util/focus/scroll_utils.dart';
@@ -289,6 +290,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     if (widget.items.isEmpty) return;
     if (index == _focusedIndex) return;
     _focusedIndex = index;
+    PlusNavSounds.moved(); // Moonfin+
     HubFocusMemory.set(widget.hubKey, index);
     if (index >= 0 && index < widget.items.length) {
       widget.onIndexChanged?.call(index, widget.items[index]);
