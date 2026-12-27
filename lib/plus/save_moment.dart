@@ -1,7 +1,7 @@
-// Moonfin+: "Save the moment" in the player's button row, in place of the playback information button: the last 30
-// seconds of what's on go to Telegram as a video. The home server (clips, :8115) cuts them out of the file itself, with
-// the chosen audio and subtitles, so playback isn't touched. When the server has an email address set up too, the press
-// asks where to, with Telegram first.
+// Moonfin+: "Save the moment" in the player's button row, in place of the playback information button: the last 30,
+// 20 or 10 seconds of what's on go to Telegram as a video. The home server (clips, :8115) cuts them out of the file itself, with
+// the chosen audio and subtitles, so playback isn't touched. The press asks how long, with 30 seconds
+// first; when the server has an email address set up too, a row under it switches where it goes.
 
 import 'dart:async';
 import 'dart:convert';
@@ -22,7 +22,8 @@ import 'text_sizes.dart' show plusServerHost;
 bool get plusSaveMomentEnabled => PlatformDetection.isTV && plusServerHost() != null;
 
 const plusSaveMomentIcon = Icons.movie_creation_outlined;
-const plusSaveMomentLabel = 'Save the last 30 seconds';
+const plusSaveMomentLabel = 'Save the moment';
+const _lengths = [30, 20, 10];
 
 bool _busy = false;
 
@@ -38,12 +39,15 @@ Future<Map<String, dynamic>> _call(String path, [Map<String, Object?>? body]) as
   return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
 }
 
+/// [audioIndex] and [subtitleIndex] are the tracks playing right now; -1 = no subtitles, so the clip has none either.
 /// Saves the moment at [position] in the film or episode [itemId], or of the channel [itemId], [behindLive] its live edge.
 Future<void> plusSaveMoment(
   BuildContext context, {
   required String? itemId,
   Duration? position,
   Duration behindLive = Duration.zero,
+  int? audioIndex,
+  int? subtitleIndex,
 }) async {
   if (itemId == null || itemId.isEmpty || _busy) return;
   _busy = true;
@@ -53,19 +57,18 @@ Future<void> plusSaveMoment(
     ..showSnackBar(SnackBar(content: Text(text), duration: Duration(seconds: seconds)));
   try {
     final targets = ((await _call('/targets'))['targets'] as List? ?? const []).cast<Map>();
-    var to = 'telegram';
-    if (targets.length > 1) {
-      if (!context.mounted) return;
-      final picked = await showFocusRestoringDialog<String>(context: context, builder: (_) => _Targets(targets));
-      if (picked == null) return;
-      to = picked;
-    }
+    if (!context.mounted) return;
+    final picked = await showFocusRestoringDialog<_Choice>(context: context, builder: (_) => _MomentDialog(targets));
+    if (picked == null) return;
     say('Saving the moment…', seconds: 60);
     final res = await _call('/clip', {
       'itemId': itemId,
-      'to': to,
+      'to': picked.to,
+      'seconds': picked.seconds,
       if (position != null) 'positionMs': position.inMilliseconds,
       'behindMs': behindLive.inMilliseconds,
+      'audioIndex': ?audioIndex,
+      'subtitleIndex': ?subtitleIndex,
     });
     say('${res['ok'] == true ? '🎬 ' : ''}${res['msg'] ?? 'Could not save the moment'}');
     if (res['ok'] != true) plusLog('save moment', StateError('${res['msg']}'));
@@ -77,36 +80,62 @@ Future<void> plusSaveMoment(
   }
 }
 
-class _Targets extends StatelessWidget {
-  const _Targets(this.targets);
+typedef _Choice = ({int seconds, String to});
+
+class _MomentDialog extends StatefulWidget {
+  const _MomentDialog(this.targets);
   final List<Map> targets;
 
   @override
-  Widget build(BuildContext context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          constraints: const BoxConstraints(minWidth: 320, maxWidth: 400),
-          decoration: BoxDecoration(
-            color: AppColorScheme.surface.withValues(alpha: 0.95),
-            borderRadius: AppRadius.circular(20),
-            border: Border.fromBorderSide(ThemeRegistry.active.borders.chipBorder),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
-              child: Text(plusSaveMomentLabel,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColorScheme.onSurface)),
-            ),
-            for (final (i, t) in targets.indexed)
-              FocusableDialogRow(
-                icon: t['id'] == 'email' ? Icons.mail_outline : Icons.send_outlined,
-                label: '${t['name']}',
-                autofocus: i == 0,
-                onTap: () => Navigator.pop(context, '${t['id']}'),
-              ),
-          ]),
+  State<_MomentDialog> createState() => _MomentDialogState();
+}
+
+class _MomentDialogState extends State<_MomentDialog> {
+  int _target = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final targets = widget.targets;
+    final to = targets.isEmpty ? const {'id': 'telegram', 'name': 'Telegram'} : targets[_target];
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        constraints: const BoxConstraints(minWidth: 320, maxWidth: 400),
+        decoration: BoxDecoration(
+          color: AppColorScheme.surface.withValues(alpha: 0.95),
+          borderRadius: AppRadius.circular(20),
+          border: Border.fromBorderSide(ThemeRegistry.active.borders.chipBorder),
         ),
-      );
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+            child: Text(plusSaveMomentLabel,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColorScheme.onSurface)),
+          ),
+          for (final seconds in _lengths)
+            FocusableDialogRow(
+              icon: plusSaveMomentIcon,
+              label: 'Last $seconds seconds',
+              autofocus: seconds == _lengths.first,
+              onTap: () => Navigator.pop<_Choice>(context, (seconds: seconds, to: '${to['id']}')),
+            ),
+          if (targets.length > 1) ...[
+            Container(
+              height: 1,
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
+            ),
+            // OK here only switches; the length above is what sends.
+            FocusableDialogRow(
+              icon: to['id'] == 'email' ? Icons.mail_outline : Icons.send_outlined,
+              label: 'Send to: ${to['name']}',
+              onTap: () => setState(() => _target = (_target + 1) % targets.length),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
 }

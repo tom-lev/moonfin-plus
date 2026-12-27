@@ -6500,6 +6500,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 context,
                 itemId: _itemIdForQueueItem(item),
                 position: _state.position,
+                audioIndex: _manager.audioStreamIndex,
+                subtitleIndex: _manager.subtitleStreamIndex ?? -1,
               )),
               size: secondaryIconSize,
               extent: secondaryExtent,
