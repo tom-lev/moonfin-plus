@@ -34,6 +34,7 @@ import '../identify_dialog.dart';
 import '../merged_copy_picker.dart';
 import '../overlay_sheet.dart';
 import '../../../plus/request_from_menu.dart'; // Moonfin+
+import '../../../plus/add_to_channel.dart'; // Moonfin+
 
 class ItemContextAction {
   final IconData icon;
@@ -380,6 +381,9 @@ List<ItemContextAction> contextActionsFor(
         },
       ));
     }
+
+    // Moonfin+: put it on one of the home server's channels.
+    if (plusAddToChannelAction(context, item) case final toChannel?) actions.add(toChannel);
 
     if (canManageCollections) {
       actions.add(ItemContextAction(

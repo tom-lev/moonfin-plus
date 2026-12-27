@@ -10,10 +10,10 @@
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:server_core/server_core.dart';
 
+import 'error_log.dart';
 import 'text_sizes.dart' show plusServerHost;
 
 /// What the server answered.
@@ -56,7 +56,7 @@ Future<PlusArrDeleteResult> plusArrDelete(MediaServerClient client, String itemI
     final error = body is Map ? body['error'] : null;
     return PlusArrDeleteFailed(res.statusCode, error is String ? error : 'Server error ${res.statusCode}');
   } catch (e) {
-    debugPrint('[Moonfin+] arr delete unreachable: $e');
+    plusLog('delete', e);
     return const PlusArrNotHandled();
   }
 }

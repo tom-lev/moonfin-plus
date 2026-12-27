@@ -10,6 +10,7 @@ import '../data/repositories/seerr_repository.dart';
 import '../data/services/seerr/seerr_error.dart';
 import '../util/tmdb_thumb.dart';
 import '../ui/widgets/focus/context_action.dart';
+import 'error_log.dart';
 import 'outside_title_extras.dart';
 import 'seerr_download_on_cards.dart';
 
@@ -41,7 +42,8 @@ ItemContextAction? plusDownloadAction(BuildContext context, AggregatedItem item)
         say(e.kind == SeerrRequestErrorKind.duplicate
             ? '"$name" was already requested'
             : 'Could not request "$name"');
-      } catch (_) {
+      } catch (e) {
+        plusLog('request', e);
         say('Could not request "$name"');
       }
     },

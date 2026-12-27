@@ -18,6 +18,7 @@ import '../data/services/seerr/arr_queue.dart';
 import '../data/services/seerr/seerr_api_models.dart';
 import '../data/services/seerr/seerr_download_progress.dart';
 import '../ui/navigation/app_router.dart' show PlayerRouteObserver;
+import 'error_log.dart';
 import 'outside_title_extras.dart' show plusSeerr;
 
 const _fractionKey = 'PlusDownloadFraction';
@@ -130,7 +131,7 @@ class PlusSeerrDownloads {
       }
       if (!_same(live.value, next)) live.value = next;
     } catch (e) {
-      debugPrint('[Moonfin+] download poll failed: $e');
+      plusLog('download poll', e);
     } finally {
       _busy = false;
     }

@@ -20,6 +20,8 @@ import 'package:http/http.dart' as http;
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'error_log.dart';
+
 class PlusTextSizes extends ChangeNotifier {
   PlusTextSizes._();
   static final instance = PlusTextSizes._();
@@ -169,7 +171,7 @@ class PlusTextSizes extends ChangeNotifier {
         }
         first = false;
       } catch (e) {
-        debugPrint('[Moonfin+] text sizes: $e');
+        plusLog('text sizes', e);
         first = true;
         await Future<void>.delayed(const Duration(seconds: 30)); // server away: try again calmly
       }

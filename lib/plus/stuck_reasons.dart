@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/services/seerr/seerr_api_models.dart';
+import 'error_log.dart';
 import 'text_sizes.dart' show plusServerHost;
 
 class PlusStuckReasons extends ChangeNotifier {
@@ -52,7 +53,7 @@ class PlusStuckReasons extends ChangeNotifier {
           notifyListeners();
         }
       } catch (e) {
-        debugPrint('[Moonfin+] stuck reasons: $e');
+        plusLog('stuck reasons', e);
       } finally {
         _reading = false;
       }

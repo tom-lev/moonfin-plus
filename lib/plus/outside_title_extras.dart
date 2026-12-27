@@ -12,6 +12,7 @@ import '../data/models/aggregated_item.dart';
 import '../data/repositories/seerr_repository.dart';
 import '../data/services/media_server_client_factory.dart';
 import '../util/tmdb_thumb.dart';
+import 'error_log.dart';
 
 const _ratingsPort = 8106;
 
@@ -76,7 +77,8 @@ Future<Map<String, dynamic>?> _readDetails(String type, int tmdbId) async {
       if ((d.numberOfSeasons ?? 0) > 0) 'seasonCount': d.numberOfSeasons,
       'imdbId': d.externalIds?.imdbId,
     };
-  } catch (_) {
+  } catch (e) {
+    plusLog('outside details', e);
     _details.remove('$type:$tmdbId'); // let a later focus try again
     return null;
   }
@@ -92,7 +94,8 @@ Future<double?> _readRating(String imdbId) async {
     final r = await _dio.get<Map<String, dynamic>>('http://$host:$_ratingsPort/ratings',
         queryParameters: {'ids': imdbId});
     return (r.data?[imdbId] as num?)?.toDouble();
-  } catch (_) {
+  } catch (e) {
+    plusLog('imdb rating', e);
     _ratings.remove(imdbId);
     return null;
   }

@@ -13,6 +13,7 @@ import 'package:server_core/server_core.dart';
 import '../data/models/aggregated_item.dart';
 import '../data/models/home_row.dart';
 import '../data/services/seerr/seerr_api_models.dart';
+import 'error_log.dart';
 import 'outside_title_extras.dart' show plusSeerr;
 
 class PlusRecommendedRow {
@@ -49,7 +50,8 @@ class PlusRecommendedRow {
         try {
           onLoaded();
         } catch (_) {} // the Home that asked may be gone by now
-      }).catchError((Object _) {
+      }).catchError((Object e) {
+        plusLog('recommended row', e);
         // The last row stays; try again soon, not on every rebuild.
         if (user == _user) _nextLoad = DateTime.now().add(_retryAfter);
       }).whenComplete(() {
