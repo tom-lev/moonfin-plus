@@ -1,7 +1,7 @@
-// Moonfin+: "Add to channel" in the long-press menu of a movie or a show: puts it on one of the home server's Tunarr
+// Moonfin+: "Channels" in the long-press menu of a movie or a show: puts it on, or takes it off, one of the home server's Tunarr
 // channels. The server (plus-api, :8114) knows what every channel plays, so a channel that already has the title is
-// marked instead of offered. The title comes on right after what the channel shows now, which isn't disturbed, and the
-// nightly rebuild of the channels keeps it. A title added here can be taken off here.
+// marked. The title comes on right after what the channel shows now, which isn't disturbed, and the
+// nightly rebuild of the channels keeps it. Any title can be taken off a channel, also one its rules bring in.
 
 import 'dart:async';
 import 'dart:convert';
@@ -27,7 +27,7 @@ ItemContextAction? plusAddToChannelAction(BuildContext context, AggregatedItem i
   final ofShow = item.type == 'Season' || item.type == 'Episode';
   return ItemContextAction(
     icon: Icons.live_tv,
-    label: ofShow ? 'Add show to channel' : 'Add to channel',
+    label: ofShow ? 'Show on channels' : 'Channels',
     onSelect: () async {
       if (!context.mounted) return;
       final messenger = ScaffoldMessenger.maybeOf(context);
@@ -113,13 +113,13 @@ class _ChannelDialogState extends State<_ChannelDialog> {
   }
 
   Future<void> _pick(_Channel c) async {
-    if (_busy || c.state == 'in') return;
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final data = await _call(c.state == 'added' ? '/channels/remove' : '/channels/add',
+      final data = await _call(c.state == 'added' || c.state == 'in' ? '/channels/remove' : '/channels/add',
           body: {'itemId': widget.itemId, 'channel': c.number});
       if (mounted) Navigator.pop(context, data['message'] as String? ?? 'Done');
     } catch (e) {
@@ -148,7 +148,7 @@ class _ChannelDialogState extends State<_ChannelDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-            child: Text('Add to channel', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: text)),
+            child: Text('Channels', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: text)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
@@ -175,16 +175,15 @@ class _ChannelDialogState extends State<_ChannelDialog> {
                       FocusableDialogRow(
                         key: ValueKey(c.number),
                         icon: switch (c.state) {
-                          'in' => Icons.check,
-                          'added' => Icons.remove_circle_outline,
+                          'in' || 'added' => Icons.check,
+                          'off' => Icons.undo,
                           _ => Icons.add,
                         },
                         label: switch (c.state) {
-                          'in' => '${c.number}  ${c.name}  ·  already on',
-                          'added' => '${c.number}  ${c.name}  ·  take off',
+                          'in' || 'added' => '${c.number}  ${c.name}  ·  on, take off',
+                          'off' => '${c.number}  ${c.name}  ·  taken off, put back',
                           _ => '${c.number}  ${c.name}',
                         },
-                        dimmed: c.state == 'in',
                         autofocus: i == (first < 0 ? 0 : first),
                         onTap: () => _pick(c),
                       ),

@@ -100,6 +100,7 @@ import '../../../playback/paused_background_exit.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../plus/text_sizes.dart'; // Moonfin+
 import '../../../util/audio_track_logic.dart';
@@ -1289,6 +1290,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    PlusNextSeason.playerClosed(); // Moonfin+
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -2397,6 +2399,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   void _onPositionUpdate(Duration position) {
     if (!mounted || _isSeeking || _isRestoringPosition) return;
+    PlusNextSeason.playing(_queue.currentItem, position, _state.duration); // Moonfin+
     if (PlatformDetection.useNativeVideoSurface) {
       _syncSubtitleActive();
     }

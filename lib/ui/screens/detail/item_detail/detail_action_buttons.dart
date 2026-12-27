@@ -2169,7 +2169,16 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       if (canShowDownloadActions &&
           shows(DetailButton.deleteFiles) &&
           _availableOffline)
-        DetailButton.deleteFiles: _DeleteDownloadButton(item: item),
+        DetailButton.deleteFiles: _DeleteDownloadButton(item: item)
+      // Moonfin+: a TV has no downloaded files to delete, so their place holds "Get another copy".
+      else if (PlatformDetection.isTV &&
+          plusCanReplace(item) &&
+          (GetIt.instance<UserRepository>().currentUser?.isAdministrator ?? false))
+        DetailButton.deleteFiles: _DetailActionButton(
+          label: plusAnotherCopyLabel,
+          icon: plusAnotherCopyIcon,
+          onPressed: () => unawaited(plusGetAnotherCopy(context, item)),
+        ),
       if ((item.type == 'Episode' || item.type == 'Season') &&
           item.seriesId != null &&
           shows(DetailButton.goToSeries))

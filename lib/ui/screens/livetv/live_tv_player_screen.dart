@@ -14,6 +14,7 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../plus/channel_tuning.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
@@ -334,6 +335,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _screensaverController.setPlaybackActive(false);
     _carouselPrewarm?.dispose();
     _hideTimer?.cancel();
+    _plusTuningTimer?.cancel(); // Moonfin+
     _seekCommitTimer?.cancel();
     _rewindWindowTimer?.cancel();
     _programRefreshTimer?.cancel();
@@ -875,6 +877,29 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     }
   }
 
+  // Moonfin+: the channel's own screen shows from the moment it's chosen until its picture is there.
+  bool _plusTuning = false;
+  Timer? _plusTuningTimer;
+
+  void _plusStartTuning() {
+    if (!plusChannelTuningEnabled) return;
+    final since = DateTime.now();
+    unawaited(_fetchCurrentProgram(withRecording: false));
+    _plusTuningTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _plusTuning = true);
+      _hideInfo(); // the screen says it all, and Back leaves at once
+    });
+    _plusTuningTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
+      if (!mounted) return timer.cancel();
+      final up = _channelIsUp && !_state.isBuffering;
+      if (!up && !_channelFailed && DateTime.now().difference(since) < const Duration(seconds: 60)) return;
+      timer.cancel();
+      setState(() => _plusTuning = false);
+    });
+  }
+
   Future<bool> _playCurrentChannel() async {
     _captions.onNewStream();
     // The old channel is no longer up, and until the new one is, a failure
@@ -882,6 +907,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     // listener claims the same failure first and the viewer gets told twice.
     _channelIsUp = false;
     _clearChannelFailedCard();
+    _plusStartTuning(); // Moonfin+
     _seekCommitTimer?.cancel();
     _seekTarget = null;
     final channel = _currentChannel;
@@ -2218,7 +2244,19 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                 fit: StackFit.expand,
                 children: [
                   _buildVideoSurface(),
-                  _buildBufferingIndicator(),
+                  if (!_plusTuning) _buildBufferingIndicator(),
+                  // Moonfin+
+                  AnimatedSwitcher(
+                    duration: Duration.zero,
+                    reverseDuration: const Duration(milliseconds: 500),
+                    child: _plusTuning && !_isGuidePickerOpen && !_isCarouselOpen
+                        ? PlusChannelTuning(
+                            key: ValueKey(_currentChannel.id),
+                            channel: _currentChannel,
+                            program: _currentProgram,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   _buildReconnectingOverlay(),
                   if (PlatformDetection.isMobile) _buildBrightnessOverlay(),
                   if (PlatformDetection.isMobile) _buildVolumeOverlay(),
