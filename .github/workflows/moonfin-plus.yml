@@ -28,7 +28,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      FLUTTER_VERSION: '3.47.9'
+      FLUTTER_VERSION: '3.50.4'
       MOONFIN_TEST_ID_SUFFIX: .plus
       UPSTREAM: https://github.com/Moonfin-Client/Moonfin-Core.git
       GH_TOKEN: ${{ github.token }}

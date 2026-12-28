@@ -1,11 +1,11 @@
 #!/bin/bash
 # Moonfin+: fast check before pushing (runs on the home server, ~1-2 min instead of a 15-min GitHub build).
-# First test-merges the latest official main (the CI build does that merge). Then analyzes the Dart files changed vs origin/plus plus uncommitted ones. Flutter 3.47.9 (same as CI) lives in /data/flutter.
+# First test-merges the latest official main (the CI build does that merge). Then analyzes the Dart files changed vs origin/plus plus uncommitted ones. Flutter 3.50.4 (same as CI) lives in /data/flutter/flutter-3.50.4.
 # Usage: tool/plus-check.sh [files...]     exit 1 on any error (warnings/infos are shown but don't fail).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PUB_CACHE=/data/flutter/pub-cache FLUTTER_SUPPRESS_ANALYTICS=true
-F=/data/flutter/flutter/bin/flutter
+F=/data/flutter/flutter-3.50.4/bin/flutter
 # The CI build merges the latest official main first; a conflict there fails the whole run. Test that merge here
 # (in memory, the working tree is not touched).
 if git fetch -q https://github.com/Moonfin-Client/Moonfin-Core.git main 2>/dev/null; then

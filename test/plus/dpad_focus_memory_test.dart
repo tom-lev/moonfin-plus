@@ -59,10 +59,10 @@ void main() {
     return nodes.indexWhere((n) => n.hasPrimaryFocus);
   }
 
-  // If this one fails, Flutter fixed it and PlusDpadFocusMemory can go.
-  testWidgets('Flutter alone goes back up a row', (tester) async {
+  // Flutter 3.50.4 fixed it (3.47.9 went back up to 1), so PlusDpadFocusMemory can go once this has proved itself on the TV.
+  testWidgets('Flutter alone stays in the row', (tester) async {
     await pump(tester, fixed: false);
-    expect(await press(tester, 'RRDL'), 1);
+    expect(await press(tester, 'RRDL'), 5);
   });
 
   testWidgets('a screen that moves the focus itself gets a fresh start too', (

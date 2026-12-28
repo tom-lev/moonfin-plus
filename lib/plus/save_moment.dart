@@ -16,6 +16,7 @@ import '../ui/widgets/focusable_dialog_row.dart';
 import '../ui/widgets/overlay_sheet.dart';
 import '../util/platform_detection.dart';
 import 'error_log.dart';
+import 'quiet_note.dart';
 import 'text_sizes.dart' show plusServerHost;
 
 /// Whether the button takes the information button's place. False brings the information button back.
@@ -51,16 +52,15 @@ Future<void> plusSaveMoment(
 }) async {
   if (itemId == null || itemId.isEmpty || _busy) return;
   _busy = true;
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  void say(String text, {int seconds = 4}) => messenger
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text), duration: Duration(seconds: seconds)));
+  // The work goes on without a sign; only its start and its end are said, small and short, so the film can go on.
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  void failed(String text) => PlusQuietNote.show(overlay, text, icon: Icons.error_outline, time: const Duration(seconds: 4));
   try {
     final targets = ((await _call('/targets'))['targets'] as List? ?? const []).cast<Map>();
     if (!context.mounted) return;
     final picked = await showFocusRestoringDialog<_Choice>(context: context, builder: (_) => _MomentDialog(targets));
     if (picked == null) return;
-    say('Saving the moment…', seconds: 60);
+    PlusQuietNote.show(overlay, 'Saving…', icon: plusSaveMomentIcon);
     final res = await _call('/clip', {
       'itemId': itemId,
       'to': picked.to,
@@ -70,11 +70,15 @@ Future<void> plusSaveMoment(
       'audioIndex': ?audioIndex,
       'subtitleIndex': ?subtitleIndex,
     });
-    say('${res['ok'] == true ? '🎬 ' : ''}${res['msg'] ?? 'Could not save the moment'}');
-    if (res['ok'] != true) plusLog('save moment', StateError('${res['msg']}'));
+    if (res['ok'] == true) {
+      PlusQuietNote.show(overlay, '${res['msg'] ?? 'Sent'}', icon: Icons.check);
+    } else {
+      failed('${res['msg'] ?? 'Could not save the moment'}');
+      plusLog('save moment', StateError('${res['msg']}'));
+    }
   } catch (e) {
     plusLog('save moment', e);
-    say('Could not save the moment');
+    failed('Could not save the moment');
   } finally {
     _busy = false;
   }
