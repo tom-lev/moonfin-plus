@@ -37,6 +37,7 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 
 import '../util/media_segment_fakes.dart';
+import 'package:moonfin/playback/media3_player_backend.dart'; // Moonfin+
 
 class _Images extends Fake implements ImageApi {
   @override
@@ -170,7 +171,35 @@ class _Users extends Fake implements UserRepository {
   User? get currentUser => null;
 }
 
+// Moonfin+: keeps where the subtitles were put.
+class _SubtitleBackend extends Media3PlayerBackend {
+  _SubtitleBackend() : super(GetIt.instance<UserPreferences>());
+
+  final offsets = <double?>[];
+
+  @override
+  Future<void> configureSubtitleStyle({
+    int? textColor,
+    int? backgroundColor,
+    int? strokeColor,
+    double? fontSize,
+    int? fontWeight,
+    double? verticalOffset,
+    double? strokeScale,
+    int? shadowColor,
+    double? shadowOffset,
+    double? shadowBlur,
+    String? fontFamily,
+    bool? applyEmbeddedStyles,
+    bool? applyEmbeddedFontSizes,
+  }) async => offsets.add(verticalOffset);
+}
+
 class _Manager extends PlaybackManager {
+  PlayerBackend? subtitleBackend; // Moonfin+
+  @override
+  PlayerBackend? get backend => subtitleBackend ?? super.backend;
+
   final selectedQueueIndices = <int>[];
 
   @override
@@ -2503,5 +2532,36 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
     });
+  });
+
+  testWidgets('Moonfin+: subtitles go above the TV controls and come back when they hide', (tester) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    final backend = manager.subtitleBackend = _SubtitleBackend();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: const VideoPlayerScreen(),
+      ),
+    );
+    final own = backend.offsets.first!;
+    await tester.pump();
+    await tester.pump();
+    expect(backend.offsets.last, greaterThan(own), reason: 'the controls are up');
+
+    manager.state.setPlaying(true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump();
+    expect(backend.offsets.last, own, reason: 'the controls are gone');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    await tester.pump();
+    expect(backend.offsets.last, greaterThan(own), reason: 'and up again');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
   });
 }

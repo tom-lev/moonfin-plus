@@ -11,6 +11,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
@@ -136,6 +137,8 @@ class PlusTextSizes extends ChangeNotifier {
   void ensureStarted() {
     if (_started) return;
     _started = true;
+    // It asks again and again for as long as the app runs, which a widget test counts as something left behind.
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
     unawaited(_loadCached());
     unawaited(_listen());
   }

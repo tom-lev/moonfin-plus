@@ -4334,6 +4334,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _plusLiftSubtitles()); // Moonfin+
     final hideOsdForPreroll = _isCurrentPreroll;
     // Kids Mode turns the surface gestures off, since a small child would only
     // set them off by accident.
@@ -5212,8 +5213,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   double _plusControlsHeight = 0;
 
   /// Moonfin+: the subtitles move above the controls when those come up, and back when they go.
+  /// Called on every build of the player, since the controls aren't built at all once they are hidden.
   void _plusLiftSubtitles() {
-    if (!plusSubtitleLiftEnabled) return;
+    if (!mounted || !plusSubtitleLiftEnabled) return;
     final box = _bottomOverlayKey.currentContext?.findRenderObject() as RenderBox?;
     final height = box?.hasSize == true ? box!.size.height : 0.0;
     if ((height - _plusControlsHeight).abs() < 1) return;
@@ -5224,7 +5226,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   void _scheduleOverlayMeasurement() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _plusLiftSubtitles(); // Moonfin+
       final topBox =
           _topOverlayKey.currentContext?.findRenderObject() as RenderBox?;
       final bottomBox =
