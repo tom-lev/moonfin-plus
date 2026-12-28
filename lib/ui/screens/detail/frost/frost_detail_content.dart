@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
+import '../../../../plus/missing_seasons.dart'; // Moonfin+
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
@@ -495,6 +496,17 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           .toSet()
           .toList()
         ..sort();
+
+  /// Moonfin+: seasons that aren't on the server, and whether each is on its way.
+  Map<int, bool> get _plusMissing => _vm.item?.type == 'Series'
+      ? plusMissingSeasonsOf(_vm.seerr, {
+          ..._seasonNumbers,
+          for (final s in _vm.seasons) ?s.indexNumber,
+        })
+      : const {};
+
+  List<int> get _plusPickerSeasons =>
+      {..._seasonNumbers, ..._plusMissing.keys}.toList()..sort();
 
   /// OK on a show's season opens its page, so even one season gets a picker,
   /// but a season page's own season would only lead back to itself.
@@ -1218,7 +1230,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       picker = _seasonPicker(phone: false);
       upFromTop = () => _node(
         _Tab.episodes,
-        'seg-${_seasonNumbers.indexOf(_shownSeason!)}',
+        'seg-${_plusPickerSeasons.indexOf(_shownSeason!)}', // Moonfin+: the picker has the missing ones too
       ).requestFocus();
     } else if (segs.length > 1) {
       final tab = _tab;
@@ -1889,6 +1901,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     required ValueChanged<int> onPick,
     required VoidCallback onDown,
     required bool phone,
+    Map<int, IconData> plusIcons = const {}, // Moonfin+: dimmed ones, not on the server
   }) {
     final chips = [
       for (final (index, label) in labels.indexed)
@@ -1916,12 +1929,16 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                       : (picked ? _ink(0.18) : Colors.transparent),
                   borderRadius: AppRadius.circular(phone ? 16 : 21),
                 ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: _ink(focused || picked ? 1 : 0.68),
-                    fontSize: phone ? 14 : 16,
-                    fontWeight: FontWeight.w600,
+                child: PlusChipIcon(
+                  icon: plusIcons[index],
+                  color: _ink(focused ? 1 : 0.4),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: _ink(focused || picked ? 1 : (plusIcons.containsKey(index) ? 0.4 : 0.68)),
+                      fontSize: phone ? 14 : 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -1966,7 +1983,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   Widget _seasonPicker({required bool phone}) {
-    final numbers = _seasonNumbers;
+    final numbers = _plusPickerSeasons; // Moonfin+
+    final missing = _plusMissing;
     if (!_showSeasonPicker) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
@@ -1975,9 +1993,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         for (final number in numbers)
           number == 0 ? l10n.specials : l10n.seasonNumber(number),
       ],
+      plusIcons: {
+        for (final (index, number) in numbers.indexed)
+          if (missing[number] case final onItsWay?)
+            index: onItsWay ? Icons.schedule : Icons.download_rounded,
+      },
       selected: numbers.indexOf(_shownSeason!),
       onPick: (index) {
         final number = numbers[index];
+        if (missing[number] case final onItsWay?) {
+          if (_vm.seerr case final seerr?) {
+            unawaited(plusAskForSeason(context, seerr, number, onItsWay: onItsWay));
+          }
+          return;
+        }
         if (number == _shownSeason) {
           openSeasonPage(context, _vm, number);
           return;

@@ -36,6 +36,7 @@ import '../overlay_sheet.dart';
 import '../../../plus/request_from_menu.dart'; // Moonfin+
 import '../../../plus/add_to_channel.dart'; // Moonfin+
 import '../../../plus/another_copy.dart'; // Moonfin+
+import '../../../plus/recommend.dart'; // Moonfin+
 
 class ItemContextAction {
   final IconData icon;
@@ -385,6 +386,7 @@ List<ItemContextAction> contextActionsFor(
 
     // Moonfin+: put it on one of the home server's channels.
     if (plusAddToChannelAction(context, item) case final toChannel?) actions.add(toChannel);
+    if (plusRecommendAction(context, item) case final recommend?) actions.add(recommend);
     if (isAdminUser) {
       if (plusAnotherCopyAction(context, item) case final copy?) actions.add(copy);
     }

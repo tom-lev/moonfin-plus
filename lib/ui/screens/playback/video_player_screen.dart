@@ -103,6 +103,7 @@ import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
+import '../../../plus/subtitle_lift.dart'; // Moonfin+
 import '../../../plus/text_sizes.dart'; // Moonfin+
 import '../../../util/audio_track_logic.dart';
 import '../../../util/language_matching.dart';
@@ -3794,7 +3795,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           strokeColor: style.strokeColor,
           fontSize: style.fontSize,
           fontWeight: style.fontWeight,
-          verticalOffset: style.verticalOffset,
+          verticalOffset: plusSubtitleOffset( // Moonfin+
+            style.verticalOffset,
+            controls: _plusControlsHeight,
+            // Not asked for while the player is still opening, when there is no screen to measure yet.
+            screen: _plusControlsHeight > 0 ? MediaQuery.sizeOf(context).height : 0,
+          ),
           strokeScale: style.strokeScale,
           shadowColor: style.shadowColor,
           shadowOffset: style.shadowOffset,
@@ -5203,9 +5209,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return null;
   }
 
+  double _plusControlsHeight = 0;
+
+  /// Moonfin+: the subtitles move above the controls when those come up, and back when they go.
+  void _plusLiftSubtitles() {
+    if (!plusSubtitleLiftEnabled) return;
+    final box = _bottomOverlayKey.currentContext?.findRenderObject() as RenderBox?;
+    final height = box?.hasSize == true ? box!.size.height : 0.0;
+    if ((height - _plusControlsHeight).abs() < 1) return;
+    _plusControlsHeight = height;
+    _applySubtitleStyle(force: true);
+  }
+
   void _scheduleOverlayMeasurement() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _plusLiftSubtitles(); // Moonfin+
       final topBox =
           _topOverlayKey.currentContext?.findRenderObject() as RenderBox?;
       final bottomBox =

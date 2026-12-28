@@ -58,7 +58,9 @@ class WatchNextPublisher(private val context: Context) {
                 ((incoming["resumePositionMs"] as? Number)?.toLong() ?: 0L) > 0L ||
                 // Also rewrites entries whose poster changed, such as ones saved
                 // by older builds with the server token in the URI.
-                program.posterArtUri?.toString() != incoming["posterUri"]
+                program.posterArtUri?.toString() != incoming["posterUri"] ||
+                // Moonfin+: entries saved before they had a link.
+                program.intentUri?.toString()?.contains("scheme=moonfin") != true
         }
         for (program in stale) {
             context.contentResolver.delete(
@@ -112,12 +114,15 @@ class WatchNextPublisher(private val context: Context) {
         val isMovie = (item["kind"] as? String) == "movie"
         val resumeMs = (item["resumePositionMs"] as? Number)?.toInt() ?: 0
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        // Moonfin+: the item as a moonfin:// link and not in extras. Google TV leaves out entries with no link
+        // ("Missing deeplink uri"), and with both the item would open twice.
+        val link = Uri.Builder().scheme("moonfin").authority("item").appendQueryParameter("id", id).apply {
+            (item["serverId"] as? String)?.takeIf { it.isNotEmpty() }
+                ?.let { appendQueryParameter("serverId", it) }
+        }.build()
+        val intent = Intent(Intent.ACTION_VIEW, link, context, MainActivity::class.java).apply {
             setPackage(context.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(EXTRA_ITEM_ID, id)
-            (item["serverId"] as? String)?.takeIf { it.isNotEmpty() }
-                ?.let { putExtra(EXTRA_SERVER_ID, it) }
         }
 
         val builder = WatchNextProgram.Builder()
