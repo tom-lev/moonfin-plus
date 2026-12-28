@@ -101,6 +101,7 @@ import '../../../playback/paused_background_exit.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
+import '../../../plus/cast_strip.dart'; // Moonfin+
 import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../plus/subtitle_lift.dart'; // Moonfin+
@@ -8648,6 +8649,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (!mounted) return;
         context.push(Destinations.item(personId, serverId: item.serverId));
       });
+    }
+
+    // Moonfin+: a wide strip along the bottom in place of the window.
+    if (plusCastStripEnabled) {
+      final cast = plusCastOf(
+        people,
+        l10n: AppLocalizations.of(context),
+        image: (id, tag) => imageApi.getPrimaryImageUrl(id, maxHeight: 420, tag: tag),
+      );
+      if (cast.isNotEmpty) {
+        await plusShowCastStrip(context, cast, onOpen: openPersonDetails);
+        if (mounted) _showControls();
+        return;
+      }
     }
 
     Widget personCard(

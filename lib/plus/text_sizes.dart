@@ -61,6 +61,7 @@ class PlusTextSizes extends ChangeNotifier {
     'pageZoom': 1.0,
     'detailOverviewLines': 8.0,
     'navSounds': 1.0,
+    'castStrip': 1.0,
   };
 
   /// The range of each value that isn't a text size (0 turns an effect off); text sizes are 0.6-2.5.
@@ -71,6 +72,7 @@ class PlusTextSizes extends ChangeNotifier {
     'pageZoom': (0.0, 2.0),
     'detailOverviewLines': (3.0, 12.0),
     'navSounds': (0.0, 2.0),
+    'castStrip': (0.6, 1.5),
   };
   /// The area each single-text size was part of before it had its own.
   static const _parents = {
