@@ -335,7 +335,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _screensaverController.setPlaybackActive(false);
     _carouselPrewarm?.dispose();
     _hideTimer?.cancel();
-    _plusTuningTimer?.cancel(); // Moonfin+
+    _plusEndTuning(); // Moonfin+
     _seekCommitTimer?.cancel();
     _rewindWindowTimer?.cancel();
     _programRefreshTimer?.cancel();
@@ -889,20 +889,23 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _plusStill = still;
   });
 
+  VoidCallback? _plusTuningCheck;
+
+  void _plusEndTuning() {
+    _plusTuningTimer?.cancel();
+    if (_plusTuningCheck case final check?) Media3PlayerBackend.plusFirstFrames.removeListener(check);
+    _plusTuningCheck = null;
+  }
+
   void _plusStartTuning() {
     if (!plusChannelTuningEnabled) return;
+    _plusEndTuning();
     final since = DateTime.now();
     final frames = Media3PlayerBackend.plusFirstFrames.value;
     DateTime? shown;
     unawaited(_fetchCurrentProgram(withRecording: false));
-    _plusTuningTimer?.cancel();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _plusShow(tuning: true, still: false);
-      _hideInfo(); // the screen says it all, and Back leaves at once
-    });
-    _plusTuningTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
-      if (!mounted) return timer.cancel();
+    void check() {
+      if (!mounted) return _plusEndTuning();
       final up = _channelIsUp && !_state.isBuffering;
       final picture = Media3PlayerBackend.plusFirstFrames.value != frames;
       final waited = DateTime.now().difference(since);
@@ -916,9 +919,19 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         return;
       }
       if (!over) return;
-      timer.cancel();
+      _plusEndTuning();
       _plusShow(tuning: false, still: false);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _plusShow(tuning: true, still: false);
+      _hideInfo(); // the screen says it all, and Back leaves at once
     });
+    // The picture is told of the moment it's there; the timer sees to the rest.
+    _plusTuningCheck = check;
+    Media3PlayerBackend.plusFirstFrames.addListener(check);
+    _plusTuningTimer = Timer.periodic(const Duration(milliseconds: 150), (_) => check());
   }
 
   Future<bool> _playCurrentChannel() async {
@@ -2268,8 +2281,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                   if (!_plusTuning && !_plusStill) _buildBufferingIndicator(),
                   // Moonfin+
                   AnimatedSwitcher(
+                    // No fade: the TV is at its busiest just then, and half a second of it became more than one.
                     duration: Duration.zero,
-                    reverseDuration: const Duration(milliseconds: 500),
                     child: _plusTuning && !_isGuidePickerOpen && !_isCarouselOpen
                         ? PlusChannelTuning(
                             key: ValueKey(_currentChannel.id),

@@ -7,6 +7,7 @@ import 'package:playback_core/playback_core.dart';
 
 import '../data/services/client_certificate_service.dart';
 import '../data/services/log_service.dart';
+import '../plus/home_route.dart'; // Moonfin+
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
@@ -466,6 +467,7 @@ class Media3PlayerBackend extends PlayerBackend
       case 'activityAction':
         _activityActionController.add(map.cast<String, dynamic>());
       case 'playerError':
+        if (PlusHomeRoute.instance.isHome(_currentUrl)) PlusHomeRoute.instance.failed(); // Moonfin+
         _setSubtitleLoading(false);
         final cause = map['cause']?.toString();
         _diag(
@@ -475,6 +477,7 @@ class Media3PlayerBackend extends PlayerBackend
         );
         _errorStream.add(map.cast<String, dynamic>());
       case 'error':
+        if (PlusHomeRoute.instance.isHome(_currentUrl)) PlusHomeRoute.instance.failed(); // Moonfin+
         _setSubtitleLoading(false);
         final cause = map['cause']?.toString();
         _diag(
@@ -1366,9 +1369,9 @@ class Media3PlayerBackend extends PlayerBackend
   }) async {
     final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
     final autoPlay = payload['autoPlay'] != false;
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
+    final url = PlusHomeRoute.instance.address( // Moonfin+: at home, not through Tailscale
+      mediaItem is String ? mediaItem : payload['url']?.toString() ?? '',
+    );
     if (_disposed || url.isEmpty) return;
 
     _setSubtitleLoading(false);

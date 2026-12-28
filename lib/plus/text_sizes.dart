@@ -22,6 +22,7 @@ import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'error_log.dart';
+import 'home_route.dart';
 
 class PlusTextSizes extends ChangeNotifier {
   PlusTextSizes._();
@@ -165,6 +166,7 @@ class PlusTextSizes extends ChangeNotifier {
         await Future<void>.delayed(const Duration(seconds: 15));
         continue;
       }
+      unawaited(PlusHomeRoute.instance.look()); // keeps the server's home address known, so a video never waits for it
       try {
         final uri = first
             ? Uri.http('$host:8097', '/plus/text.json')
