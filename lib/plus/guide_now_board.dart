@@ -22,6 +22,7 @@ import '../l10n/app_localizations.dart';
 import '../ui/screens/livetv/epg/epg_genre.dart';
 import '../ui/widgets/bounded_network_image.dart';
 import '../util/focus/dpad_keys.dart';
+import 'channel_warmer.dart';
 import 'text_sizes.dart';
 
 /// Whether the landscape guide is the board. False brings back the official timeline grid.
@@ -79,6 +80,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
   Timer? _minuteTimer;
   Timer? _settleTimer;
   String? _settlingId;
+  final _warmer = PlusChannelWarmer();
 
   /// A program's title logo by its name, found in the library (Tunarr channels play the library): the logo's
   /// address, or null when the library has no such title or it has no logo. Absent while being looked up.
@@ -103,6 +105,7 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
     PlusTextSizes.instance.removeListener(_onVm);
     _minuteTimer?.cancel();
     _settleTimer?.cancel();
+    _warmer.dispose();
     for (final n in _nodes.values) {
       n.dispose();
     }
@@ -316,6 +319,9 @@ class _PlusGuideBoardState extends State<PlusGuideBoard> {
       child: LayoutBuilder(builder: (context, box) {
         final s = (box.maxWidth / _designWidth).clamp(0.55, 1.4);
         final focusedChannel = channels[_focused];
+        if (plusChannelWarmerEnabled) {
+          _warmer.stand(focusedChannel, visible: () => mounted && (ModalRoute.of(this.context)?.isCurrent ?? true));
+        }
         final focusedSlots = _slots(focusedChannel.id, t);
         _lookUpWhenSettled(focusedSlots.now);
         return Stack(children: [
