@@ -108,6 +108,7 @@ jobs:
         if: steps.check.outputs.build == 'true'
         run: |
           V=$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | tr -d '[:space:]')
+          python3 tool/plus-l10n-guard.py   # a broken official translation must not stop the build
           flutter pub get
           export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
           flutter build apk --release --flavor mobile --target-platform android-arm \
