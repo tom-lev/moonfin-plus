@@ -231,6 +231,10 @@ class Media3PlayerBackend extends PlayerBackend
   // first frame the watchdogs wait on.
   bool _watchdogItemIsAudio = false;
   bool _firstFrameWarned = false;
+
+  /// Moonfin+: grows by one whenever a new stream's first picture is on the screen, which can be seconds before the
+  /// playback is reported as ready. The channel's loading screen goes by it.
+  static final plusFirstFrames = ValueNotifier<int>(0);
   int _playStartedAtMs = 0;
   int _lastObservedPositionMs = -1;
   int _lastPositionAdvanceAtMs = 0;
@@ -506,6 +510,7 @@ class Media3PlayerBackend extends PlayerBackend
         _onTunnelingDiscontinuity();
       case 'firstFrameRendered':
         _sawFirstFrame = true;
+        plusFirstFrames.value++; // Moonfin+
         _diag('Media3: first frame rendered @ ${_toInt(map['positionMs'])}ms');
       case 'droppedFrames':
         _diag(

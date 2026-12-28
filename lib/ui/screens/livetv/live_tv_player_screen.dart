@@ -881,22 +881,43 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool _plusTuning = false;
   Timer? _plusTuningTimer;
 
+  /// The picture is there but doesn't move yet: no wheel over it for that second.
+  bool _plusStill = false;
+
+  void _plusShow({required bool tuning, required bool still}) => setState(() {
+    _plusTuning = tuning;
+    _plusStill = still;
+  });
+
   void _plusStartTuning() {
     if (!plusChannelTuningEnabled) return;
     final since = DateTime.now();
+    final frames = Media3PlayerBackend.plusFirstFrames.value;
+    DateTime? shown;
     unawaited(_fetchCurrentProgram(withRecording: false));
     _plusTuningTimer?.cancel();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      setState(() => _plusTuning = true);
+      _plusShow(tuning: true, still: false);
       _hideInfo(); // the screen says it all, and Back leaves at once
     });
     _plusTuningTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
       if (!mounted) return timer.cancel();
       final up = _channelIsUp && !_state.isBuffering;
-      if (!up && !_channelFailed && DateTime.now().difference(since) < const Duration(seconds: 60)) return;
+      final picture = Media3PlayerBackend.plusFirstFrames.value != frames;
+      final waited = DateTime.now().difference(since);
+      final over = up || _channelFailed || waited >= const Duration(seconds: 60);
+      if (picture && !over) {
+        // Seen at once, though the app calls the channel ready only up to 2.5 seconds later.
+        shown ??= DateTime.now();
+        // Still not moving after a while: then the wheel is right after all.
+        final still = DateTime.now().difference(shown!) < const Duration(seconds: 4);
+        if (_plusTuning || _plusStill != still) _plusShow(tuning: false, still: still);
+        return;
+      }
+      if (!over) return;
       timer.cancel();
-      setState(() => _plusTuning = false);
+      _plusShow(tuning: false, still: false);
     });
   }
 
@@ -2244,7 +2265,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                 fit: StackFit.expand,
                 children: [
                   _buildVideoSurface(),
-                  if (!_plusTuning) _buildBufferingIndicator(),
+                  if (!_plusTuning && !_plusStill) _buildBufferingIndicator(),
                   // Moonfin+
                   AnimatedSwitcher(
                     duration: Duration.zero,
