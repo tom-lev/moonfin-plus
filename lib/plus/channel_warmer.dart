@@ -10,11 +10,10 @@ import 'package:http/http.dart' as http;
 import 'package:server_core/server_core.dart';
 
 import '../data/viewmodels/live_tv_guide_view_model.dart';
-import '../util/platform_detection.dart';
 import 'text_sizes.dart' show plusServerHost;
 
 /// False never starts a channel ahead.
-bool get plusChannelWarmerEnabled => PlatformDetection.isTV;
+bool get plusChannelWarmerEnabled => false; // off since 29/12/2026: channels are mostly passed over, not stood on
 
 /// How long the board has to stand on a channel, so moving past one doesn't start it.
 const plusWarmAfter = Duration(milliseconds: 500);
