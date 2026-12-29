@@ -180,7 +180,8 @@ class PlusTextSizes extends ChangeNotifier {
         }
         first = false;
       } catch (e) {
-        plusLog('text sizes', e);
+        // The TV sleeping through a wait looks like a timeout, and there's nothing wrong then.
+        if (first || e is! TimeoutException) plusLog('text sizes', e);
         first = true;
         await Future<void>.delayed(const Duration(seconds: 30)); // server away: try again calmly
       }
