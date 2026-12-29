@@ -55,6 +55,8 @@ abstract final class TrackPicker {
     audioDelay = 0;
   }
 
+  /// Doesn't look at the item's media sources, since a queued episode often
+  /// arrives without them.
   static bool canDownloadRemoteSubtitles(AggregatedItem item) {
     final user = GetIt.instance<UserRepository>().currentUser;
     final mediaType = item.rawData['MediaType'] as String?;
@@ -65,7 +67,8 @@ abstract final class TrackPicker {
         mediaType == 'Audio';
 
     return (user?.canManageSubtitles ?? false) &&
-        item.mediaSources.isNotEmpty &&
+        !MediaStreamResolver.isLiveTvItem(item) &&
+        !MediaStreamResolver.isRecordingInProgress(item) &&
         item.type != 'Photo' &&
         item.type != 'Book' &&
         !isAudio;

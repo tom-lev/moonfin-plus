@@ -489,13 +489,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   List<AggregatedItem> get _allEpisodes =>
       _vm.item?.type == 'Season' ? _vm.episodes : _vm.seriesEpisodes;
 
-  List<int> get _seasonNumbers =>
-      _allEpisodes
-          .map((episode) => episode.parentIndexNumber)
-          .whereType<int>()
-          .toSet()
-          .toList()
-        ..sort();
+  List<int> get _seasonNumbers => _vm.seasonsOf(_allEpisodes);
 
   /// Moonfin+: seasons that aren't on the server, and whether each is on its way.
   Map<int, bool> get _plusMissing => _vm.item?.type == 'Series'
@@ -523,23 +517,17 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ..sort();
     }
     if (numbers.isEmpty) return null;
-    final item = _vm.item;
-    final current =
-        _season ??
-        (item?.type == 'Episode' ? item?.parentIndexNumber : null) ??
-        _vm.nextUp?.parentIndexNumber;
+    final start = _vm.item?.type == 'Episode' ? _vm.item : _vm.nextUp;
+    final current = _season ?? (start == null ? null : _vm.seasonOf(start));
     if (numbers.contains(current)) return current;
-    return numbers.firstWhere(
-      (number) => number > 0,
-      orElse: () => numbers.first,
-    );
+    return ItemDetailViewModel.firstRegularSeason(numbers);
   }
 
   List<AggregatedItem> get _episodes {
     final season = _shownSeason;
     return [
       for (final episode in _allEpisodes)
-        if (episode.parentIndexNumber == season) episode,
+        if (_vm.seasonOf(episode) == season) episode,
     ];
   }
 
@@ -1989,10 +1977,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
-      labels: [
-        for (final number in numbers)
-          number == 0 ? l10n.specials : l10n.seasonNumber(number),
-      ],
+      labels: [for (final number in numbers) _vm.seasonLabel(l10n, number)],
       plusIcons: {
         for (final (index, number) in numbers.indexed)
           if (missing[number] case final onItsWay?)
