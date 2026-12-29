@@ -1,7 +1,7 @@
 // Moonfin+: who is in it, as a wide strip along the bottom of the player in place of the small see-through window in the
 // middle: large portraits, the name and the role, on a solid ground, with the scene still in view above. Only the cast
 // (no directors or writers), in the order of the credits: the show's own cast, then the episode's guests. Left and Right
-// move, OK opens the person's page, Back closes. The size is on the home server's text page ('castStrip').
+// move, OK shows who that is (person_panel.dart), Back closes. The size is on the home server's text page ('castStrip').
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -53,21 +53,25 @@ Future<void> plusShowCastStrip(
   BuildContext context,
   List<PlusCastMember> cast, {
   required void Function(BuildContext routeContext, String personId) onOpen,
+  void Function(String personId)? onChosen,
 }) => showFocusRestoringDialog<void>(
   context: context,
   barrierColor: Colors.transparent,
   useSafeArea: false,
   builder: (context) => Align(
     alignment: Alignment.bottomCenter,
-    child: PlusCastStrip(cast: cast, onOpen: (id) => onOpen(context, id)),
+    child: PlusCastStrip(cast: cast, onOpen: (id) => onOpen(context, id), onChosen: onChosen),
   ),
 );
 
 class PlusCastStrip extends StatefulWidget {
-  const PlusCastStrip({super.key, required this.cast, required this.onOpen});
+  const PlusCastStrip({super.key, required this.cast, required this.onOpen, this.onChosen});
 
   final List<PlusCastMember> cast;
   final void Function(String personId) onOpen;
+
+  /// Told of the person the frame rests on for a moment, so what OK shows can be fetched before it's pressed.
+  final void Function(String personId)? onChosen;
 
   @override
   State<PlusCastStrip> createState() => _PlusCastStripState();
@@ -77,6 +81,7 @@ class _PlusCastStripState extends State<PlusCastStrip> {
   final _scroll = ScrollController();
   final _focus = FocusNode(debugLabel: 'PlusCastStrip');
   int _at = 0;
+  Timer? _rest;
   double _step = 1;
 
   @override
@@ -89,11 +94,19 @@ class _PlusCastStripState extends State<PlusCastStrip> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });
+    _rested();
+  }
+
+  void _rested() {
+    _rest?.cancel();
+    final id = widget.cast[_at].id, tell = widget.onChosen;
+    if (id != null && tell != null) _rest = Timer(const Duration(milliseconds: 250), () => tell(id));
   }
 
   @override
   void dispose() {
     PlusTextSizes.instance.removeListener(_redraw);
+    _rest?.cancel();
     _scroll.dispose();
     _focus.dispose();
     super.dispose();
@@ -120,6 +133,7 @@ class _PlusCastStripState extends State<PlusCastStrip> {
     final to = (_at + (key == LogicalKeyboardKey.arrowRight ? 1 : -1)).clamp(0, widget.cast.length - 1);
     if (to != _at) {
       setState(() => _at = to);
+      _rested();
       final pos = _scroll.position;
       // One face stays in view before the chosen one, so it's clear there are more on both sides.
       unawaited(_scroll.animateTo(

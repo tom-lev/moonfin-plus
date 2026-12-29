@@ -102,6 +102,7 @@ import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../plus/cast_strip.dart'; // Moonfin+
+import '../../../plus/person_panel.dart'; // Moonfin+
 import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
 import '../../../plus/subtitle_lift.dart'; // Moonfin+
@@ -8663,7 +8664,30 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         image: (id, tag) => imageApi.getPrimaryImageUrl(id, maxHeight: 420, tag: tag),
       );
       if (cast.isNotEmpty) {
-        await plusShowCastStrip(context, cast, onOpen: openPersonDetails);
+        await plusShowCastStrip(
+          context,
+          cast,
+          onChosen: (id) => unawaited(plusPerson(id)),
+          onOpen: (stripContext, id) async {
+            final member = cast.firstWhere((m) => m.id == id);
+            final title = await plusShowPerson(
+              stripContext,
+              member,
+              playing: item.type == 'Episode' ? item.seriesName ?? '' : item.name,
+            );
+            if (title == null || !mounted || !stripContext.mounted) return;
+            if (_state.isPlaying) _manager.pause();
+            Navigator.of(stripContext).pop();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              context.push(
+                title.itemId != null
+                    ? Destinations.item(title.itemId!, serverId: item.serverId)
+                    : Destinations.seerrMedia('${title.tmdbId}', mediaType: title.type, title: title.title),
+              );
+            });
+          },
+        );
         if (mounted) _showControls();
         return;
       }
