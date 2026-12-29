@@ -14,6 +14,7 @@ import '../../../auth/services/silo_token_storage.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/log_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../plus/another_subtitle.dart';
 import '../../../playback/delay_limits.dart';
 import '../../../playback/subtitle_cue_loader.dart';
 import '../../../playback/subtitle_style.dart';
@@ -224,6 +225,20 @@ abstract final class TrackPicker {
         ),
       );
     }
+    // Moonfin+: another subtitle in place of the one that shows
+    final replaceTarget = !audio && !secondary && showControls
+        ? plusAnotherSubtitleTarget(manager, streams)
+        : null;
+    final replaceRow = replaceTarget == null ? null : options.length;
+    if (replaceTarget != null) {
+      options.add(
+        TrackOption(
+          label: plusAnotherSubtitleLabel,
+          subtitle: 'Find others for ${trackLabel(replaceTarget)}',
+          icon: plusAnotherSubtitleIcon,
+        ),
+      );
+    }
     if (delayLimits != null) {
       options.add(
         TrackOption(
@@ -330,7 +345,9 @@ abstract final class TrackPicker {
         options: options,
         selectedIndex: showSlots ? null : choices.selectedIndex,
         dividerBefore:
-            syncRow ?? (delayLimits == null ? null : options.length - 1),
+            syncRow ??
+            replaceRow ??
+            (delayLimits == null ? null : options.length - 1),
         useRootNavigator: useRootNavigator,
         footer: footer,
         closeKeys: closeKeys,
@@ -347,6 +364,16 @@ abstract final class TrackPicker {
         mutate: mutate,
         onSubtitlesChanged: onSubtitlesChanged,
         onDialogOpenChanged: onDialogOpenChanged,
+      );
+      return;
+    }
+    if (replaceTarget != null && result == replaceRow) {
+      await plusAnotherSubtitle(
+        context,
+        manager: manager,
+        index: replaceTarget,
+        mutate: mutate,
+        onSubtitlesChanged: onSubtitlesChanged,
       );
       return;
     }
