@@ -32,6 +32,28 @@ void main() {
     expect(told, 1);
   });
 
+  test('its own picture shows only for something new', () {
+    final frames = ValueNotifier(0), s = PlusFilmStart(frames, () {});
+    PlaybackBringupState of(PlaybackBringupPhase p, [String? id]) => PlaybackBringupState(phase: p, itemId: id);
+    expect(s.waiting, isFalse);
+    s.follow(of(PlaybackBringupPhase.preparing));
+    expect(s.waiting, isTrue);
+    s.follow(of(PlaybackBringupPhase.opening, 'a'));
+    expect(s.waiting, isTrue);
+    frames.value++;
+    expect(s.waiting, isFalse);
+    s.follow(of(PlaybackBringupPhase.ready, 'a'));
+    // Another sound track opens the same film again.
+    s.follow(of(PlaybackBringupPhase.resolving, 'a'));
+    expect(s.waiting, isFalse);
+    s.follow(of(PlaybackBringupPhase.ready, 'a'));
+    // The next episode.
+    s.follow(of(PlaybackBringupPhase.resolving, 'b'));
+    expect(s.waiting, isTrue);
+    s.follow(of(PlaybackBringupPhase.failed, 'b'));
+    expect(s.waiting, isFalse);
+  });
+
   testWidgets('standing still means no more frames are asked for', (tester) async {
     Widget page(bool still) => MaterialApp(home: PlusStill(still: still, child: const CircularProgressIndicator()));
     await tester.pumpWidget(page(false));

@@ -103,6 +103,7 @@ import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../plus/cast_strip.dart'; // Moonfin+
 import '../../../plus/clip_chooser.dart'; // Moonfin+
+import '../../../plus/film_opening.dart'; // Moonfin+
 import '../../../plus/film_start.dart'; // Moonfin+
 import '../../../plus/person_panel.dart'; // Moonfin+
 import '../../../plus/next_season.dart'; // Moonfin+
@@ -3301,7 +3302,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (_dismissTopOverlayRouteIfAny()) {
       return true;
     }
-    if (_controlsVisible) {
+    if (_controlsVisible && !_plusOpening) { // Moonfin+: they aren't seen yet, so Back leaves at once
       _suppressBackNavigation(duration: const Duration(milliseconds: 500));
       _hideTimer?.cancel();
       setState(() => _controlsVisible = false);
@@ -4505,6 +4506,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         ),
                       PlusOwnTextSize(size: 'playerDescription', child: _buildPausedDescriptionOverlay()), // Moonfin+
                       if (_controlsVisible &&
+                          !_plusOpening && // Moonfin+: with the film, not before it
                           !_isOsdLocked &&
                           !hideOsdForPreroll)
                         // Hidden rather than removed while the subtitle delay
@@ -4915,6 +4917,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     await backend.setZoomMode(_media3ZoomModeWire(_effectiveZoomMode));
   }
 
+  /// Moonfin+: the film's own picture and logo while it opens (film_opening.dart).
+  bool get _plusOpening {
+    if (!_plusStart.waiting || _isCurrentPreroll || _castOwnsTransport || _reconnecting) return false;
+    final item = _queue.currentItem;
+    return item == null || (item is AggregatedItem && const {'Movie', 'Episode'}.contains(item.type));
+  }
+
+  Widget _buildPlusOpening() {
+    final item = _queue.currentItem;
+    // Before it's known what is opened the queue may still hold the film before.
+    final known = _bringupState.phase != PlaybackBringupPhase.preparing && item is AggregatedItem;
+    return PlusFilmOpening(item: known ? item : null, phase: _bringupState.phase, buffered: _state.bufferStream);
+  }
+
   bool _isBringupInProgress(PlaybackBringupPhase phase) {
     return phase.isInProgress;
   }
@@ -4941,6 +4957,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Widget _buildBringupOverlay(BuildContext context) {
+    if (_plusOpening) return Positioned.fill(child: IgnorePointer(child: _buildPlusOpening())); // Moonfin+
     if (!_isBringupInProgress(_bringupState.phase) || _plusStart.shown) { // Moonfin+
       return const SizedBox.shrink();
     }

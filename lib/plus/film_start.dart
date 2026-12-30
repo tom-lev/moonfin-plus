@@ -27,10 +27,25 @@ class PlusFilmStart {
 
   bool get shown => plusFilmStartEnabled && _shown;
 
+  String? _played;
+  bool _fresh = true, _busy = false;
+
+  /// Something new is being opened and has no picture yet. Not when the same film is only opened again (another sound
+  /// track, a lost connection): its picture stays then.
+  bool get waiting => plusFilmStartEnabled && _busy && _fresh && !_shown;
+
   /// The player has the file and works on its first picture.
   bool opening = false;
 
   void follow(PlaybackBringupState state) {
+    _busy = state.phase.isInProgress;
+    final id = state.itemId;
+    if (state.phase == PlaybackBringupPhase.ready) {
+      _played = id;
+      _fresh = false;
+    } else if (_busy && id != null) {
+      _fresh = id != _played;
+    }
     switch (state.phase) {
       case PlaybackBringupPhase.preparing:
       case PlaybackBringupPhase.stoppingPrevious:
