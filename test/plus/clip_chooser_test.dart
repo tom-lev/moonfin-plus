@@ -102,7 +102,7 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowRight);
     await press(tester, LogicalKeyboardKey.select);
-    expect(got, (id: 'x', start: 455, end: 471, to: 'you'));
+    expect(got, (id: 'x', start: 455, end: 471, to: 'you', picture: false));
     expect(did, ['pause', 'resume']);
     expect(tester.takeException(), isNull);
   });
@@ -111,7 +111,7 @@ void main() {
     await open(tester);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
-    expect(got, (id: 'x', start: 451, end: 481, to: 'me'));
+    expect(got, (id: 'x', start: 451, end: 481, to: 'me', picture: false));
   });
 
   testWidgets('the ends never cross, and holding goes faster', (tester) async {
@@ -172,7 +172,34 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowRight, 2);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
-    expect(got, (id: 'c', start: 2, end: 7, to: 'me'));
+    expect(got, (id: 'c', start: 2, end: 7, to: 'me', picture: false));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Up turns it into a picture: one handle, where the film was stopped, and back', (tester) async {
+    await open(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(find.text('8:01'), findsOneWidget);
+    expect(find.text('Play it'), findsNothing);
+    expect(find.text('30'), findsNothing);
+    await press(tester, LogicalKeyboardKey.arrowRight, 2); // nothing after the moment it was stopped
+    await press(tester, LogicalKeyboardKey.arrowLeft, 10);
+    await press(tester, LogicalKeyboardKey.select); // there is no other end to go to
+    expect(find.text('7:51'), findsOneWidget);
+    expect(find.text('שלום לך'), findsOneWidget);
+    expect(asked, contains('frame471'));
+    // The video's own ends are as they were.
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(find.text('Start 7:31'), findsOneWidget);
+    expect(find.text('End 8:01'), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowUp); // from the buttons only back to the strip
+    expect(find.text('7:51'), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(got, (id: 'x', start: 471, end: 471, to: 'me', picture: true));
+    expect(did, ['pause', 'resume']);
     expect(tester.takeException(), isNull);
   });
 }

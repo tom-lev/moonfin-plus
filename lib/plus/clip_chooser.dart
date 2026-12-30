@@ -3,6 +3,8 @@
 // and the lines under the strip show when someone speaks. "Play it" plays just that part in the player itself.
 // The pictures come from the home server (clips, :8115/chooser): a small one for every ten seconds at once, the exact
 // ones in the background. Until one is there the nearest stands in; the cut is exact either way.
+//
+// Up switches between a video and a picture: then there is one handle, and what is seen is sent as it is, with its line.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,7 +17,14 @@ import '../util/focus/dpad_keys.dart';
 
 /// The player, as far as playing a part of the film needs it. A channel has none: it can't be taken back and forth.
 class PlusClipPlayer {
-  const PlusClipPlayer({required this.isPlaying, required this.position, required this.positions, required this.pause, required this.resume, required this.seek});
+  const PlusClipPlayer({
+    required this.isPlaying,
+    required this.position,
+    required this.positions,
+    required this.pause,
+    required this.resume,
+    required this.seek,
+  });
 
   final bool Function() isPlaying;
   final Duration Function() position;
@@ -26,7 +35,15 @@ class PlusClipPlayer {
 
 /// What the server answers when a moment is opened. All in seconds of the file.
 class PlusClipWindow {
-  const PlusClipWindow({required this.id, required this.from, required this.to, required this.start, required this.end, this.step = 10, this.targets = const []});
+  const PlusClipWindow({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.start,
+    required this.end,
+    this.step = 10,
+    this.targets = const [],
+  });
 
   factory PlusClipWindow.of(Map<String, dynamic> j) => PlusClipWindow(
     id: '${j['id']}',
@@ -59,7 +76,8 @@ class PlusClipPictures {
   final List<({double from, double to, String text})> lines;
 }
 
-typedef PlusClipChoice = ({String id, int start, int end, String to});
+/// A picture has the same start and end.
+typedef PlusClipChoice = ({String id, int start, int end, String to, bool picture});
 
 /// "WhatsApp to Tomer" is a long way to say who gets it.
 String plusSendLabel(String target) => target.contains(' to ') ? 'Send to ${target.split(' to ').last}' : 'Send: $target';
@@ -118,19 +136,33 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
   Timer? _ask;
   int _held = 0;
   bool _atEnd = false; // which handle moves
+  bool _asPicture = false;
+  late int _still = widget.window.end; // the second of the picture: where the film was stopped
   int? _button; // the row under the strip, or null on the strip
   StreamSubscription<Duration>? _playing;
   double? _head; // where "Play it" is, in seconds; null when it doesn't play
   bool _arrived = false;
 
-  int get _at => _atEnd ? _end : _start;
+  int get _at => _asPicture
+      ? _still
+      : _atEnd
+      ? _end
+      : _start;
   int get _span => widget.window.to - widget.window.from;
 
-  late final _buttons = <({IconData icon, String label, VoidCallback run})>[
-    if (widget.player != null) (icon: Icons.play_arrow_rounded, label: 'Play it', run: _play),
+  List<({IconData icon, String label, VoidCallback run})> get _buttons => [
+    if (_hasPlay) (icon: Icons.play_arrow_rounded, label: 'Play it', run: _play),
     for (final t in widget.window.targets)
-      (icon: Icons.send_rounded, label: plusSendLabel(t.name), run: () => Navigator.of(context).pop((id: widget.window.id, start: _start, end: _end, to: t.id))),
+      (
+        icon: Icons.send_rounded,
+        label: plusSendLabel(t.name),
+        run: () =>
+            Navigator.of(context)
+                .pop((id: widget.window.id, start: _asPicture ? _still : _start, end: _asPicture ? _still : _end, to: t.id, picture: _asPicture)),
+      ),
   ];
+
+  bool get _hasPlay => widget.player != null && !_asPicture;
 
   @override
   void initState() {
@@ -185,7 +217,9 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
   }
 
   void _move(int by) => setState(() {
-    if (_atEnd) {
+    if (_asPicture) {
+      _still = (_still + by).clamp(widget.window.from, widget.window.to);
+    } else if (_atEnd) {
       _end = (_end + by).clamp(_start + _shortest, widget.window.to);
     } else {
       _start = (_start + by).clamp(widget.window.from, _end - _shortest);
@@ -237,7 +271,7 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
     if (key.isBackKey) return KeyEventResult.ignored;
     if (isActivateKey(event)) {
       if (_button == null) {
-        setState(() => _atEnd = !_atEnd);
+        if (!_asPicture) setState(() => _atEnd = !_atEnd);
       } else {
         _buttons[_button!].run();
       }
@@ -249,16 +283,25 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
       return KeyEventResult.handled;
     }
     if (key.isDownKey) {
-      if (_button == null && _buttons.isNotEmpty) setState(() => _button = widget.player == null ? 0 : math.min(1, _buttons.length - 1));
+      if (_button == null && _buttons.isNotEmpty) setState(() => _button = _hasPlay ? math.min(1, _buttons.length - 1) : 0);
     } else if (key.isUpKey) {
-      setState(() => _button = null);
+      if (event is KeyDownEvent) {
+        setState(() => _button == null ? _asPicture = !_asPicture : _button = null);
+      }
     } else {
       final way = key.isRightKey ? 1 : -1;
       if (_button != null) {
         if (event is KeyDownEvent) setState(() => _button = (_button! + way).clamp(0, _buttons.length - 1));
       } else {
         _held = event is KeyRepeatEvent ? _held + 1 : 0;
-        _move(way * (_held > 14 ? 5 : _held > 5 ? 2 : 1));
+        _move(
+          way *
+              (_held > 14
+                  ? 5
+                  : _held > 5
+                  ? 2
+                  : 1),
+        );
       }
     }
     return KeyEventResult.handled;
@@ -273,14 +316,22 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
         TextStyle(fontSize: size * u, color: color, fontWeight: weight, height: 1.2);
     final playing = _head != null, big = playing ? null : _pictureAt(_at);
     // The second a clip ends on isn't in it any more, so the line said until then is the one that counts.
-    final when = _atEnd ? _end - .05 : _start + .05;
+    final when = _atEnd && !_asPicture ? _end - .05 : _at + .05;
     final said = playing ? null : _got.lines.where((l) => l.from <= when && l.to > when).firstOrNull;
     final cells = (_span / w.step).ceil();
 
     Widget handle(bool end) {
-      final on = end == _atEnd && _button == null && !playing;
+      final on = (_asPicture || end == _atEnd) && _button == null && !playing;
       return Positioned(
-        left: x(end ? _end : _start) - 13 * u,
+        left:
+            x(
+              _asPicture
+                  ? _still
+                  : end
+                  ? _end
+                  : _start,
+            ) -
+            13 * u,
         top: -6 * u,
         bottom: -6 * u,
         width: 26 * u,
@@ -298,12 +349,13 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
     }
 
     Widget label(bool end) {
-      final on = end == _atEnd && _button == null && !playing;
+      final on = (_asPicture || end == _atEnd) && _button == null && !playing;
       // Side by side when the two come close, and always inside the screen.
       final gap = 200 * u, a = x(_start), b = x(_end), push = math.max(0.0, gap - (b - a)) / 2;
       var middle = end ? b + push : a - push;
       if (a - push < gap / 2 - 70 * u) middle = end ? math.max(b, gap * 1.5 - 70 * u) : gap / 2 - 70 * u;
       if (b + push > wide - gap / 2 + 70 * u) middle = end ? wide - gap / 2 + 70 * u : math.min(a, wide - gap * 1.5 + 70 * u);
+      if (_asPicture) middle = x(_still).clamp(40 * u, wide - 40 * u);
       return Positioned(
         left: middle - 150 * u,
         width: 300 * u,
@@ -313,7 +365,7 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
             padding: EdgeInsets.symmetric(horizontal: 14 * u, vertical: 3 * u),
             decoration: BoxDecoration(color: on ? _amber : Colors.transparent, borderRadius: BorderRadius.circular(9 * u)),
             child: Text(
-              '${end ? 'End' : 'Start'} ${plusClipTime(end ? _end : _start)}',
+              _asPicture ? plusClipTime(_still) : '${end ? 'End' : 'Start'} ${plusClipTime(end ? _end : _start)}',
               maxLines: 1,
               style: style(26, color: on ? const Color(0xFF14161C) : const Color(0xFFDFE3EC)),
             ),
@@ -322,8 +374,13 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
       );
     }
 
-    Widget shade(double left, double width) =>
-        Positioned(left: left, width: math.max(width, 0), top: 0, bottom: 0, child: const ColoredBox(color: Color(0xBF0B0D12)));
+    Widget shade(double left, double width) => Positioned(
+      left: left,
+      width: math.max(width, 0),
+      top: 0,
+      bottom: 0,
+      child: const ColoredBox(color: Color(0xBF0B0D12)),
+    );
 
     // Android sends Back a second time, past the keys, as a wish to leave the page.
     return PopScope(
@@ -332,169 +389,251 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
         if (!left) _stop();
       },
       child: Focus(
-      focusNode: _focus,
-      autofocus: true,
-      onKeyEvent: _key,
-      child: MediaQuery.withNoTextScaling(
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Stack(fit: StackFit.expand, children: [
-              if (!playing)
-                ColoredBox(
-                  color: Colors.black,
-                  child: big == null
-                      ? null
-                      : Image(image: big, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-                ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x000B0D12), Color(0xE60B0D12), _ground],
-                    stops: [.5, .68, .78],
-                  ),
-                ),
-              ),
-              if (said != null)
-                Positioned(
-                  left: 200 * u,
-                  right: 200 * u,
-                  bottom: 400 * u,
-                  child: Text(
-                    said.text,
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    // Files whose full stop comes first are written for a left-to-right player.
-                    textDirection: RegExp(r'^[^.,!?…-]*[֐-׿]').hasMatch(said.text) ? TextDirection.rtl : TextDirection.ltr,
-                    style: style(40).copyWith(shadows: [Shadow(blurRadius: 6 * u), Shadow(blurRadius: 3 * u, offset: Offset(0, 2 * u))]),
-                  ),
-                ),
-              Positioned(
-                left: 80 * u,
-                width: wide,
-                bottom: 44 * u,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Row(children: [
-                    Text('Save the moment', style: style(38, weight: FontWeight.w700)),
-                    const Spacer(),
-                    Text('${_end - _start}', style: style(46, weight: FontWeight.w700)),
-                    SizedBox(width: 10 * u),
-                    Text(_end - _start == 1 ? 'second' : 'seconds', style: style(30, color: const Color(0xFFC9CEDB), weight: FontWeight.w400)),
-                  ]),
-                  SizedBox(height: 8 * u),
-                  SizedBox(height: 44 * u, width: wide, child: Stack(clipBehavior: Clip.none, children: [label(false), label(true)])),
-                  SizedBox(height: 10 * u),
-                  SizedBox(
-                    height: 124 * u,
-                    width: wide,
-                    child: Stack(clipBehavior: Clip.none, children: [
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12 * u),
-                          child: Stack(children: [
-                            const Positioned.fill(child: ColoredBox(color: Color(0xFF1B1F29))),
-                            for (var n = 0; n < cells; n++)
-                              Positioned(
-                                left: x(w.from + n * w.step),
-                                width: wide / _span * w.step + 1,
-                                top: 0,
-                                bottom: 0,
-                                child: _cell(n) ?? const SizedBox.shrink(),
-                              ),
-                            shade(0, x(_start)),
-                            shade(x(_end), wide - x(_end)),
-                          ]),
-                        ),
-                      ),
-                      Positioned(
-                        left: x(_start) - 13 * u,
-                        width: x(_end) - x(_start) + 26 * u,
-                        top: -6 * u,
-                        bottom: -6 * u,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(border: Border.all(color: Colors.white, width: 6 * u), borderRadius: BorderRadius.circular(14 * u)),
-                        ),
-                      ),
-                      handle(false),
-                      handle(true),
-                      if (playing)
-                        Positioned(
-                          left: x(_head!.clamp(_start, _end)) - 3 * u,
-                          width: 6 * u,
-                          top: -14 * u,
-                          bottom: -14 * u,
-                          child: DecoratedBox(decoration: BoxDecoration(color: _amber, borderRadius: BorderRadius.circular(3 * u))),
-                        ),
-                    ]),
-                  ),
-                  SizedBox(height: 20 * u),
-                  SizedBox(
-                    height: 9 * u,
-                    width: wide,
-                    child: Stack(children: [
-                      for (final l in _got.lines)
-                        if (l.to > w.from && l.from < w.to)
-                          Positioned(
-                            left: x(math.max(l.from, w.from)),
-                            width: math.max(x(math.min(l.to, w.to)) - x(math.max(l.from, w.from)) - 3 * u, 3 * u),
-                            top: 0,
-                            bottom: 0,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: l.from < _end && l.to > _start ? const Color(0xFF8FC7FF) : const Color(0xFF4A5162),
-                                borderRadius: BorderRadius.circular(5 * u),
-                              ),
-                            ),
-                          ),
-                    ]),
-                  ),
-                  SizedBox(height: 30 * u),
-                  Row(children: [
-                    for (final (i, b) in _buttons.indexed)
-                      Padding(
-                        padding: EdgeInsets.only(right: 18 * u),
-                        child: GestureDetector(
-                          onTap: b.run,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 28 * u, vertical: 15 * u),
-                            decoration: BoxDecoration(
-                              color: _button == i && !playing ? Colors.white : const Color(0xFF262B37),
-                              borderRadius: BorderRadius.circular(40 * u),
-                            ),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(b.icon, size: 30 * u, color: _button == i && !playing ? _ground : Colors.white),
-                              SizedBox(width: 12 * u),
-                              Text(b.label, style: style(27, color: _button == i && !playing ? _ground : Colors.white)),
-                            ]),
-                          ),
-                        ),
-                      ),
-                    Expanded(
-                      child: Text(
-                        playing ? 'OK: stop' : 'Left, Right: one second  ·  hold: faster  ·  OK: start / end',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: style(24, color: const Color(0xFF98A0B3), weight: FontWeight.w400),
+        focusNode: _focus,
+        autofocus: true,
+        onKeyEvent: _key,
+        child: MediaQuery.withNoTextScaling(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (!playing)
+                    ColoredBox(
+                      color: Colors.black,
+                      child: big == null
+                          ? null
+                          : Image(image: big, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                    ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x000B0D12), Color(0xE60B0D12), _ground],
+                        stops: [.5, .68, .78],
                       ),
                     ),
-                  ]),
-                ]),
+                  ),
+                  if (said != null)
+                    Positioned(
+                      left: 200 * u,
+                      right: 200 * u,
+                      bottom: 400 * u,
+                      child: Text(
+                        said.text,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        // Files whose full stop comes first are written for a left-to-right player.
+                        textDirection: RegExp(r'^[^.,!?…-]*[֐-׿]').hasMatch(said.text) ? TextDirection.rtl : TextDirection.ltr,
+                        style: style(40).copyWith(
+                          shadows: [
+                            Shadow(blurRadius: 6 * u),
+                            Shadow(blurRadius: 3 * u, offset: Offset(0, 2 * u)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    left: 80 * u,
+                    width: wide,
+                    bottom: 44 * u,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Save the moment', style: style(38, weight: FontWeight.w700)),
+                            const Spacer(),
+                            if (!_asPicture) ...[
+                              Text('${_end - _start}', style: style(46, weight: FontWeight.w700)),
+                              SizedBox(width: 10 * u),
+                              Text(
+                                _end - _start == 1 ? 'second' : 'seconds',
+                                style: style(30, color: const Color(0xFFC9CEDB), weight: FontWeight.w400),
+                              ),
+                              SizedBox(width: 34 * u),
+                            ],
+                            GestureDetector(
+                              onTap: () => setState(() {
+                                _asPicture = !_asPicture;
+                                _button = null;
+                              }),
+                              child: Container(
+                                padding: EdgeInsets.all(5 * u),
+                                decoration: BoxDecoration(color: const Color(0xFF262B37), borderRadius: BorderRadius.circular(34 * u)),
+                                child: Row(
+                                  children: [
+                                    for (final (picture, icon, name) in const [
+                                      (false, Icons.videocam_rounded, 'Video'),
+                                      (true, Icons.image_rounded, 'Picture'),
+                                    ])
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 24 * u, vertical: 8 * u),
+                                        decoration: BoxDecoration(
+                                          color: picture == _asPicture ? Colors.white : null,
+                                          borderRadius: BorderRadius.circular(29 * u),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(icon, size: 28 * u, color: picture == _asPicture ? _ground : const Color(0xFFC9CEDB)),
+                                            SizedBox(width: 10 * u),
+                                            Text(name, style: style(26, color: picture == _asPicture ? _ground : const Color(0xFFC9CEDB))),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8 * u),
+                        SizedBox(
+                          height: 44 * u,
+                          width: wide,
+                          child: Stack(clipBehavior: Clip.none, children: [if (!_asPicture) label(false), label(true)]),
+                        ),
+                        SizedBox(height: 10 * u),
+                        SizedBox(
+                          height: 124 * u,
+                          width: wide,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned.fill(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12 * u),
+                                  child: Stack(
+                                    children: [
+                                      const Positioned.fill(child: ColoredBox(color: Color(0xFF1B1F29))),
+                                      for (var n = 0; n < cells; n++)
+                                        Positioned(
+                                          left: x(w.from + n * w.step),
+                                          width: wide / _span * w.step + 1,
+                                          top: 0,
+                                          bottom: 0,
+                                          child: _cell(n) ?? const SizedBox.shrink(),
+                                        ),
+                                      if (!_asPicture) ...[shade(0, x(_start)), shade(x(_end), wide - x(_end))],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (!_asPicture)
+                                Positioned(
+                                  left: x(_start) - 13 * u,
+                                  width: x(_end) - x(_start) + 26 * u,
+                                  top: -6 * u,
+                                  bottom: -6 * u,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.white, width: 6 * u),
+                                      borderRadius: BorderRadius.circular(14 * u),
+                                    ),
+                                  ),
+                                ),
+                              if (!_asPicture) handle(false),
+                              handle(true),
+                              if (playing)
+                                Positioned(
+                                  left: x(_head!.clamp(_start, _end)) - 3 * u,
+                                  width: 6 * u,
+                                  top: -14 * u,
+                                  bottom: -14 * u,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(color: _amber, borderRadius: BorderRadius.circular(3 * u)),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20 * u),
+                        SizedBox(
+                          height: 9 * u,
+                          width: wide,
+                          child: Stack(
+                            children: [
+                              for (final l in _got.lines)
+                                if (l.to > w.from && l.from < w.to)
+                                  Positioned(
+                                    left: x(math.max(l.from, w.from)),
+                                    width: math.max(x(math.min(l.to, w.to)) - x(math.max(l.from, w.from)) - 3 * u, 3 * u),
+                                    top: 0,
+                                    bottom: 0,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: (_asPicture ? l.from <= when && l.to > when : l.from < _end && l.to > _start)
+                                            ? const Color(0xFF8FC7FF)
+                                            : const Color(0xFF4A5162),
+                                        borderRadius: BorderRadius.circular(5 * u),
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 30 * u),
+                        Row(
+                          children: [
+                            for (final (i, b) in _buttons.indexed)
+                              Padding(
+                                padding: EdgeInsets.only(right: 18 * u),
+                                child: GestureDetector(
+                                  onTap: b.run,
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 28 * u, vertical: 15 * u),
+                                    decoration: BoxDecoration(
+                                      color: _button == i && !playing ? Colors.white : const Color(0xFF262B37),
+                                      borderRadius: BorderRadius.circular(40 * u),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(b.icon, size: 30 * u, color: _button == i && !playing ? _ground : Colors.white),
+                                        SizedBox(width: 12 * u),
+                                        Text(b.label, style: style(27, color: _button == i && !playing ? _ground : Colors.white)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Expanded(
+                              child: Text(
+                                playing
+                                    ? 'OK: stop'
+                                    : _asPicture
+                                    ? 'Left, Right: one second  ·  hold: faster  ·  Up: video'
+                                    : 'OK: start / end  ·  hold: faster  ·  Up: picture',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: style(24, color: const Color(0xFF98A0B3), weight: FontWeight.w400),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
+            ),
           ),
         ),
-      ),
       ),
     );
   }
 
   Widget? _cell(int n) {
     final middle = widget.window.from + n * widget.window.step + widget.window.step ~/ 2;
-    final near = [for (final s in _got.exact) if ((s - middle).abs() <= widget.window.step / 2) s];
+    final near = [
+      for (final s in _got.exact)
+        if ((s - middle).abs() <= widget.window.step / 2) s,
+    ];
     final image = _got.strip.contains(n)
         ? _picture('strip', n)
         : near.isEmpty

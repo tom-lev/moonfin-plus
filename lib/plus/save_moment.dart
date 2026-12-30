@@ -75,8 +75,10 @@ Future<void> plusSaveMoment(
       image: (kind, n) => NetworkImage('${Uri.http('$host:8115', '/chooser/$kind', {'id': window.id, kind == 'strip' ? 'n' : 't': '$n'})}'),
     );
     if (picked == null) return;
-    PlusQuietNote.show(overlay, 'Saving…', icon: plusSaveMomentIcon);
-    final res = await _call('/clip', body: {'chooser': picked.id, 'start': picked.start, 'end': picked.end, 'to': picked.to});
+    PlusQuietNote.show(overlay, picked.picture ? 'Sending…' : 'Saving…', icon: picked.picture ? Icons.image_outlined : plusSaveMomentIcon);
+    final res = picked.picture
+        ? await _call('/picture', body: {'chooser': picked.id, 'at': picked.start, 'to': picked.to})
+        : await _call('/clip', body: {'chooser': picked.id, 'start': picked.start, 'end': picked.end, 'to': picked.to});
     if (res['ok'] == true) {
       PlusQuietNote.show(overlay, '${res['msg'] ?? 'Sent'}', icon: Icons.check);
     } else {
