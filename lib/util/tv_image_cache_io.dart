@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:server_core/server_core.dart';
 
 import '../data/services/retro_artwork/retro_artwork_disk_cache_io.dart';
+import '../plus/home_route.dart'; // Moonfin+
 import 'artwork_request_scheduler.dart';
 import 'device_performance.dart';
 import 'game_artwork_cache.dart';
@@ -441,6 +442,7 @@ BoundedImageFileService buildImageFileService({
     _ServerUserAgentHttpClient(IOClient(buildImageHttpClient())),
     concurrentFetches: _schedulerBypassFetches,
     scheduler: scheduler,
+    route: plusHomeRouteEnabled ? PlusHomeRoute.instance : null, // Moonfin+
   );
 }
 

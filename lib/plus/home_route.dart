@@ -2,8 +2,10 @@
 // works everywhere, but then the TV has to decrypt every byte: more than a fifth of its processor, just when a video starts.
 //
 // The server says what its address at home is (tv-remote, GET :8097/plus/home; it can change). The app uses it only after that
-// address answered as the very same Jellyfin server, asks again every few minutes, and only for the video itself. If playing
-// from it fails, the next attempt goes over Tailscale again.
+// address answered as the very same Jellyfin server, asks again every few minutes, and only for the video and the pictures.
+// If playing from it fails, the next attempt goes over Tailscale again; a picture that fails is fetched the old way at once.
+//
+// Pictures keep the name they are stored under (image_file_service.dart asks here last), so nothing is downloaded twice.
 //
 // After the TV slept the last answer is too old to trust, and the first film used to go over Tailscale while its
 // connection was still waking up. So it asks as soon as the app is back, again within seconds while the network isn't up
@@ -42,6 +44,8 @@ class PlusHomeRoute {
   String? _last, _id;
   AppLifecycleListener? _app;
   Timer? _soon;
+  Future<bool>? _proving;
+  DateTime? _missed;
   int _misses = 0;
   DateTime? _confirmed, _asked, _failed;
 
@@ -61,15 +65,26 @@ class PlusHomeRoute {
     final known = address(url), last = _last, id = _id, failed = _failed;
     if (known != url || !plusHomeRouteEnabled || last == null || id == null) return known;
     if (_for != host() || (failed != null && _now().difference(failed) < _restAfterFailure)) return known;
-    if (await _serverId(last, _quick) != id) return known;
+    // A screen full of pictures asks all at once: one question answers them all, and a no holds for a few seconds.
+    final missed = _missed;
+    if (missed != null && _now().difference(missed) < _askAgain) return known;
+    final right = await (_proving ??= _serverId(last, _quick).then((found) => found == id).whenComplete(() => _proving = null));
+    if (!right) {
+      _missed = _now();
+      return known;
+    }
+    _missed = null;
     _home = last;
     _confirmed = _now();
     return address(url);
   }
 
+  /// A picture didn't come from the home address: it has to prove itself again before the next one.
+  void doubt() => _confirmed = null;
+
   /// Asks again whenever the app comes back to the screen. Safe to call more than once.
   void followApp() => _app ??= AppLifecycleListener(onResume: () {
-    _asked = null;
+    _asked = _missed = null;
     _misses = 0;
     unawaited(look());
   });

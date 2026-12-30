@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 
+import '../plus/home_route.dart'; // Moonfin+
 import 'artwork_request_scheduler.dart';
 import 'artwork_timing.dart';
 import 'image_fetch_priority.dart';
@@ -12,6 +13,9 @@ import 'image_fetch_priority.dart';
 /// Covers the connect and the wait for the first byte, not the transfer, so a
 /// slow link still finishes a large backdrop.
 const _headerTimeout = Duration(seconds: 20);
+
+/// Moonfin+: how long the home address may take. A picture made for the first time on a busy server takes seconds too.
+const _nearTimeout = Duration(seconds: 12);
 
 /// How long a transfer already under way may go without delivering anything.
 const _stallTimeout = Duration(seconds: 20);
@@ -40,6 +44,7 @@ class BoundedImageFileService extends FileService {
     this.headerTimeout = _headerTimeout,
     this.stallTimeout = _stallTimeout,
     this.scheduler,
+    this.route, // Moonfin+
   }) {
     if (concurrentFetches != null) this.concurrentFetches = concurrentFetches;
   }
@@ -48,6 +53,9 @@ class BoundedImageFileService extends FileService {
   final Duration headerTimeout;
   final Duration stallTimeout;
   final ArtworkRequestScheduler? scheduler;
+
+  /// Moonfin+: at home the pictures come straight over the home network.
+  final PlusHomeRoute? route;
 
   @override
   Future<FileServiceResponse> get(
@@ -75,6 +83,14 @@ class BoundedImageFileService extends FileService {
     }
 
     try {
+      final near = await route?.addressNow(url) ?? url; // Moonfin+
+      if (near != url) {
+        try {
+          return await _send(near, sent, timing, release, wait: _nearTimeout);
+        } catch (_) {
+          route?.doubt(); // the old way, below
+        }
+      }
       return await _send(url, sent, timing, release);
     } on TimeoutException catch (e) {
       // Already waited the full budget once, so asking again only doubles it.
@@ -101,8 +117,9 @@ class BoundedImageFileService extends FileService {
     String url,
     Map<String, String>? headers,
     ArtworkTiming? timing,
-    void Function() release,
-  ) async {
+    void Function() release, {
+    Duration? wait,
+  }) async {
     final request = http.Request('GET', Uri.parse(url));
     if (headers != null) request.headers.addAll(headers);
     // The timeout abandons only this await. The request stays with dart:io
@@ -111,7 +128,7 @@ class BoundedImageFileService extends FileService {
     final pending = _client.send(request);
     final http.StreamedResponse response;
     try {
-      response = await pending.timeout(headerTimeout);
+      response = await pending.timeout(wait ?? headerTimeout);
     } on TimeoutException {
       unawaited(pending.then(_discard, onError: (Object _) {}));
       rethrow;
