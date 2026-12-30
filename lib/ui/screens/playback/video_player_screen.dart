@@ -102,6 +102,7 @@ import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../plus/cast_strip.dart'; // Moonfin+
+import '../../../plus/clip_chooser.dart'; // Moonfin+
 import '../../../plus/person_panel.dart'; // Moonfin+
 import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
@@ -6544,6 +6545,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 position: _state.position,
                 audioIndex: _manager.audioStreamIndex,
                 subtitleIndex: _manager.subtitleStreamIndex ?? -1,
+                player: PlusClipPlayer(
+                  isPlaying: () => _state.isPlaying,
+                  position: () => _state.position,
+                  positions: _state.positionStream,
+                  pause: _manager.pause,
+                  resume: _manager.resume,
+                  seek: _manager.seekTo,
+                ),
               )),
               size: secondaryIconSize,
               extent: secondaryExtent,
