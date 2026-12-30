@@ -64,6 +64,29 @@ Future<void> plusShowCastStrip(
   ),
 );
 
+/// One unit of the strip's drawing: it's drawn for a screen 540 high, and never takes more than three quarters of it.
+double _unit(Size screen) => math.min(screen.height / 540 * PlusTextSizes.instance.size('castStrip'), screen.height * 0.75 / 256);
+
+const _photoWidth = 142.0, _photoHeight = 174.0;
+
+/// The faces in view when the strip opens. Fetched a while after a film starts, so the strip opens with them in place.
+/// They go where the app keeps all its pictures, with its limits, and are the same ones the strip would fetch.
+const plusCastAhead = 8;
+
+Future<void> plusPreloadCast(BuildContext context, List<PlusCastMember> cast) async {
+  final u = _unit(MediaQuery.sizeOf(context));
+  for (final member in cast.take(plusCastAhead)) {
+    if (!context.mounted) return;
+    if (member.image == null) continue;
+    await BoundedNetworkImage.precache(
+      context,
+      member.image!,
+      layoutWidth: _photoWidth * u,
+      layoutHeight: _photoHeight * u,
+    );
+  }
+}
+
 class PlusCastStrip extends StatefulWidget {
   const PlusCastStrip({super.key, required this.cast, required this.onOpen, this.onChosen});
 
@@ -148,9 +171,8 @@ class _PlusCastStripState extends State<PlusCastStrip> {
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
-    // Drawn for a screen 540 high; never more than three quarters of it.
-    final u = math.min(screen.height / 540 * PlusTextSizes.instance.size('castStrip'), screen.height * 0.75 / 256);
-    final photo = Size(142 * u, 174 * u), width = 163 * u, gap = 9 * u;
+    final u = _unit(screen);
+    final photo = Size(_photoWidth * u, _photoHeight * u), width = 163 * u, gap = 9 * u;
     _step = width + gap;
     return Focus(
       focusNode: _focus,

@@ -8584,6 +8584,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Set an empty answer too, or the button carries over from the last item.
     if (!mounted || _castPeopleItemId != item.id) return;
     setState(() => _castPeople = people);
+    // Moonfin+: the first faces of the cast strip, once the film has had its start to itself.
+    if (!plusCastStripEnabled || people.isEmpty) return;
+    await Future<void>.delayed(const Duration(seconds: 12));
+    if (!mounted || _castPeopleItemId != item.id) return;
+    await plusPreloadCast(context, _plusCast(item, people));
+  }
+
+  List<PlusCastMember> _plusCast(AggregatedItem item, List<Map<String, dynamic>> people) {
+    final imageApi = _clientForItem(item).imageApi;
+    return plusCastOf(
+      people,
+      l10n: AppLocalizations.of(context),
+      // The home server makes this size ahead (media-server scripts/warm_library.py): change it in both.
+      image: (id, tag) => imageApi.getPrimaryImageUrl(id, maxHeight: 420, tag: tag),
+    );
   }
 
   Future<List<Map<String, dynamic>>> _resolveCastPeople(
@@ -8658,11 +8673,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     // Moonfin+: a wide strip along the bottom in place of the window.
     if (plusCastStripEnabled) {
-      final cast = plusCastOf(
-        people,
-        l10n: AppLocalizations.of(context),
-        image: (id, tag) => imageApi.getPrimaryImageUrl(id, maxHeight: 420, tag: tag),
-      );
+      final cast = _plusCast(item, people);
       if (cast.isNotEmpty) {
         await plusShowCastStrip(
           context,
