@@ -212,8 +212,15 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
     }());
   }
 
+  /// A moment after it stopped, so the same press of Back doesn't go on to close the page.
+  bool _justStopped = false;
+
   void _stop() {
     if (_head == null) return;
+    _justStopped = true;
+    Timer(const Duration(milliseconds: 400), () {
+      if (mounted) setState(() => _justStopped = false);
+    });
     unawaited(_playing?.cancel());
     _playing = null;
     unawaited(widget.player!.pause());
@@ -318,7 +325,13 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
     Widget shade(double left, double width) =>
         Positioned(left: left, width: math.max(width, 0), top: 0, bottom: 0, child: const ColoredBox(color: Color(0xBF0B0D12)));
 
-    return Focus(
+    // Android sends Back a second time, past the keys, as a wish to leave the page.
+    return PopScope(
+      canPop: !playing && !_justStopped,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) _stop();
+      },
+      child: Focus(
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: _key,
@@ -474,6 +487,7 @@ class _PlusClipChooserState extends State<PlusClipChooser> {
             ]),
           ),
         ),
+      ),
       ),
     );
   }

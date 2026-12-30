@@ -150,7 +150,10 @@ void main() {
     // Back while it plays only stops it; Back again closes.
     await press(tester, LogicalKeyboardKey.select);
     await press(tester, LogicalKeyboardKey.escape);
+    await tester.binding.handlePopRoute(); // the same press, as Android tells it again
+    await tester.pumpAndSettle();
     expect(closed, isFalse);
+    await tester.pump(const Duration(milliseconds: 500));
     did.clear();
     await press(tester, LogicalKeyboardKey.escape);
     expect(closed, isTrue);
