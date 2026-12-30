@@ -289,7 +289,7 @@
     "@noItemsFound": {
         "description": "Empty state when no items match the current view"
     },
-    "home": "家",
+    "home": "主頁",
     "@home": {
         "description": "Home navigation tooltip"
     },
@@ -7365,7 +7365,7 @@
     "@spotlightCollectionsCard": {
         "description": "Title of the spotlight summary card that opens the parent collections modal"
     },
-    "keyNameHome": "家",
+    "keyNameHome": "主頁",
     "@keyNameHome": {
         "description": "Key cap label for the Home key"
     },
@@ -21629,5 +21629,13 @@
                 "type": "String"
             }
         }
+    },
+    "settingsHide": "隱藏設定",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "顯示設定",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }
