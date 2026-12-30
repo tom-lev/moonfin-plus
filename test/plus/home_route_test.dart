@@ -52,4 +52,52 @@ void main() {
     now = now.add(const Duration(minutes: 9));
     expect(r.address(away), away);
   });
+
+  test('after a sleep the film itself makes sure of the old address, quickly', () async {
+    var now = DateTime(2026, 12, 30, 9);
+    var up = true;
+    final r = PlusHomeRoute(
+      host: () => '100.1.2.3',
+      now: () => now,
+      client: MockClient((q) async {
+        if (q.url.host == '10.0.0.5' && !up) await Future<void>.delayed(const Duration(seconds: 2));
+        return q.url.path == '/plus/home' ? http.Response('{"ips":["10.0.0.5"]}', 200) : http.Response('{"Id":"me"}', 200);
+      }),
+    );
+    expect(await r.addressNow(away), away); // never proved yet: no waiting
+    await r.look();
+    await pumpEventQueue();
+    now = now.add(const Duration(hours: 9));
+    expect(await r.addressNow(away), home);
+    now = now.add(const Duration(hours: 9));
+    up = false;
+    final wait = Stopwatch()..start();
+    expect(await r.addressNow(away), away);
+    expect(wait.elapsedMilliseconds, lessThan(1500));
+    up = true;
+    r.failed();
+    expect(await r.addressNow(away), away); // playing from there just failed
+  });
+
+  test('while nothing is known it asks again after seconds, not minutes', () async {
+    var now = DateTime(2026, 12, 30, 9);
+    var asked = 0, up = false;
+    final r = PlusHomeRoute(
+      host: () => '100.1.2.3',
+      now: () => now,
+      client: MockClient((q) async {
+        asked++;
+        if (!up) throw http.ClientException('network is down');
+        return q.url.path == '/plus/home' ? http.Response('{"ips":["10.0.0.5"]}', 200) : http.Response('{"Id":"me"}', 200);
+      }),
+    );
+    await r.look();
+    final first = asked;
+    await r.look();
+    expect(asked, first);
+    up = true;
+    now = now.add(const Duration(seconds: 6));
+    await r.look();
+    expect(r.address(away), home);
+  });
 }

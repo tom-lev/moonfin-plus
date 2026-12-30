@@ -103,6 +103,7 @@ import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../plus/cast_strip.dart'; // Moonfin+
 import '../../../plus/clip_chooser.dart'; // Moonfin+
+import '../../../plus/film_start.dart'; // Moonfin+
 import '../../../plus/person_panel.dart'; // Moonfin+
 import '../../../plus/next_season.dart'; // Moonfin+
 import '../../../plus/save_moment.dart'; // Moonfin+
@@ -592,6 +593,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   int _skipForwardAccum = 0;
   int _skipBackwardAccum = 0;
   PlaybackBringupState _bringupState = const PlaybackBringupState.idle();
+  late final _plusStart = PlusFilmStart(Media3PlayerBackend.plusFirstFrames, () { // Moonfin+
+    if (mounted) setState(() {});
+  });
   PlayerState get _state => _manager.state;
   QueueService get _queue => _manager.queueService;
 
@@ -960,8 +964,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       setState(() => _reconnecting = reconnecting);
     });
     _bringupState = _manager.bringupState;
+    _plusStart.follow(_bringupState); // Moonfin+
     _bringupSub = _manager.bringupStateStream.listen((state) {
       if (!mounted) return;
+      _plusStart.follow(state); // Moonfin+
       setState(() {
         _bringupState = state;
       });
@@ -1282,6 +1288,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _letterboxCropGeometrySub?.cancel();
     _letterboxScanResultSub?.cancel();
     _bringupSub?.cancel();
+    _plusStart.dispose(); // Moonfin+
     _reconnectingSub?.cancel();
     _pipChangedSub?.cancel();
     _userLeftAppSub?.cancel();
@@ -4934,7 +4941,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Widget _buildBringupOverlay(BuildContext context) {
-    if (!_isBringupInProgress(_bringupState.phase)) {
+    if (!_isBringupInProgress(_bringupState.phase) || _plusStart.shown) { // Moonfin+
       return const SizedBox.shrink();
     }
 
@@ -4950,7 +4957,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.45),
             ),
-            child: PlacedPlayerLoadingOverlay(label: label),
+            child: PlusStill( // Moonfin+
+              still: plusFilmStartEnabled && _plusStart.opening,
+              child: PlacedPlayerLoadingOverlay(label: label),
+            ),
           ),
         ),
       );

@@ -1371,7 +1371,7 @@ class Media3PlayerBackend extends PlayerBackend
   }) async {
     final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
     final autoPlay = payload['autoPlay'] != false;
-    final url = PlusHomeRoute.instance.address( // Moonfin+: at home, not through Tailscale
+    final url = await PlusHomeRoute.instance.addressNow( // Moonfin+: at home, not through Tailscale
       mediaItem is String ? mediaItem : payload['url']?.toString() ?? '',
     );
     if (_disposed || url.isEmpty) return;

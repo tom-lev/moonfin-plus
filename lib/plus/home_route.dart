@@ -4,11 +4,16 @@
 // The server says what its address at home is (tv-remote, GET :8097/plus/home; it can change). The app uses it only after that
 // address answered as the very same Jellyfin server, asks again every few minutes, and only for the video itself. If playing
 // from it fails, the next attempt goes over Tailscale again.
+//
+// After the TV slept the last answer is too old to trust, and the first film used to go over Tailscale while its
+// connection was still waking up. So it asks as soon as the app is back, again within seconds while the network isn't up
+// yet, and a film that starts before that gives the address it had half a second to prove itself.
 
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:http/http.dart' as http;
 
 import '../util/platform_detection.dart';
@@ -25,13 +30,19 @@ class PlusHomeRoute {
 
   static final instance = PlusHomeRoute();
 
-  static const _askEvery = Duration(minutes: 3), _goodFor = Duration(minutes: 8), _restAfterFailure = Duration(minutes: 15);
+  static const _askEvery = Duration(minutes: 3), _askAgain = Duration(seconds: 5), _quick = Duration(milliseconds: 500), _goodFor = Duration(minutes: 8), _restAfterFailure = Duration(minutes: 15);
 
   final String? Function() host;
   final http.Client _client;
   final DateTime Function() _now;
 
   String? _home, _for;
+
+  /// The last address that proved right, and the server it was.
+  String? _last, _id;
+  AppLifecycleListener? _app;
+  Timer? _soon;
+  int _misses = 0;
   DateTime? _confirmed, _asked, _failed;
 
   /// [url] at the server's home address, or as it is when that isn't known to work right now.
@@ -45,6 +56,24 @@ class PlusHomeRoute {
     return url.replaceFirst('//$server', '//$_home');
   }
 
+  /// [address], but an answer that got old in the TV's sleep is made sure of first.
+  Future<String> addressNow(String url) async {
+    final known = address(url), last = _last, id = _id, failed = _failed;
+    if (known != url || !plusHomeRouteEnabled || last == null || id == null) return known;
+    if (_for != host() || (failed != null && _now().difference(failed) < _restAfterFailure)) return known;
+    if (await _serverId(last, _quick) != id) return known;
+    _home = last;
+    _confirmed = _now();
+    return address(url);
+  }
+
+  /// Asks again whenever the app comes back to the screen. Safe to call more than once.
+  void followApp() => _app ??= AppLifecycleListener(onResume: () {
+    _asked = null;
+    _misses = 0;
+    unawaited(look());
+  });
+
   bool isHome(String? url) => _home != null && url != null && Uri.tryParse(url)?.host == _home;
 
   /// Playing from the home address didn't work: it isn't used for a while.
@@ -57,9 +86,9 @@ class PlusHomeRoute {
   Future<void> look() async {
     final server = host(), now = _now(), asked = _asked, failed = _failed;
     if (!plusHomeRouteEnabled || server == null || server.startsWith('10.') || server.startsWith('192.168.')) return;
-    if (asked != null && _for == server && now.difference(asked) < _askEvery) return;
+    if (asked != null && _for == server && now.difference(asked) < (_home == null ? _askAgain : _askEvery)) return;
     if (failed != null && now.difference(failed) < _restAfterFailure) return;
-    if (_for != server) _home = null;
+    if (_for != server) _home = _last = _id = null;
     _asked = now;
     _for = server;
     try {
@@ -68,8 +97,10 @@ class PlusHomeRoute {
       final ips = ((jsonDecode(res.body) as Map)['ips'] as List).cast<String>();
       for (final ip in ips) {
         if (id != null && await _serverId(ip, const Duration(seconds: 1)) == id) {
-          _home = ip;
+          _home = _last = ip;
+          _id = id;
           _confirmed = _now();
+          _misses = 0;
           return;
         }
       }
@@ -77,6 +108,11 @@ class PlusHomeRoute {
     } catch (_) {
       // Not at home, or the server's page is down: the address it signed in with stays.
       _home = null;
+    }
+    // Right after the TV wakes the network may not be up. A few tries, then it's left to the next regular call.
+    if (_app != null && ++_misses <= 5) {
+      _soon?.cancel();
+      _soon = Timer(_askAgain, () => unawaited(look()));
     }
   }
 

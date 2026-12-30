@@ -157,6 +157,7 @@ class PlusTextSizes extends ChangeNotifier {
   /// moment the sizes are saved (the Save button on the sliders page), or after about a minute with nothing new, and
   /// the app asks again. So a change shows at once, with about one request a minute while nothing changes.
   Future<void> _listen() async {
+    PlusHomeRoute.instance.followApp();
     final client = http.Client();
     var first = true;
     while (true) {
