@@ -1,6 +1,7 @@
 import 'package:playback_core/playback_core.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../plus/short_subtitles.dart'; // Moonfin+
 import '../../../util/secondary_subtitle_track_selection.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../track_selector_dialog.dart';
@@ -25,7 +26,11 @@ class TrackChoices {
 
   final bool audio;
 
+  /// Moonfin+: how many subtitles in other languages are left out of the list.
+  final int plusHidden;
+
   const TrackChoices._({
+    this.plusHidden = 0,
     required this.allStreams,
     required this.streams,
     required this.optionStreams,
@@ -40,6 +45,7 @@ class TrackChoices {
     required bool audio,
     bool secondary = false,
     String preferredSecondaryLanguage = '',
+    bool plusAllLanguages = true, // Moonfin+
   }) async {
     final streamType = audio ? 'Audio' : 'Subtitle';
     final offlineMeta = manager.currentOfflineMetadata;
@@ -48,7 +54,7 @@ class TrackChoices {
         (offlineMeta?['MediaStreams'] as List?)?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     final streams = allStreams.where((s) => s['Type'] == streamType).toList();
-    final optionStreams = audio
+    var optionStreams = audio
         ? streams
         : secondary
         ? rankSecondarySubtitleStreams(
@@ -78,6 +84,11 @@ class TrackChoices {
               as int?;
     }
     final isSubsOff = !audio && currentStreamIndex == -1;
+    // Moonfin+: Hebrew and English first, the rest behind a row of their own.
+    final everyLanguage = optionStreams.length;
+    if (!audio && !plusAllLanguages) {
+      optionStreams = plusShortSubtitles(optionStreams, current: currentStreamIndex);
+    }
 
     final options = <TrackOption>[
       if (!audio) TrackOption(label: l10n.off),
@@ -146,6 +157,7 @@ class TrackChoices {
       options: options,
       selectedIndex: selectedIndex,
       audio: audio,
+      plusHidden: everyLanguage - optionStreams.length,
     );
   }
 

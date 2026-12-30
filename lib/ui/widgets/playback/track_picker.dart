@@ -15,6 +15,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/log_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../plus/another_subtitle.dart';
+import '../../../plus/short_subtitles.dart'; // Moonfin+
 import '../../../playback/delay_limits.dart';
 import '../../../playback/subtitle_cue_loader.dart';
 import '../../../playback/subtitle_style.dart';
@@ -94,6 +95,7 @@ abstract final class TrackPicker {
     ValueChanged<bool>? onDialogOpenChanged,
     ValueChanged<bool>? onSubtitleDelayOpenChanged,
     Set<LogicalKeyboardKey> closeKeys = const {},
+    bool plusAllLanguages = false, // Moonfin+
   }) async {
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
@@ -118,6 +120,7 @@ abstract final class TrackPicker {
       preferredSecondaryLanguage: secondary
           ? prefs.get(UserPreferences.preferredSecondarySubtitleLanguage)
           : '',
+      plusAllLanguages: plusAllLanguages || !plusShortSubtitlesEnabled,
     );
     final streams = choices.streams;
     final showSlots =
@@ -171,6 +174,16 @@ abstract final class TrackPicker {
           ),
       ],
     ];
+    // Moonfin+: the way to the other languages
+    final moreRow = !showSlots && choices.plusHidden > 0 ? options.length : null;
+    if (moreRow != null) {
+      options.add(
+        TrackOption(
+          label: plusMoreLanguagesLabel(choices.plusHidden),
+          icon: plusMoreLanguagesIcon,
+        ),
+      );
+    }
     if (!context.mounted) return;
 
     final backend = manager.backend;
@@ -357,6 +370,24 @@ abstract final class TrackPicker {
       ),
     );
     if (result == null || !context.mounted) return;
+    if (moreRow != null && result == moreRow) {
+      await show(
+        context,
+        manager: manager,
+        audio: audio,
+        clientFor: clientFor,
+        secondary: secondary,
+        chooseSubtitleSlot: chooseSubtitleSlot,
+        useRootNavigator: useRootNavigator,
+        runMutation: runMutation,
+        onSubtitlesChanged: onSubtitlesChanged,
+        onDialogOpenChanged: onDialogOpenChanged,
+        onSubtitleDelayOpenChanged: onSubtitleDelayOpenChanged,
+        closeKeys: closeKeys,
+        plusAllLanguages: true,
+      );
+      return;
+    }
     if (syncTarget != null && result == syncRow) {
       await _syncSubtitle(
         context,
@@ -471,7 +502,7 @@ abstract final class TrackPicker {
         onSubtitlesChanged?.call();
         return;
       }
-      if (canDownloadRemote && result - 1 == streams.length) {
+      if (canDownloadRemote && result - 1 == choices.optionStreams.length) {
         await _downloadRemoteSubtitles(
           context,
           manager: manager,
